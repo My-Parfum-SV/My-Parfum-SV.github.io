@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V118 -->
+<!-- Admin V120 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -992,19 +992,6 @@
       <button id="btn-vista-lotes-activos" class="btn btn-outline" onclick="cambiarVistaLotes('activos')">⚗️ Lotes Activos</button>
       <button id="btn-vista-lotes-vendidos" class="btn btn-outline" onclick="cambiarVistaLotes('vendidos')">📜 Historial (Vendidos)</button>
     </div>
-    <div class="card" id="card-formula-precio-lotes" style="margin-bottom:24px;">
-      <div class="card-title">💲 Fórmula de Precio Sugerido</div>
-      <div style="color:#56CCF2;font-size:12px;opacity:0.6;margin-bottom:14px;">Precio sugerido = (Costo × 2) + (Margen% × Costo). Ejemplo con costo $10: $10×2 + $10×0.70 = $27.00</div>
-      <div class="grid-2" style="align-items:flex-end;">
-        <div class="field" style="margin-bottom:0;">
-          <label>Margen adicional (%)</label>
-          <input id="margen-venta-pct" type="number" step="1" min="0" value="70" onchange="guardarMargenVenta()">
-        </div>
-        <div style="font-size:13px;color:#56CCF2;opacity:0.9;padding-bottom:10px;">
-          Equivale a multiplicar el costo ×<span id="margen-multiplicador">2.70</span>
-        </div>
-      </div>
-    </div>
     <div id="lista-lotes"></div>
   </div>
 
@@ -1149,6 +1136,40 @@
         <div class="section-sub">Las ventas se registran desde el módulo de Lotes, una vez enfrascado un lote</div>
       </div>
       <button class="btn btn-outline btn-sm" onclick="abrirModalExportarVentas()">📄 Exportar y Archivar Fotos</button>
+    </div>
+    <div class="card" id="card-precios-venta" style="margin-bottom:20px;">
+      <div class="card-title">💲 Precios de Venta</div>
+      <div style="color:#56CCF2;font-size:12px;opacity:0.7;margin-bottom:14px;">
+        Precio = Perfume (tamaño 100 ml o 50 ml) + Envase × multiplicador + Sellado + Caja × multiplicador + Aditivos. Las viñetas se suman al costo de producción (no se cobran aparte). Siempre se muestra el precio exacto y el aproximado.
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Costo base fijo por 100 ml ($)</label><input id="pv-costo-base100" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Multiplicador del perfume (×)</label><input id="pv-mult-liquido" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Rango válido del costo real por 100 ml — mínimo ($)</label><input id="pv-rango-min" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Rango válido del costo real por 100 ml — máximo ($)</label><input id="pv-rango-max" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Recargo si el tamaño es menor a 100 ml ($)</label><input id="pv-recargo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Redondear el precio al más cercano de ($)</label><input id="pv-redondeo" type="number" step="0.05" min="0.05" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Multiplicador del envase (×)</label><input id="pv-mult-envase" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Multiplicador de la caja (×)</label><input id="pv-mult-caja" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Cargo por sellado ($)</label><input id="pv-sellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Cargo por abrir y volver a sellar ($)</label><input id="pv-resellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Viñetas: costo fijo por conjunto en el costo de producción ($)</label><input id="pv-vineta" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Lámina de viñetas: costo ($)</label><input id="pv-lamina-costo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Lámina de viñetas: conjuntos que salen</label><input id="pv-lamina-conjuntos" type="number" step="1" min="1" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="formula-box" id="pv-resumen" style="margin-top:4px;"></div>
     </div>
     <div class="filter-bar">
       <div class="field">
@@ -2385,6 +2406,24 @@
   </div></div>
 </div>
 
+<!-- MODAL CREAR VIÑETA DE LOTE + VOLUMEN A MANO (V119) -->
+<div class="modal-overlay" id="modal-vineta-lote-manual">
+  <div class="modal">
+    <button type="button" class="modal-close-x" onclick="closeModal('modal-vineta-lote-manual')" aria-label="Cerrar">✕</button>
+    <div class="modal-body">
+    <div class="modal-title">🔖 Crear viñeta de Lote + Volumen</div>
+    <div class="alert alert-info" style="font-size:12px;"><div>Úsala cuando necesites imprimir la viñeta <strong>antes de envasar</strong>. Al confirmar el Envasado Final de ese lote, la app te preguntará si todavía necesitas que se genere otra.</div></div>
+    <div class="field"><label>Lote</label><select id="vlm-lote"></select></div>
+    <div class="field"><label>Volumen que dirá la viñeta</label>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;">
+        <label style="text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="vlm-50"> 50 ml / 1.7 fl. oz</label>
+        <label style="text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="vlm-100" checked> 100 ml / 3.4 fl. oz</label>
+      </div></div>
+    <div class="field"><label>Cantidad a imprimir (opcional)</label><input id="vlm-cantidad" type="number" min="0" step="1" placeholder="0"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modal-vineta-lote-manual')">Cancelar</button><button class="btn btn-primary" onclick="guardarVinetaLoteManual()">Crear viñeta</button></div>
+  </div></div>
+</div>
+
 <!-- MODAL GENERAR IMAGEN DE VIÑETA DE LOTE -->
 <div class="modal-overlay" id="modal-generar-vineta-lote">
   <div class="modal">
@@ -2416,6 +2455,26 @@
         <option value="">— Para stock (sin cliente) —</option>
       </select>
       <div style="color:#56CCF2;font-size:11px;opacity:0.5;margin-top:4px;">Solo se listan Solicitudes en estado Aprobado — así el estado del pedido se sincroniza automáticamente con este lote. Elegirlo aquí primero autocompleta la esencia si coincide; una vez que hayas elegido esencia/botes/insumos, cambiar esta selección ya no los borra.</div>
+    </div>
+    <div class="field" id="l-envase-cliente-box">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" id="l-envase-cliente" style="width:auto;" onchange="onLoteEnvaseClienteToggle()">
+        <label style="margin:0;" for="l-envase-cliente">🔄 El cliente entregó su propio envase para este lote</label>
+      </div>
+      <div id="l-envase-cliente-wrap" style="display:none;margin-top:8px;">
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;"><label>Tipo de envase del cliente</label>
+            <select id="l-envase-cliente-cat">
+              <option value="100ml-rosca">100ml Rosca</option>
+              <option value="100ml-sellado">100ml Sellado</option>
+              <option value="50ml-rosca">50ml Rosca</option>
+              <option value="50ml-sellado">50ml Sellado</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>Cantidad</label><input id="l-envase-cliente-cant" type="number" min="1" step="1" value="1"></div>
+        </div>
+        <div style="color:#56CCF2;font-size:11px;opacity:0.55;margin-top:4px;">Rosca: solo se cobra el perfume. Sellado: se cobra abrir y volver a sellar. En el Envasado Final la app te preguntará si el envase se pudo usar o si hay que usar uno del stock.</div>
+      </div>
     </div>
     <div class="field"><label>Fragancia de referencia</label>
       <select id="l-esencia" onchange="onEsenciaLoteChange()">
@@ -2642,6 +2701,7 @@
     <div class="alert alert-info" style="font-size:12px;">
       Selecciona el/los envases exactos (por nombre, no solo categoría) que se usaron para envasar este lote. Esto determina el costo de producción real.
     </div>
+    <div id="ef-aviso-envase-cliente" style="display:none;margin-top:12px;"></div>
     <div id="ef-lista-envases" style="margin:14px 0;"></div>
     <div class="card" style="background:rgba(255,255,255,0.03);">
       <div class="card-title" style="font-size:14px;">+ Agregar envase usado</div>
@@ -2679,8 +2739,8 @@
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Costo de referencia por envase ($)</label>
-          <input id="ef-reposicion-costo" type="number" step="0.01" min="0" value="1.00">
-          <div style="color:#56CCF2;font-size:11px;opacity:0.5;margin-top:4px;">No es un gasto real (el cliente trae su propio envase) — es solo un valor de referencia para que el costo de producción no quede en cero. Tú decides el precio final de venta manualmente.</div>
+          <input id="ef-reposicion-costo" type="number" step="0.01" min="0" value="0.00">
+          <div style="color:#56CCF2;font-size:11px;opacity:0.5;margin-top:4px;">No es un gasto real (el cliente trae su propio envase). Con el modelo de precios nuevo el envase del cliente no se cobra, así que puedes dejarlo en $0.00; ponle un valor solo si quieres registrar un costo de referencia.</div>
         </div>
       </div>
       <div class="field" id="ef-costo-sellado-wrap" style="margin-bottom:8px;display:none;">
@@ -2755,6 +2815,7 @@
     </div>
     <div class="card" style="background:rgba(255,255,255,0.03);margin-bottom:6px;">
       <div class="card-title" style="font-size:13px;">🏷️ Viñetas utilizadas en esta venta</div>
+      <div style="color:#56CCF2;font-size:11px;opacity:0.6;margin-bottom:8px;">Aquí solo se lleva la cuenta de cuántas se usaron. Su costo va en el conjunto fijo que ya está dentro del costo de producción.</div>
       <div class="grid-2">
         <div class="field" style="margin-bottom:8px;"><label>Viñetas de Marca</label><input id="v-num-vinetas-marca" type="number" step="1" min="0" value="1" oninput="onVinetasVentaManual()"></div>
         <div class="field" style="margin-bottom:8px;"><label>Viñetas de Esencia</label><input id="v-num-vinetas-esencia" type="number" step="1" min="0" value="1" oninput="onVinetasVentaManual()"></div>
@@ -2770,7 +2831,10 @@
     <div class="formula-box" id="venta-comparativo" style="display:none;">
       <div class="card-title" style="font-size:14px;margin-bottom:10px;">📊 Costo real vs. precio sugerido</div>
       <div class="formula-row"><span class="ing">Costo de producción (materiales + envase<span id="vc-label-caja"></span> + viñetas)</span><span class="val" id="vc-costoreal">$0.00</span></div>
-      <div class="formula-row"><span class="ing">Precio sugerido (costo×2 + <span id="vc-margen-pct">70</span>%)</span><span class="val" id="vc-preciofijo">$0.00</span></div>
+      <div id="vc-desglose" style="margin:6px 0;padding:6px 0;border-top:1px dashed var(--border);"></div>
+      <div class="formula-row"><span class="ing">Precio exacto</span><span class="val" id="vc-precioexacto">$0.00</span></div>
+      <div class="formula-row"><span class="ing" style="font-weight:600;">Precio sugerido (aproximado a $<span id="vc-redondeo">0.25</span>)</span><span class="val" id="vc-preciofijo">$0.00</span></div>
+      <div id="vc-alerta" style="display:none;font-size:12px;margin-top:8px;color:#FFD60A;"></div>
       <div class="formula-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:8px;">
         <span class="ing" style="font-weight:600;">Margen resultante</span>
         <span class="val" id="vc-margen" style="color:var(--gold);">0%</span>
@@ -3416,7 +3480,7 @@ function nombreCortoProveedor(proveedor) {
 // db.envases es ahora una LISTA de variantes (cada una con su categoría base, nombre, foto, stock, costo, precio)
 // db.vinetas es lista de variantes: { id, esenciaId, tipo: 'ilustrativa'|'marca', foto, stock, costoUnitario }
 // db.contadorLote es el número ascendente para generar códigos de lote (LOT-0001, LOT-0002...)
-let db = { esencias: [], insumos: {}, envases: [], lotes: [], ventas: [], familiasExtra: [], vinetas: [], vinetasLote: [], contadorLote: 0, contadorPedido: 0, proveedoresExtra: [], proveedoresAbreviados: {}, margenVentaPct: 70, costoVinetaUnitario: 0, disenadoresExtra: [], nombresEsenciaExtra: [], clientes: [], materialUsado: [], equipos: [], categoriasEquipoExtra: [], articulosExtra: [], ventasArticulosExtra: [], cajas: [], pedidos: [], formatoVinetaLoteImg: '', formatoVinetaLotePosLote: 18, formatoVinetaLotePosVolumen: 88, bajasInventario: [], envaseConjuntos: [], cajaConjuntos: [], familiasOlfativas: [], formulaBase: null, notasOlfativasTaxonomia: [], insumosAditivos: {}, catalogoVitrina: [], vitrinaAppsScriptUrl: '', vitrinaWhatsappNumero: '', vitrinaEmailContacto: 'myparfum.sv@gmail.com', vitrinaPreciosExtras: { colorante: 0, feromonas: 0, atomizadorPortatil5ml: 0 }, ultimoGuardado: '', ultimoRespaldo: '', actividad: [], sugerenciasOcultas: { nombres: [], disenadores: [] }, proveedoresDefaultOcultos: [], equivalenciasFamilia: {} };
+let db = { esencias: [], insumos: {}, envases: [], lotes: [], ventas: [], familiasExtra: [], vinetas: [], vinetasLote: [], contadorLote: 0, contadorPedido: 0, proveedoresExtra: [], proveedoresAbreviados: {}, margenVentaPct: 70, preciosVenta: { costoBase100: 4, multLiquido: 3, recargoMenor100: 1, rangoMin100: 3.5, rangoMax100: 4.5, multEnvase: 2, multCaja: 2, sellado: 2.5, resellado: 3, vinetaConjunto: 0.1, laminaCosto: 1.5, conjuntosPorLamina: 30, costoRealResellado: 1.5, redondeo: 0.25 }, costoVinetaUnitario: 0, disenadoresExtra: [], nombresEsenciaExtra: [], clientes: [], materialUsado: [], equipos: [], categoriasEquipoExtra: [], articulosExtra: [], ventasArticulosExtra: [], cajas: [], pedidos: [], formatoVinetaLoteImg: '', formatoVinetaLotePosLote: 18, formatoVinetaLotePosVolumen: 88, bajasInventario: [], envaseConjuntos: [], cajaConjuntos: [], familiasOlfativas: [], formulaBase: null, notasOlfativasTaxonomia: [], insumosAditivos: {}, catalogoVitrina: [], vitrinaAppsScriptUrl: '', vitrinaWhatsappNumero: '', vitrinaEmailContacto: 'myparfum.sv@gmail.com', vitrinaPreciosExtras: { colorante: 0, feromonas: 0, atomizadorPortatil5ml: 0 }, ultimoGuardado: '', ultimoRespaldo: '', actividad: [], sugerenciasOcultas: { nombres: [], disenadores: [] }, proveedoresDefaultOcultos: [], equivalenciasFamilia: {} };
 const P27_DB_DEFAULT = JSON.parse(JSON.stringify(db)); // V90: estructura vacía de referencia para Restaurar
 
 const NIVELES_MACERACION = {
@@ -3746,6 +3810,7 @@ async function loadFromDrive() {
       migrarV106();   // V106
       if (!db.proveedoresExtra) db.proveedoresExtra = [];
       if (db.margenVentaPct === undefined || db.margenVentaPct === null) db.margenVentaPct = 70;
+      asegurarPreciosVenta();   // V120
       if (db.vitrinaAppsScriptUrl === undefined) db.vitrinaAppsScriptUrl = '';
       if (db.vitrinaWhatsappNumero === undefined) db.vitrinaWhatsappNumero = '';
       if (db.vitrinaEmailContacto === undefined) db.vitrinaEmailContacto = 'myparfum.sv@gmail.com';
@@ -4163,7 +4228,7 @@ const P27_TRACK = [
   { key: 'familiasOlfativas', modulo: 'Familias', nombre: 'Familia olfativa', campos: ['nombre'] },
 ];
 const P27_CONFIG = [
-  ['margenVentaPct', 'margen de venta'], ['costoVinetaUnitario', 'costo de viñeta'], ['vitrinaAppsScriptUrl', 'URL de la Vitrina'],
+  ['margenVentaPct', 'margen de venta'], ['preciosVenta', 'precios de venta'], ['costoVinetaUnitario', 'costo de viñeta'], ['vitrinaAppsScriptUrl', 'URL de la Vitrina'],
   ['vitrinaWhatsappNumero', 'WhatsApp de la Vitrina'], ['vitrinaEmailContacto', 'correo de la Vitrina'],
   ['vitrinaPreciosExtras', 'precios extra de la Vitrina'], ['formulaBase', 'fórmula base'], ['equivalenciasFamilia', 'equivalencias de familias del catálogo'],
 ];
@@ -7358,7 +7423,9 @@ function renderEsencias() {
     tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="es-icon">🌸</div><p>Sin esencias registradas</p></div></td></tr>';
     return;
   }
-  tb.innerHTML = db.esencias.map(e => {
+  const ordenStock = (e) => ({ e, g: gramosDisponiblesEsencia(e), con: botesDisponiblesEsencia(e).length > 0 ? 1 : 0 });
+  const listaEs = db.esencias.map(ordenStock).sort((a, b) => (b.con - a.con) || (b.g - a.g) || a.e.nombre.localeCompare(b.e.nombre, 'es')).map(x => x.e);
+  tb.innerHTML = listaEs.map(e => {
     const gramosDisp = gramosDisponiblesEsencia(e);
     const botesDispArr = botesDisponiblesEsencia(e);
     const botesLabel = formatBotesFraccion(botesDispArr);
@@ -12878,28 +12945,36 @@ function asegurarVinetaQrGlobal() {
 // inventario (no tiene "stock" que se consuma ni se marque agotado). Mantiene la misma lógica de
 // letras correlativas: si es el único enfrascado de este lote, sin letra; al surgir un segundo, el
 // primero se renombra retroactivamente a "A" y el nuevo pasa a ser "B", y así sucesivamente.
-function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo) {
+// Código de la viñeta de lote: LOT-0005; con más de un envasado (o viñetas) el primero pasa a "A", luego "B", "C"…
+function codigoCompletoVinetaLote(lote) {
   const existentes = db.vinetasLote.filter(v => v.loteCodigoBase === lote.codigo);
-  let codigoCompleto;
-  if (existentes.length === 0) {
-    codigoCompleto = lote.codigo;
-  } else if (existentes.length === 1) {
+  if (existentes.length === 0) return lote.codigo;
+  if (existentes.length === 1) {
     const primero = existentes[0];
-    if (!/[A-Z]$/.test(primero.codigoCompleto)) {
-      primero.codigoCompleto = lote.codigo + 'A';
-    }
-    codigoCompleto = lote.codigo + 'B';
-  } else {
-    const letra = String.fromCharCode(65 + existentes.length);
-    codigoCompleto = lote.codigo + letra;
+    if (!/[A-Z]$/.test(primero.codigoCompleto)) primero.codigoCompleto = lote.codigo + 'A';
+    return lote.codigo + 'B';
   }
-  // Volumen para la etiqueta: si todos los envases de este grupo son del mismo tamaño, se muestra
-  // ese único volumen (ej. "100ml / 3.4 fl. oz"); si se mezclaron tamaños, se listan todos.
-  let volumenLabel = '—';
-  if (frascosGrupo && frascosGrupo.length) {
-    const tamanos = [...new Set(frascosGrupo.map(f => mlDeCategoria(f.categoria)))];
-    volumenLabel = tamanos.map(ml => `${ml}ml / ${mlAOnzas(ml)} fl. oz`).join(' + ');
+  return lote.codigo + String.fromCharCode(65 + existentes.length);
+}
+function volumenLabelDeFrascos(frascosGrupo) {
+  if (!frascosGrupo || !frascosGrupo.length) return '—';
+  const tamanos = [...new Set(frascosGrupo.map(f => mlDeCategoria(f.categoria)))];
+  return tamanos.map(ml => `${ml}ml / ${mlAOnzas(ml)} fl. oz`).join(' + ');
+}
+function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo) {
+  // V119: si la viñeta de Lote + Volumen ya se creó a mano, se consulta si todavía se necesita otra al enfrascar
+  const manuales = db.vinetasLote.filter(v => v.loteId === lote.id && v.manual && !v.vinculadaEnfrascado);
+  if (manuales.length) {
+    const real = volumenLabelDeFrascos(frascosGrupo);
+    const creadas = manuales.map(v => `${v.codigoCompleto} (${v.volumenLabel})`).join(', ');
+    const norm = (s) => String(s || '').split(' + ').sort().join(' + ');
+    const distinto = manuales.every(v => norm(v.volumenLabel) !== norm(real)) ? `\n\n⚠️ El volumen envasado (${real}) no coincide con el de la viñeta creada.` : '';
+    const generarOtra = confirm(`Ya creaste a mano la viñeta de Lote + Volumen de este lote: ${creadas}.\n\nAl enfrascar quedó: ${real}.${distinto}\n\n¿Todavía necesitas que se genere otra viñeta ahora?\n\nAceptar = generar otra viñeta (se numerará A, B…)\nCancelar = usar la que ya creaste y no generar otra`);
+    manuales.forEach(v => { v.vinculadaEnfrascado = true; v.fechaEnfrascado = fecha; v.cantidadEnvasada = cantidad; });
+    if (!generarOtra) return manuales[0];
   }
+  const codigoCompleto = codigoCompletoVinetaLote(lote);
+  const volumenLabel = volumenLabelDeFrascos(frascosGrupo);
   // La viñeta de Lote no genera costo de producción propio (su costo es mínimo y se justifica
   // con la de QR - Pedidos, que ya funciona como publicidad pagada por el cliente); no se registra
   // como parte del costo de producción, ni de ventas.
@@ -12915,6 +12990,39 @@ function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo) {
   };
   db.vinetasLote.push(vin);
   return vin;
+}
+
+// ── V119: crear a mano la viñeta de Lote + Volumen (antes de enfrascar) ──
+function abrirNuevaVinetaLoteManual() {
+  const pendientes = (db.lotes || []).filter(l => !(l.estados && l.estados.enfrascado && l.estados.enfrascado.confirmado)).slice().sort((a, b) => b.id - a.id);
+  if (!pendientes.length) { alert('No hay lotes pendientes de enfrascar. Las viñetas de los lotes ya enfrascados se generan solas al confirmar el Envasado Final.'); return; }
+  document.getElementById('vlm-lote').innerHTML = pendientes.map(l => `<option value="${l.id}">${l.codigo} · ${l.esenciaNombre} · ${ESTADO_LABELS[l.estadoActual] || l.estadoActual}</option>`).join('');
+  document.getElementById('vlm-50').checked = false; document.getElementById('vlm-100').checked = true;
+  document.getElementById('vlm-cantidad').value = '';
+  openModal('modal-vineta-lote-manual');
+}
+function guardarVinetaLoteManual() {
+  const lote = db.lotes.find(l => l.id === parseFloat(document.getElementById('vlm-lote').value));
+  if (!lote) { alert('Elige el lote.'); return; }
+  const vols = [];
+  if (document.getElementById('vlm-50').checked) vols.push(50);
+  if (document.getElementById('vlm-100').checked) vols.push(100);
+  if (!vols.length) { alert('Marca al menos un volumen.'); return; }
+  const cantidad = parseInt(document.getElementById('vlm-cantidad').value) || 0;
+  const volumenLabel = vols.map(ml => `${ml}ml / ${mlAOnzas(ml)} fl. oz`).join(' + ');
+  const vin = {
+    id: Date.now() + Math.random(), loteId: lote.id, loteCodigoBase: lote.codigo, codigoCompleto: codigoCompletoVinetaLote(lote),
+    esenciaNombre: lote.esenciaNombre, fechaFabricacion: hoyISO(), volumenLabel, cantidad,
+    manual: true, vinculadaEnfrascado: false,
+  };
+  db.vinetasLote.push(vin);
+  saveToDrive(); closeModal('modal-vineta-lote-manual'); renderVinetas();
+}
+function eliminarVinetaLoteManual(id) {
+  const v = db.vinetasLote.find(x => x.id === id); if (!v) return;
+  if (!confirm(`¿Eliminar la viñeta creada a mano ${v.codigoCompleto} (${v.volumenLabel})?`)) return;
+  db.vinetasLote = db.vinetasLote.filter(x => x.id !== id);
+  saveToDrive(); renderVinetas();
 }
 
 let editandoVinetaId = null;
@@ -13087,10 +13195,10 @@ function renderVinetasPanelMarcaQrLote(panel) {
   // se generan solas al confirmar cada Enfrascado Final, no se editan ni se marcan agotadas.
   html += `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
     <div class="card-title" style="margin-bottom:0;">🔖 Viñeta de N° de Lote + Volumen (solo referencia interna, no es inventario, sin costo de producción)</div>
-    <button class="btn btn-outline btn-sm" onclick="abrirModalFormatoVinetaLote()">🖼️ Formato de Viñeta de Lote</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="abrirNuevaVinetaLoteManual()">➕ Crear viñeta de Lote + Volumen</button><button class="btn btn-outline btn-sm" onclick="abrirModalFormatoVinetaLote()">🖼️ Formato de Viñeta de Lote</button></div>
   </div>`;
   if (!db.vinetasLote.length) {
-    html += `<div style="color:#56CCF2;font-size:12px;opacity:0.4;">Se generan automáticamente al confirmar el Envasado Final de un lote.</div>`;
+    html += `<div style="color:#56CCF2;font-size:12px;opacity:0.4;">Se generan automáticamente al confirmar el Envasado Final de un lote. Si necesitas imprimirla antes de envasar, créala a mano con el botón de arriba.</div>`;
   } else {
     html += `<div class="card">
       <div class="table-wrap">
@@ -13098,11 +13206,11 @@ function renderVinetasPanelMarcaQrLote(panel) {
           <thead><tr><th>Código de lote</th><th>Esencia</th><th>Volumen</th><th class="cell-num">Cantidad</th><th></th></tr></thead>
           <tbody>
             ${db.vinetasLote.slice().reverse().map(v => `<tr>
-              <td><strong style="font-family:'Inter',sans-serif;">${v.codigoCompleto||'—'}</strong></td>
+              <td><strong style="font-family:'Inter',sans-serif;">${v.codigoCompleto||'—'}</strong>${v.manual ? `<div style="font-size:10px;color:#FFD60A;">creada a mano · ${v.vinculadaEnfrascado ? 'ya enfrascada' : 'pendiente de enfrascar'}</div>` : ''}</td>
               <td>${v.esenciaNombre||'—'}</td>
               <td>${v.volumenLabel||'—'}</td>
               <td class="cell-num">${v.cantidad||0}</td>
-              <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="abrirGenerarVinetaLote(${v.id})">Generar imagen</button> <button class="btn btn-outline btn-sm" onclick="abrirVinetaQrLote(${v.id})">📱 QR + lote</button></td>
+              <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="abrirGenerarVinetaLote(${v.id})">Generar imagen</button> <button class="btn btn-outline btn-sm" onclick="abrirVinetaQrLote(${v.id})">📱 QR + lote</button>${(v.manual && !v.vinculadaEnfrascado) ? ` <button class="btn btn-danger btn-sm" onclick="eliminarVinetaLoteManual(${v.id})">✕</button>` : ''}</td>
             </tr>`).join('')}
           </tbody>
         </table>
@@ -13243,6 +13351,9 @@ function populateLoteSelect(preseleccionarPedidoId) {
   lGramosTocadoManual = false;
   document.getElementById('l-volumen-nominal').value = '';
   lVolumenNominalTocadoManual = false;
+  document.getElementById('l-envase-cliente').checked = false;
+  document.getElementById('l-envase-cliente-wrap').style.display = 'none';
+  document.getElementById('l-envase-cliente-cant').value = 1;
   document.getElementById('l-fecha').value = hoyISO();
   document.getElementById('l-hora').value = '';
 
@@ -13782,6 +13893,9 @@ function desglosarCostoMaterialesLote(lote, factorProrateo) {
       if (f.costoSellado) {
         filas.push({ nombre: `Sellado — ${f.nombre}`, cantidad: f.cantidad, unidad: 'u', costoUnit: f.costoSellado, costoTotal: (f.cantidad||0) * f.costoSellado });
       }
+      if (f.costoVinetaConjunto) {
+        filas.push({ nombre: `Viñetas (conjunto fijo) — ${f.nombre}`, cantidad: f.cantidad, unidad: 'u', costoUnit: f.costoVinetaConjunto, costoTotal: (f.cantidad||0) * f.costoVinetaConjunto });
+      }
     });
   }
   const total = filas.reduce((s,f) => s + f.costoTotal, 0);
@@ -13953,6 +14067,7 @@ function guardarLote() {
     necesitaRefrig,
     clienteNombre,
     pedidoId: pedidoVinculadoId,
+    envaseCliente: (document.getElementById('l-envase-cliente') && document.getElementById('l-envase-cliente').checked) ? { categoria: document.getElementById('l-envase-cliente-cat').value, cantidad: parseInt(document.getElementById('l-envase-cliente-cant').value) || 1, estado: 'pendiente' } : null,
     costoMaterialesBatch: +costoMateriales.toFixed(2),
     alcoholPredilucion: alcoholRecipienteA(formula.volumenNominal, formula.alcohol),
     alcoholRestanteDescontado: (formula.alcohol - alcoholRecipienteA(formula.volumenNominal, formula.alcohol)) <= 0.01,
@@ -15851,6 +15966,7 @@ function renderLotes() {
     const nombreEstadoDias = { prediluccion: 'Predilución', maceracion: 'Maceración', refrigerado: 'Refrigerado y Filtrado', enfrascado: 'Envasado Final', venta: 'Venta' }[actual] || 'este paso';
     const barColor = (est.pct !== undefined && est.fechaFinSugerida) ? (est.pct >= 100 ? '#1E6BFF' : (est.pct < 40 ? '#E5484D' : (est.pct < 90 ? '#E8B931' : '#4CAF50'))) : null;
     const macTxt = nivelLabel || (lote.diasMaceracionSugeridos ? `${lote.diasMaceracionSugeridos} días` : '');
+    const disenadorLote = ((db.esencias.find(e => e.id === lote.esenciaId) || {}).disenador) || '';
     const pedidoCodigoHtml = (() => { if (!lote.pedidoId) return ''; const pv = db.pedidos.find(x => x.id === lote.pedidoId); return pv?.codigo ? `<span style="font-size:11px;color:var(--gold-bright);opacity:0.85;font-family:monospace;" title="Pedido vinculado">${pv.codigo}</span>` : ''; })();
     const desprendidoHtml = lote.loteMadreId ? (() => { const madreRef = db.lotes.find(m => m.id === lote.loteMadreId); return `<span class="badge badge-warn" title="Este lote nació al desprender una porción de otro">↳ Desprendido de ${madreRef ? madreRef.codigo : '—'}</span>`; })() : '';
 
@@ -15859,7 +15975,8 @@ function renderLotes() {
         <div>
           <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
             <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-light);">${lote.esenciaNombre}</div>
-            ${lote.clienteNombre ? `<span style="font-size:13px;color:var(--gold-light);">👤 ${lote.clienteNombre}</span>` : '<span style="font-size:13px;opacity:0.5;">Para stock</span>'}
+            ${disenadorLote ? `<span style="font-size:14px;color:var(--gold-light);opacity:0.8;">${disenadorLote}</span>` : ''}
+            ${lote.clienteNombre ? `<span style="font-size:13px;font-weight:600;color:#4ADE80;">👤 ${lote.clienteNombre}</span>` : '<span style="font-size:13px;font-weight:600;color:#4ADE80;">Para stock</span>'}
             ${pedidoCodigoHtml}
             ${!vendido ? `<span style="font-size:11px;color:var(--gold-light);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" onclick="editarPedidoVinculadoLote(${lote.id})" title="Cambiar a qué pedido está vinculado este lote">✏️ cambiar</span>` : ''}
             ${desprendidoHtml}
@@ -15919,9 +16036,123 @@ function renderLotes() {
 // Fórmula de precio sugerido: costo×2 + (margen% configurable × costo). Con margen=70%, equivale a costo×2.7
 // valorAditivo (opcional): Valor de Uso Fijo de un Insumo Aditivo Modificador (feromona, colorante...) —
 // se SUMA directo al precio sugerido final, nunca entra al cálculo de costo ni se multiplica por el margen.
+// (V120: ya no se usa — reemplazada por calcularPrecioVenta; se conserva por compatibilidad)
 function calcularPrecioSugerido(costo, valorAditivo) {
   const margen = (db.margenVentaPct !== undefined ? db.margenVentaPct : 70) / 100;
   return costo * 2 + (costo * margen) + (valorAditivo || 0);
+}
+
+// ═══════════════ V120: MODELO DE PRECIOS DE VENTA ═══════════════
+// Precio = Perfume (por tamaño estándar 100/50 ml) + Envase×mult + Sellado + Caja×mult + Aditivos.
+//  · Perfume 100 ml = costo base fijo ($4 por 100 ml) × multiplicador (3) = $12. Para tamaños menores se
+//    escala proporcional y se suma un recargo (50 ml = 4/2×3 + $1 = $7).
+//  · El costo base fijo solo vale mientras el costo real de producción del lote (insumos con esencia,
+//    por 100 ml nominales) esté dentro del rango configurado ($3.50–$4.50). Fuera de rango se usa el costo
+//    real del lote en vez del fijo y se avisa para revisar el precio.
+//  · Envase del cliente: no se cobra el envase. Si es sellado se cobra "abrir y resellar".
+//  · Las viñetas NO se cobran aparte: un conjunto fijo se suma al COSTO de producción al envasar.
+//  · Se muestra el precio exacto y el aproximado (redondeado al cuarto de dólar más cercano).
+const PRECIOS_VENTA_DEFAULT = { costoBase100: 4, multLiquido: 3, recargoMenor100: 1, rangoMin100: 3.5, rangoMax100: 4.5, multEnvase: 2, multCaja: 2, sellado: 2.5, resellado: 3, vinetaConjunto: 0.1, laminaCosto: 1.5, conjuntosPorLamina: 30, costoRealResellado: 1.5, redondeo: 0.25 };
+function asegurarPreciosVenta() {
+  if (!db.preciosVenta || typeof db.preciosVenta !== 'object') db.preciosVenta = {};
+  Object.keys(PRECIOS_VENTA_DEFAULT).forEach(k => {
+    const v = db.preciosVenta[k];
+    if (typeof v !== 'number' || isNaN(v)) db.preciosVenta[k] = PRECIOS_VENTA_DEFAULT[k];
+  });
+}
+function pv() { asegurarPreciosVenta(); return db.preciosVenta; }
+function vinetaConjuntoUnit() { return pv().vinetaConjunto || 0; }
+function redondearPrecio(x) {
+  const paso = pv().redondeo > 0 ? pv().redondeo : 0.25;
+  return +(Math.floor(x / paso + 0.5 + 1e-9) * paso).toFixed(2);
+}
+// Costo de producción (insumos con esencia) por cada 100 ml nominales del lote.
+function costoPor100Lote(lote) {
+  if (!lote) return null;
+  const vol = (lote.formula && (lote.formula.volumenNominal || lote.formula.volumenMl)) || 0;
+  const c = lote.costoMaterialesBatch;
+  if (c === undefined || c === null || isNaN(c) || !(vol > 0)) return null;
+  return c / (vol / 100);
+}
+// o = { lote, frasco, incluyeCaja, costoCaja, valorAditivo } → { lineas, exacto, aproximado, enRango, costo100, alerta }
+function calcularPrecioVenta(o) {
+  const p = pv();
+  const f = o.frasco || {};
+  const ml = mlDeCategoria(f.categoria) || 100;
+  const costo100 = costoPor100Lote(o.lote);
+  const enRango = costo100 === null || (costo100 >= p.rangoMin100 - 0.005 && costo100 <= p.rangoMax100 + 0.005);
+  const base = enRango ? p.costoBase100 : costo100;
+  const lineas = [];
+  const liquido = (ml / 100) * base * p.multLiquido + (ml < 100 ? p.recargoMenor100 : 0);
+  lineas.push({ clave: 'liquido', label: `Perfume ${ml} ml`, monto: liquido });
+  if (f.esReposicion) {
+    lineas.push({ clave: 'envase', label: 'Envase del cliente (no se cobra)', monto: 0 });
+  } else {
+    const ce = f.costoUnitario || 0;
+    lineas.push({ clave: 'envase', label: `Envase ($${ce.toFixed(2)} ×${p.multEnvase})`, monto: ce * p.multEnvase });
+  }
+  if (cierreDeCategoria(f.categoria) === 'sellado') {
+    lineas.push(f.esReposicion
+      ? { clave: 'sellado', label: 'Abrir y volver a sellar el envase del cliente', monto: p.resellado }
+      : { clave: 'sellado', label: 'Sellado del envase', monto: p.sellado });
+  }
+  if (o.incluyeCaja) {
+    const cc = o.costoCaja || 0;
+    lineas.push({ clave: 'caja', label: `Caja ($${cc.toFixed(2)} ×${p.multCaja})`, monto: cc * p.multCaja });
+  }
+  if (o.valorAditivo) lineas.push({ clave: 'aditivos', label: 'Aditivos (valor de uso fijo)', monto: o.valorAditivo });
+  const exacto = lineas.reduce((s, l) => s + l.monto, 0);
+  let alerta = '';
+  if (!enRango) {
+    alerta = `⚠️ El costo de producción de este lote ($${costo100.toFixed(2)} por 100 ml) está fuera del rango $${p.rangoMin100.toFixed(2)}–$${p.rangoMax100.toFixed(2)}. El perfume se calculó con el costo real × ${p.multLiquido} en lugar del costo fijo de $${p.costoBase100.toFixed(2)}. Verifica el precio de venta.`;
+  }
+  return { ml, lineas, exacto, aproximado: redondearPrecio(exacto), enRango, costo100, base, alerta };
+}
+
+// Panel "Precios de Venta" (módulo Ventas)
+const PV_CAMPOS_PANEL = {
+  'pv-costo-base100': 'costoBase100', 'pv-mult-liquido': 'multLiquido', 'pv-rango-min': 'rangoMin100', 'pv-rango-max': 'rangoMax100',
+  'pv-recargo': 'recargoMenor100', 'pv-redondeo': 'redondeo', 'pv-mult-envase': 'multEnvase', 'pv-mult-caja': 'multCaja',
+  'pv-sellado': 'sellado', 'pv-resellado': 'resellado', 'pv-vineta': 'vinetaConjunto', 'pv-lamina-costo': 'laminaCosto',
+  'pv-lamina-conjuntos': 'conjuntosPorLamina',
+};
+function renderPreciosVenta() {
+  const p = pv();
+  Object.keys(PV_CAMPOS_PANEL).forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = p[PV_CAMPOS_PANEL[id]];
+  });
+  const res = document.getElementById('pv-resumen');
+  if (!res) return;
+  const liq100 = p.costoBase100 * p.multLiquido;
+  const liq50 = 0.5 * p.costoBase100 * p.multLiquido + p.recargoMenor100;
+  const realConjunto = p.conjuntosPorLamina > 0 ? p.laminaCosto / p.conjuntosPorLamina : 0;
+  let usados = 0;
+  (db.lotes || []).forEach(l => {
+    const ef = l.estados && l.estados.enfrascado;
+    if (ef && ef.confirmado && ef.frascos) ef.frascos.forEach(f => { if (f.costoVinetaConjunto !== undefined) usados += (f.cantidad || 0); });
+  });
+  const laminas = p.conjuntosPorLamina > 0 ? usados / p.conjuntosPorLamina : 0;
+  res.innerHTML = `
+    <div class="formula-row"><span class="ing">Perfume 100 ml (costo base $${p.costoBase100.toFixed(2)} ×${p.multLiquido})</span><span class="val">$${liq100.toFixed(2)}</span></div>
+    <div class="formula-row"><span class="ing">Perfume 50 ml ($${(p.costoBase100/2).toFixed(2)} ×${p.multLiquido} + $${p.recargoMenor100.toFixed(2)})</span><span class="val">$${liq50.toFixed(2)}</span></div>
+    <div class="formula-row"><span class="ing">Rango válido del costo real por 100 ml (200 ml: $${(p.rangoMin100*2).toFixed(2)}–$${(p.rangoMax100*2).toFixed(2)})</span><span class="val">$${p.rangoMin100.toFixed(2)} – $${p.rangoMax100.toFixed(2)}</span></div>
+    <div class="formula-row"><span class="ing">Viñetas: costo real por conjunto (lámina $${p.laminaCosto.toFixed(2)} ÷ ${p.conjuntosPorLamina})</span><span class="val">$${realConjunto.toFixed(3)}</span></div>
+    <div class="formula-row"><span class="ing">Conjuntos de viñetas usados en envasados (≈ ${laminas.toFixed(1)} láminas)</span><span class="val">${usados}</span></div>`;
+}
+function guardarPreciosVenta() {
+  const p = pv();
+  Object.keys(PV_CAMPOS_PANEL).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const n = parseFloat(el.value);
+    if (!isNaN(n) && n >= 0) p[PV_CAMPOS_PANEL[id]] = n;
+  });
+  if (!(p.redondeo > 0)) p.redondeo = PRECIOS_VENTA_DEFAULT.redondeo;
+  if (p.rangoMin100 > p.rangoMax100) { const t = p.rangoMin100; p.rangoMin100 = p.rangoMax100; p.rangoMax100 = t; }
+  saveToDrive();
+  renderPreciosVenta();
+  if (typeof renderDashboard === 'function') renderDashboard();
 }
 
 // ═══════════════ VENTAS ═══════════════
@@ -15944,7 +16175,7 @@ function abrirModalEnfrascado(loteId) {
   document.getElementById('ef-envase-normal-wrap').style.display = 'block';
   document.getElementById('ef-envase-reposicion-wrap').style.display = 'none';
   document.getElementById('ef-reposicion-cantidad').value = 1;
-  document.getElementById('ef-reposicion-costo').value = 1.00;
+  document.getElementById('ef-reposicion-costo').value = 0.00;
   efAditivosTemp = (lote.aditivosModificadores && lote.aditivosModificadores.length) ? lote.aditivosModificadores.map(a => a.nombre) : (lote.aditivoModificador ? [lote.aditivoModificador.nombre] : []);
   poblarSelectAditivoEnfrascado();
   renderAditivosEnfrascadoLista();
@@ -15959,7 +16190,9 @@ function abrirModalEnfrascado(loteId) {
       return `<option value="${ev.id}">${ev.nombre} — ${catLabel}${ev.proveedor ? ' · ' + nombreCortoProveedor(ev.proveedor) : ''} (stock: ${ev.stock||0}, $${(ev.costoUnitario||0).toFixed(2)}/u)</option>`;
     }).join('');
   }
+  efEnvaseClienteDescartado = false;
   renderListaFrascosEnfrascado(lote);
+  renderAvisoEnvaseCliente(lote);
   actualizarCampoSelladoEnfrascado();
   openModal('modal-enfrascado');
 }
@@ -15977,6 +16210,7 @@ function abrirModalDesprenderLote(loteMadreId) {
   abrirModalEnfrascado(loteMadreId);
   efModoDesprender = true;
   efLoteMadreDesprenderId = loteMadreId;
+  renderAvisoEnvaseCliente(madre);
   document.getElementById('enfrascado-modal-title').innerHTML = `✂️ Desprender porción — ${madre.esenciaNombre} <span style="font-family:'Inter',sans-serif;font-size:16px;opacity:0.7;">(${madre.codigo} · disponible: ${madre.volumenNominalDisponible}ml)</span>`;
   const selPedido = document.getElementById('ef-pedido-desprender');
   const disponibles = db.pedidos.filter(p => p.estado === 'Aprobado' && !p.loteId);
@@ -16123,11 +16357,76 @@ function valorAditivoSeleccionadoEnfrascado() {
   return efAditivosTemp.reduce((s, nombre) => s + ((db.insumosAditivos[nombre] && db.insumosAditivos[nombre].valorUso) || 0), 0);
 }
 
+
+// ── V120: envase que entrega el cliente (se marca al crear el lote; el envasado pregunta si se pudo usar) ──
+let efEnvaseClienteDescartado = false;
+function onLoteEnvaseClienteToggle() {
+  document.getElementById('l-envase-cliente-wrap').style.display = document.getElementById('l-envase-cliente').checked ? 'block' : 'none';
+}
+function renderAvisoEnvaseCliente(lote) {
+  const el = document.getElementById('ef-aviso-envase-cliente');
+  if (!el) return;
+  const ec = lote && lote.envaseCliente;
+  const yaEnvasado = lote && lote.estados && lote.estados.enfrascado && lote.estados.enfrascado.confirmado;
+  if (!ec || efModoDesprender || yaEnvasado) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const etiqueta = labelCategoriaEnvase(ec.categoria);
+  const sellado = cierreDeCategoria(ec.categoria) === 'sellado';
+  const agregado = enfrascadoFrascosTemp.some(f => f.esDelCliente);
+  let cuerpo;
+  if (agregado) {
+    cuerpo = `✅ Envase del cliente agregado: ${etiqueta} ×${ec.cantidad}. Solo se cobra el perfume${sellado ? ' + abrir y volver a sellar' : ''}.`;
+  } else if (efEnvaseClienteDescartado) {
+    cuerpo = `❌ El envase del cliente no se pudo usar. Agrega abajo un envase del stock (se cobra normal). <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="efDeshacerDescarteEnvaseCliente()">Deshacer</button>`;
+  } else {
+    cuerpo = `🔄 El cliente entregó su envase (${etiqueta} ×${ec.cantidad}). ¿Se pudo usar?
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="efUsarEnvaseCliente()">✅ Sí, usar el envase del cliente</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="efDescartarEnvaseCliente()">❌ No, usar uno del stock</button>
+      </div>`;
+  }
+  el.innerHTML = `<div class="alert alert-info" style="font-size:13px;"><div>${cuerpo}</div></div>`;
+  el.style.display = 'block';
+}
+function efLoteActualEnfrascado() {
+  return db.lotes.find(l => l.id === parseFloat(document.getElementById('ef-lote-id').value));
+}
+function efUsarEnvaseCliente() {
+  const lote = efLoteActualEnfrascado();
+  if (!lote || !lote.envaseCliente) return;
+  if (enfrascadoFrascosTemp.some(f => f.esDelCliente)) return;
+  const ec = lote.envaseCliente;
+  const sellado = cierreDeCategoria(ec.categoria) === 'sellado';
+  efEnvaseClienteDescartado = false;
+  enfrascadoFrascosTemp.push({
+    envaseId: null,
+    nombre: `Envase del cliente (${labelCategoriaEnvase(ec.categoria)})`,
+    categoria: ec.categoria,
+    cantidad: ec.cantidad || 1,
+    costoUnitario: 0,
+    costoSellado: sellado ? pv().costoRealResellado : 0,
+    esReposicion: true,
+    esDelCliente: true,
+  });
+  renderListaFrascosEnfrascado(lote);
+  renderAvisoEnvaseCliente(lote);
+}
+function efDescartarEnvaseCliente() {
+  const lote = efLoteActualEnfrascado();
+  efEnvaseClienteDescartado = true;
+  renderAvisoEnvaseCliente(lote);
+}
+function efDeshacerDescarteEnvaseCliente() {
+  const lote = efLoteActualEnfrascado();
+  efEnvaseClienteDescartado = false;
+  renderAvisoEnvaseCliente(lote);
+}
+
 function eliminarFrascoEnfrascadoTemp(idx) {
   enfrascadoFrascosTemp.splice(idx, 1);
   const loteId = parseFloat(document.getElementById('ef-lote-id').value);
   const lote = db.lotes.find(l => l.id === loteId);
   renderListaFrascosEnfrascado(lote);
+  renderAvisoEnvaseCliente(lote);
 }
 
 function renderListaFrascosEnfrascado(lote) {
@@ -16151,17 +16450,19 @@ function renderListaFrascosEnfrascado(lote) {
   // considera perdido entre filtrado, leves derrames, envases que agarran algo más, muestras, etc.
   const volumenMl = lote ? (lote.formula.volumenNominal || lote.formula.volumenMl) : 100;
 
+  let alertaRangoEf = '';
   let htmlFilas = enfrascadoFrascosTemp.map(f => {
     const mlFrasco = mlDeCategoria(f.categoria);
     const costoMaterialUnit = (mlFrasco / volumenMl) * costoMateriales;
-    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0);
-    const precioSug = calcularPrecioSugerido(costoTotalUnit, valorAditivoSeleccionadoEnfrascado());
-    return `<div class="formula-row"><span class="ing">${f.nombre} ×${f.cantidad}</span><span class="val">$${costoTotalUnit.toFixed(2)}/u · sugerido $${precioSug.toFixed(2)}</span></div>`;
+    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0) + vinetaConjuntoUnit();
+    const pr = calcularPrecioVenta({ lote, frasco: f, valorAditivo: valorAditivoSeleccionadoEnfrascado() });
+    if (pr.alerta) alertaRangoEf = pr.alerta;
+    return `<div class="formula-row"><span class="ing">${f.nombre} ×${f.cantidad}</span><span class="val">$${costoTotalUnit.toFixed(2)}/u (incluye viñetas $${vinetaConjuntoUnit().toFixed(2)}) · sugerido $${pr.aproximado.toFixed(2)} (exacto $${pr.exacto.toFixed(2)})</span></div>`;
   }).join('');
 
-  resumen.innerHTML = `<div class="card-title" style="font-size:14px;margin-bottom:8px;">💰 Costo de Producción</div>${htmlFilas}
+  resumen.innerHTML = `<div class="card-title" style="font-size:14px;margin-bottom:8px;">💰 Costo de Producción</div>${htmlFilas}${alertaRangoEf ? `<div class="alert alert-warn" style="margin-top:8px;font-size:12px;"><div>${alertaRangoEf}</div></div>` : ''}
     <div class="formula-row" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;"><span class="ing" style="font-weight:600;">Total de envases</span><span class="val">${totalFrascos}</span></div>
-    ${lote ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick='mostrarDetalleCosto(${lote.id}, ${JSON.stringify(enfrascadoFrascosTemp.map(f=>({nombre:f.nombre,cantidad:f.cantidad,costoUnitario:f.costoUnitario,costoSellado:f.costoSellado||0})))}, ${volumenMl>0 ? (totalFrascos>0 ? (enfrascadoFrascosTemp.reduce((s,f)=>s+mlDeCategoria(f.categoria)*f.cantidad,0)/volumenMl) : 0) : 1})'>📋 Ver desglose detallado por insumo</button>` : ''}`;
+    ${lote ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick='mostrarDetalleCosto(${lote.id}, ${JSON.stringify(enfrascadoFrascosTemp.map(f=>({nombre:f.nombre,cantidad:f.cantidad,costoUnitario:f.costoUnitario,costoSellado:f.costoSellado||0,costoVinetaConjunto:vinetaConjuntoUnit()})))}, ${volumenMl>0 ? (totalFrascos>0 ? (enfrascadoFrascosTemp.reduce((s,f)=>s+mlDeCategoria(f.categoria)*f.cantidad,0)/volumenMl) : 0) : 1})'>📋 Ver desglose detallado por insumo</button>` : ''}`;
 }
 
 // ── Confirmar un "desprendimiento": crea el lote hijo y descuenta al lote madre ──
@@ -16212,10 +16513,10 @@ function confirmarDesprendimiento() {
   const frascosFinales = enfrascadoFrascosTemp.map(f => {
     const mlFrasco = mlDeCategoria(f.categoria);
     const costoMaterialUnit = mlEnvasado > 0 ? (mlFrasco / mlEnvasado) * costoMaterialesHijo : 0;
-    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0);
-    return { ...f, costoSellado: f.costoSellado||0, costoMaterialUnit: +costoMaterialUnit.toFixed(2), costoTotalUnit: +costoTotalUnit.toFixed(2), restante: f.cantidad };
+    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0) + vinetaConjuntoUnit();
+    return { ...f, costoVinetaConjunto: vinetaConjuntoUnit(), costoSellado: f.costoSellado||0, costoMaterialUnit: +costoMaterialUnit.toFixed(2), costoTotalUnit: +costoTotalUnit.toFixed(2), restante: f.cantidad };
   });
-  const costoTotalHijo = costoMaterialesHijo + frascosFinales.reduce((s,f) => s + ((f.costoUnitario+(f.costoSellado||0)) * f.cantidad), 0);
+  const costoTotalHijo = costoMaterialesHijo + frascosFinales.reduce((s,f) => s + ((f.costoUnitario+(f.costoSellado||0)+(f.costoVinetaConjunto||0)) * f.cantidad), 0);
 
   const pedidoId = parseFloat(document.getElementById('ef-pedido-desprender').value) || null;
   const pedido = pedidoId ? db.pedidos.find(p => p.id === pedidoId) : null;
@@ -16368,15 +16669,16 @@ function confirmarEnfrascado() {
   const frascosFinales = enfrascadoFrascosTemp.map(f => {
     const mlFrasco = mlDeCategoria(f.categoria);
     const costoMaterialUnit = mlBase > 0 ? (mlFrasco / mlBase) * costoMaterialesTotal : 0;
-    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0);
-    costoTotalGrupo += (f.costoUnitario + (f.costoSellado||0)) * f.cantidad;
-    return { ...f, costoSellado: f.costoSellado||0, costoMaterialUnit: +costoMaterialUnit.toFixed(2), costoTotalUnit: +costoTotalUnit.toFixed(2), restante: f.cantidad };
+    const costoTotalUnit = costoMaterialUnit + f.costoUnitario + (f.costoSellado||0) + vinetaConjuntoUnit();
+    costoTotalGrupo += (f.costoUnitario + (f.costoSellado||0) + vinetaConjuntoUnit()) * f.cantidad;
+    return { ...f, costoVinetaConjunto: vinetaConjuntoUnit(), costoSellado: f.costoSellado||0, costoMaterialUnit: +costoMaterialUnit.toFixed(2), costoTotalUnit: +costoTotalUnit.toFixed(2), restante: f.cantidad };
   });
   const vinMarcaNueva = registrarVinetaLote(lote, totalFrascosGeneral, fecha, enfrascadoFrascosTemp);
   lote.estados.enfrascado = {
     fecha, frascos: frascosFinales, costoTotal: +costoTotalGrupo.toFixed(2),
     codigoVinetaMarca: vinMarcaNueva.codigoCompleto, confirmado: true,
   };
+  if (lote.envaseCliente) lote.envaseCliente.estado = frascosFinales.some(f => f.esDelCliente) ? 'usado' : 'no-usable';
   const costoMaterialesConsumido = volumenTeoricoLote > 0 ? costoMaterialesTotal * (mlTotalAgregado / volumenTeoricoLote) : 0;
   lote.volumenNominalDisponible = Math.max(0, +(lote.volumenNominalDisponible - mlTotalAgregado).toFixed(2));
   lote.costoDisponible = Math.max(0, +(lote.costoDisponible - costoMaterialesConsumido).toFixed(2));
@@ -16507,14 +16809,22 @@ function onVentaChange(skipPrecioOverride) {
   const vinEsencia = db.vinetas.find(v => v.esenciaId === ventaLoteActual.esenciaId && v.tipo === 'ilustrativa');
   const costoVinetas = (numVinetasMarca * (vinMarca?.costoUnitario||0)) + (numVinetasEsencia * (vinEsencia?.costoUnitario||0)) + (numVinetasQr * (vinQr?.costoUnitario||0));
 
-  const costoReal = frasco.costoTotalUnit + costoCaja + costoVinetas;
+  // V120: si el envase ya trae el conjunto fijo de viñetas dentro de su costo, no se vuelven a sumar por separado
+  const costoVinetasEfectivo = frasco.costoVinetaConjunto !== undefined ? 0 : costoVinetas;
+  const costoReal = frasco.costoTotalUnit + costoCaja + costoVinetasEfectivo;
   const listaAditivos = (ventaLoteActual.aditivosModificadores && ventaLoteActual.aditivosModificadores.length) ? ventaLoteActual.aditivosModificadores : (ventaLoteActual.aditivoModificador ? [ventaLoteActual.aditivoModificador] : []);
   const valorAditivo = listaAditivos.reduce((s,a) => s + (a.valorUso||0), 0);
-  const precioSugerido = calcularPrecioSugerido(costoReal, valorAditivo);
+  const pr = calcularPrecioVenta({ lote: ventaLoteActual, frasco, incluyeCaja, costoCaja, valorAditivo });
+  const precioSugerido = pr.aproximado;
 
   document.getElementById('vc-costoreal').textContent = '$' + costoReal.toFixed(2);
-  document.getElementById('vc-preciofijo').textContent = '$' + precioSugerido.toFixed(2) + (valorAditivo ? ` (incluye +$${valorAditivo.toFixed(2)} de ${listaAditivos.map(a=>a.nombre).join(' + ')})` : '');
-  document.getElementById('vc-margen-pct').textContent = (db.margenVentaPct !== undefined ? db.margenVentaPct : 70);
+  document.getElementById('vc-preciofijo').textContent = '$' + pr.aproximado.toFixed(2);
+  document.getElementById('vc-precioexacto').textContent = '$' + pr.exacto.toFixed(2);
+  document.getElementById('vc-redondeo').textContent = pv().redondeo.toFixed(2);
+  document.getElementById('vc-desglose').innerHTML = pr.lineas.map(l => `<div class="formula-row" style="font-size:12px;"><span class="ing">${l.label}</span><span class="val">$${l.monto.toFixed(2)}</span></div>`).join('');
+  const elAlertaPrecio = document.getElementById('vc-alerta');
+  elAlertaPrecio.style.display = pr.alerta ? 'block' : 'none';
+  elAlertaPrecio.textContent = pr.alerta || '';
   const margen = precioSugerido > 0 ? ((precioSugerido - costoReal) / precioSugerido * 100) : 0;
   document.getElementById('vc-margen').textContent = margen.toFixed(1) + '%';
   document.getElementById('vc-margen').style.color = margen >= 50 ? '#6FCF97' : (margen >= 30 ? 'var(--gold)' : '#FF2D2D');
@@ -16581,7 +16891,7 @@ function guardarVenta() {
     numVinetasEsencia,
     numVinetasQr,
     numVinetasLote,
-    costoVinetas,
+    costoVinetas: frasco.costoVinetaConjunto !== undefined ? frasco.costoVinetaConjunto : costoVinetas,
     aditivosModificadores: (ventaLoteActual.aditivosModificadores && ventaLoteActual.aditivosModificadores.length) ? ventaLoteActual.aditivosModificadores.map(a => ({ nombre: a.nombre, valorUso: a.valorUso })) : (ventaLoteActual.aditivoModificador ? [{ nombre: ventaLoteActual.aditivoModificador.nombre, valorUso: ventaLoteActual.aditivoModificador.valorUso }] : []),
     extras,
     cantidad: 1,
@@ -16663,6 +16973,7 @@ function poblarFiltrosVentas() {
 }
 
 function renderVentas() {
+  renderPreciosVenta();   // V120
   const tb = document.getElementById('tabla-ventas');
   poblarFiltrosVentas();
 
@@ -17669,7 +17980,14 @@ function calcularFilasMateriaPrima() {
   // Potencial se actualice sola si Kike cambia ese margen. multiplicador = 2 + margen%/100.
   const margenPct = db.margenVentaPct !== undefined ? db.margenVentaPct : 70;
   const multIngreso = 2 + (margenPct/100);
-  const ingresoDeValor = (valor) => valor * multIngreso;
+  // V120: ingreso potencial según el modelo nuevo: perfume ×3, envase y caja ×2; las viñetas no se cobran aparte (ya van en el costo)
+  const ingresoDeValor = (valor, key) => {
+    const p = pv(); const k = key || '';
+    if (k.indexOf('envase-') === 0) return valor * p.multEnvase;
+    if (k === 'cajas') return valor * p.multCaja;
+    if (k.indexOf('vineta-') === 0) return 0;
+    return valor * p.multLiquido;
+  };
 
   const envasesDisp = db.envases.filter(e => !e.agotado);
   // Siempre hay una fila para Envases 100ml y otra para 50ml (aunque no tengas stock todavía), justo
@@ -17723,7 +18041,7 @@ function calcularFilasMateriaPrima() {
     { key: 'vineta-esencias', label: 'Viñetas de Esencias', stockLabel: `${stockVinIlustrativa} unidades`, valor: valorVinIlustrativa, rinde100: stockVinIlustrativa, rinde50: stockVinIlustrativa, excluirDeLimite: true },
     { key: 'vineta-qr', label: 'Viñeta de QR', stockLabel: `${vinQrReg.stock||0} unidades`, valor: (vinQrReg.stock||0)*(vinQrReg.costoUnitario||0), rinde100: vinQrReg.stock||0, rinde50: vinQrReg.stock||0, excluirDeLimite: true },
   ];
-  filas.forEach(f => { f.ingresoPotencial = ingresoDeValor(f.valor); });
+  filas.forEach(f => { f.ingresoPotencial = ingresoDeValor(f.valor, f.key); });
   return filas;
 }
 calcularFilasMateriaPrima.multIngresoActual = () => 2 + ((db.margenVentaPct !== undefined ? db.margenVentaPct : 70)/100);
@@ -17791,11 +18109,11 @@ function renderDashStockDatos() {
   const filasParaLimite = filas.filter(f => !f.excluirDeLimite);
   const limite100 = filasParaLimite.length ? Math.min(...filasParaLimite.map(f => f.rinde100)) : 0;
   const limite50 = filasParaLimite.length ? Math.min(...filasParaLimite.map(f => f.rinde50)) : 0;
-  const multPct = Math.round(calcularFilasMateriaPrima.multIngresoActual()*100);
-  document.getElementById('dm-th-ingreso').textContent = `Ingreso Potencial (${multPct}%)`;
+  const etiquetaIngreso = `perfume ×${pv().multLiquido} · envase ×${pv().multEnvase} · caja ×${pv().multCaja}`;
+  document.getElementById('dm-th-ingreso').textContent = `Ingreso Potencial (${etiquetaIngreso})`;
   document.getElementById('dm-totales').innerHTML = `
     <div class="ft-item"><div class="ft-num">$${valorTotal.toFixed(2)}</div><div class="ft-label">Valor total (según filtro)</div></div>
-    <div class="ft-item"><div class="ft-num">$${ingresoTotal.toFixed(2)}</div><div class="ft-label">Ingreso potencial total (${multPct}%)</div></div>
+    <div class="ft-item"><div class="ft-num">$${ingresoTotal.toFixed(2)}</div><div class="ft-label">Ingreso potencial total (${etiquetaIngreso})</div></div>
     <div class="ft-item"><div class="ft-num">${limite100.toFixed(1)}</div><div class="ft-label">Límite de producción — 100ml</div></div>
     <div class="ft-item"><div class="ft-num">${limite50.toFixed(1)}</div><div class="ft-label">Límite de producción — 50ml</div></div>`;
   document.getElementById('dm-tbody').innerHTML = filas.length ? filas.map(f => `
