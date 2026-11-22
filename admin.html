@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V120 -->
+<!-- Admin V121 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -585,6 +585,22 @@
   /* PROGRESS BAR */
   .progress-wrap { background: rgba(255,255,255,0.07); border-radius: 20px; height: 6px; overflow: hidden; }
   .progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius: 20px; transition: width 0.4s; }
+/* V121: barra de estado del lote — gruesa, con el % al centro y franjas diagonales animadas */
+.lote-bar-wrap { position: relative; height: 30px; border-radius: 16px; background: rgba(255,255,255,0.07); overflow: hidden; margin: 12px 0 8px; }
+.lote-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 16px; transition: width 0.4s;
+    background-image: linear-gradient(45deg, var(--pb-l) 25%, var(--pb-s) 25%, var(--pb-s) 50%, var(--pb-l) 50%, var(--pb-l) 75%, var(--pb-s) 75%);
+    background-size: 28px 28px; animation: pbRayas 1.1s linear infinite; }
+.lote-bar-pct { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.85); pointer-events: none; overflow: hidden; }
+.pb-red { --pb-s: #E5484D; --pb-l: #F3A9AC; }
+.pb-yellow { --pb-s: #E8B931; --pb-l: #F7E3A0; }
+.pb-green { --pb-s: #4CAF50; --pb-l: #AEDDB0; }
+.pb-blue { --pb-s: #1E6BFF; --pb-l: #A3C1FF; }
+.pb-gold { --pb-s: #C9A84C; --pb-l: #EBDDA8; }
+@keyframes pbRayas { from { background-position: 0 0; } to { background-position: 28px 0; } }
+@media (prefers-reduced-motion: reduce) { .lote-bar-fill { animation: none; } }
+.lote-det-toggle { display: inline-block; margin-top: 8px; padding: 4px 12px; font-size: 12px; color: var(--gold-light); cursor: pointer; border: 1px solid var(--border); border-radius: 14px; user-select: none; }
+.lote-det-toggle:hover { background: rgba(255,255,255,0.05); }
 
   .days-counter { font-size: 22px; font-weight: 600; color: var(--gold); font-family: 'Inter', sans-serif; }
 
@@ -1130,47 +1146,16 @@
 
   <!-- VENTAS -->
   <div id="page-ventas" class="page">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-      <div>
-        <div class="section-title">💰 Registro de Ventas</div>
-        <div class="section-sub">Las ventas se registran desde el módulo de Lotes, una vez enfrascado un lote</div>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="abrirModalExportarVentas()">📄 Exportar y Archivar Fotos</button>
+    <div class="section-title">💰 Ventas</div>
+    <div class="section-sub">Las ventas se registran desde el módulo de Lotes, una vez enfrascado un lote</div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;">
+      <button id="btn-vta-registro" class="btn btn-primary" onclick="cambiarVistaVentas('registro')">💰 Registro de Ventas</button>
+      <button id="btn-vta-precios" class="btn btn-outline" onclick="cambiarVistaVentas('precios')">💲 Precios de Venta</button>
+      <button id="btn-vta-exportar" class="btn btn-outline" onclick="cambiarVistaVentas('exportar')">📄 Exportar y Archivar Fotos</button>
     </div>
-    <div class="card" id="card-precios-venta" style="margin-bottom:20px;">
-      <div class="card-title">💲 Precios de Venta</div>
-      <div style="color:#56CCF2;font-size:12px;opacity:0.7;margin-bottom:14px;">
-        Precio = Perfume (tamaño 100 ml o 50 ml) + Envase × multiplicador + Sellado + Caja × multiplicador + Aditivos. Las viñetas se suman al costo de producción (no se cobran aparte). Siempre se muestra el precio exacto y el aproximado.
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Costo base fijo por 100 ml ($)</label><input id="pv-costo-base100" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Multiplicador del perfume (×)</label><input id="pv-mult-liquido" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Rango válido del costo real por 100 ml — mínimo ($)</label><input id="pv-rango-min" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Rango válido del costo real por 100 ml — máximo ($)</label><input id="pv-rango-max" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Recargo si el tamaño es menor a 100 ml ($)</label><input id="pv-recargo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Redondear el precio al más cercano de ($)</label><input id="pv-redondeo" type="number" step="0.05" min="0.05" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Multiplicador del envase (×)</label><input id="pv-mult-envase" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Multiplicador de la caja (×)</label><input id="pv-mult-caja" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Cargo por sellado ($)</label><input id="pv-sellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Cargo por abrir y volver a sellar ($)</label><input id="pv-resellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Viñetas: costo fijo por conjunto en el costo de producción ($)</label><input id="pv-vineta" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-        <div class="field"><label>Lámina de viñetas: costo ($)</label><input id="pv-lamina-costo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Lámina de viñetas: conjuntos que salen</label><input id="pv-lamina-conjuntos" type="number" step="1" min="1" onchange="guardarPreciosVenta()"></div>
-      </div>
-      <div class="formula-box" id="pv-resumen" style="margin-top:4px;"></div>
-    </div>
+
+    <div id="vta-vista-registro">
     <div class="filter-bar">
       <div class="field">
         <label>Cliente</label>
@@ -1208,6 +1193,53 @@
         </tr></thead>
         <tbody id="tabla-ventas"><tr><td colspan="16"><div class="empty-state"><div class="es-icon">💰</div><p>Sin ventas registradas</p></div></td></tr></tbody>
       </table>
+    </div>
+  
+    </div>
+
+    <div id="vta-vista-precios" style="display:none;">
+    <div class="card" id="card-precios-venta" style="margin-bottom:0;">
+      <div class="card-title">💲 Precios de Venta</div>
+      <div style="color:#56CCF2;font-size:12px;opacity:0.7;margin-bottom:14px;">
+        Precio = Perfume (tamaño 100 ml o 50 ml) + Envase × multiplicador + Sellado + Caja × multiplicador + Aditivos. Las viñetas se suman al costo de producción (no se cobran aparte). Siempre se muestra el precio exacto y el aproximado.
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Costo base fijo por 100 ml ($)</label><input id="pv-costo-base100" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Multiplicador del perfume (×)</label><input id="pv-mult-liquido" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Rango válido del costo real por 100 ml — mínimo ($)</label><input id="pv-rango-min" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Rango válido del costo real por 100 ml — máximo ($)</label><input id="pv-rango-max" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Recargo si el tamaño es menor a 100 ml ($)</label><input id="pv-recargo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Redondear el precio al más cercano de ($)</label><input id="pv-redondeo" type="number" step="0.05" min="0.05" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Multiplicador del envase (×)</label><input id="pv-mult-envase" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Multiplicador de la caja (×)</label><input id="pv-mult-caja" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Cargo por sellado ($)</label><input id="pv-sellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Cargo por abrir y volver a sellar ($)</label><input id="pv-resellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Viñetas: costo fijo por conjunto en el costo de producción ($)</label><input id="pv-vineta" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>Lámina de viñetas: costo ($)</label><input id="pv-lamina-costo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Lámina de viñetas: conjuntos que salen</label><input id="pv-lamina-conjuntos" type="number" step="1" min="1" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="formula-box" id="pv-resumen" style="margin-top:4px;"></div>
+    </div>
+    </div>
+
+    <div id="vta-vista-exportar" style="display:none;">
+      <div class="card">
+        <div class="card-title">📄 Exportar y Archivar Fotos</div>
+        <div style="font-size:13px;opacity:0.8;margin-bottom:14px;">Genera un PDF con las ventas de un rango de fechas (lote, fragancia, envase, precio, etc.) incluyendo la foto de evidencia cuando exista. Después de descargarlo, se te pedirá confirmar el borrado de esas fotos de la app; el resto de los datos de cada venta se conserva.</div>
+        <button class="btn btn-primary" onclick="abrirModalExportarVentas()">📄 Exportar y Archivar Fotos</button>
+      </div>
     </div>
   </div>
 
@@ -15858,6 +15890,67 @@ function mostrarHistorialLote(loteId) {
   openModal('modal-historial-lote');
 }
 
+// ═══════════════ V121: LOTES — orden por avance, barra con %, tiempos y detalles plegables ═══════════════
+let lotesDetalleAbiertos = new Set();
+function toggleDetalleLote(id) {
+  const det = document.getElementById('lote-det-' + id), btn = document.getElementById('lote-det-btn-' + id);
+  if (!det) return;
+  const abrir = det.style.display === 'none';
+  det.style.display = abrir ? 'block' : 'none';
+  if (btn) btn.textContent = abrir ? '▾ Ocultar detalles del lote' : '▸ Ver detalles del lote';
+  if (abrir) lotesDetalleAbiertos.add(id); else lotesDetalleAbiertos.delete(id);
+}
+const NOMBRE_PROCESO_LOTE = { prediluccion: 'Predilución', maceracion: 'Maceración', refrigerado: 'Refrigerado y Filtrado', enfrascado: 'Envasado Final', venta: 'Venta' };
+// Tiempo restante del proceso actual, en horas (negativo = ya se cumplió el tiempo); null si no hay fecha de fin.
+function horasRestantesLote(est) {
+  if (est.esHoras) return est.horasTotal - est.horas;
+  if (est.fechaFinSugerida) return diasDesde2(hoyISO(), est.fechaFinSugerida) * 24;
+  return null;
+}
+// Orden: primero lo que requiere atención ya (envasado pendiente o tiempo cumplido) y luego el que menos tiempo le falta;
+// al final los que no tienen fecha de fin y los ya enfrascados que solo esperan venta.
+function prioridadLote(lote) {
+  const est = getEstadoLote(lote);
+  const actual = lote.estadoActual || 'prediluccion';
+  const info = (lote.estados || {})[actual] || {};
+  if (actual === 'enfrascado') return info.confirmado ? { g: 2, h: 0 } : { g: 0, h: -1e9 };
+  if (actual === 'venta') return { g: 3, h: 0 };
+  const h = horasRestantesLote(est);
+  return h === null ? { g: 1, h: 0 } : { g: 0, h };
+}
+function ordenarLotesPorAvance(lista, activos) {
+  const base = lista.slice().reverse();   // desempate: el más reciente primero
+  if (!activos) return base;
+  return base.map((l, i) => ({ l, i, p: prioridadLote(l) }))
+    .sort((a, b) => (a.p.g - b.p.g) || (a.p.h - b.p.h) || (a.i - b.i))
+    .map(x => x.l);
+}
+function htmlTiempoLote(lote, est) {
+  const actual = lote.estadoActual || 'prediluccion';
+  if (actual === 'enfrascado' || actual === 'venta') return '';
+  const nombre = NOMBRE_PROCESO_LOTE[actual] || 'este paso';
+  const transc = est.esHoras ? Math.floor(est.horas) : Math.max(0, est.dias);
+  const lblT = est.esHoras ? 'Horas Transcurridas' : 'Días Transcurridos';
+  const h = horasRestantesLote(est);
+  const cumplido = h !== null && h <= 0;
+  const rest = h === null ? '—' : (est.esHoras ? Math.max(0, Math.ceil(h)) : Math.max(0, Math.round(h / 24)));
+  const lblR = est.esHoras ? 'Horas Restantes' : 'Días Restantes';
+  return `<div style="text-align:right;line-height:1.6;">
+    <div style="font-size:12px;color:#56CCF2;">${lblT} en ${nombre}: <strong style="color:var(--gold);font-size:20px;">${transc}</strong></div>
+    <div style="font-size:12px;color:#56CCF2;">${lblR} para finalizar: <strong style="color:${cumplido ? '#4ADE80' : 'var(--gold)'};font-size:20px;">${rest}</strong>${cumplido ? ' <span style="color:#4ADE80;" title="El tiempo del proceso ya se cumplió">✓</span>' : ''}</div>
+  </div>`;
+}
+function htmlBarraLote(lote, est) {
+  const actual = lote.estadoActual || 'prediluccion';
+  const sinTiempo = (actual === 'enfrascado' || actual === 'venta');
+  let pct = sinTiempo ? 100 : (est.pct !== undefined ? est.pct : 0);
+  pct = Math.max(0, Math.min(100, pct));
+  let color = 'gold';
+  if (sinTiempo) color = 'blue';
+  else if (est.pct !== undefined && est.fechaFinSugerida) color = pct >= 100 ? 'blue' : (pct < 40 ? 'red' : (pct < 90 ? 'yellow' : 'green'));
+  return `<div class="lote-bar-wrap"><div class="lote-bar-fill pb-${color}" style="width:${Math.max(2, pct)}%;"></div><div class="lote-bar-pct">${Math.round(pct)}%</div></div>`;
+}
+
 function renderLotes() {
   const el = document.getElementById('lista-lotes');
   const dl = document.getElementById('dashboard-lotes');
@@ -15884,7 +15977,7 @@ function renderLotes() {
       ? '<div class="empty-state"><div class="es-icon">⚗️</div><p>Sin lotes activos. Crea tu primer lote.</p></div>'
       : '<div class="empty-state"><div class="es-icon">📜</div><p>Aún no hay lotes vendidos por completo. Aparecerán aquí como historial una vez agotados.</p></div>';
   } else {
-  el.innerHTML = lotesVista.slice().reverse().map(lote => {
+  el.innerHTML = ordenarLotesPorAvance(lotesVista, vistaLotesActual === 'activos').map(lote => {
     const est = getEstadoLote(lote);
     const actual = lote.estadoActual || 'prediluccion';
 
@@ -15970,31 +16063,33 @@ function renderLotes() {
     const pedidoCodigoHtml = (() => { if (!lote.pedidoId) return ''; const pv = db.pedidos.find(x => x.id === lote.pedidoId); return pv?.codigo ? `<span style="font-size:11px;color:var(--gold-bright);opacity:0.85;font-family:monospace;" title="Pedido vinculado">${pv.codigo}</span>` : ''; })();
     const desprendidoHtml = lote.loteMadreId ? (() => { const madreRef = db.lotes.find(m => m.id === lote.loteMadreId); return `<span class="badge badge-warn" title="Este lote nació al desprender una porción de otro">↳ Desprendido de ${madreRef ? madreRef.codigo : '—'}</span>`; })() : '';
 
+    const tiempoHtml = htmlTiempoLote(lote, est);
+    const barraHtml = htmlBarraLote(lote, est);
+    const detAbierto = lotesDetalleAbiertos.has(lote.id);
     return `<div class="card" style="${vendido?'opacity:0.5;':''}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-        <div>
-          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
             <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-light);">${lote.esenciaNombre}</div>
             ${disenadorLote ? `<span style="font-size:14px;color:var(--gold-light);opacity:0.8;">${disenadorLote}</span>` : ''}
             ${lote.clienteNombre ? `<span style="font-size:13px;font-weight:600;color:#4ADE80;">👤 ${lote.clienteNombre}</span>` : '<span style="font-size:13px;font-weight:600;color:#4ADE80;">Para stock</span>'}
+        </div>
+        ${tiempoHtml}
+      </div>
+      ${barraHtml}
+      <div class="timeline">${pasosHtml}</div>
+      <div class="lote-det-toggle" id="lote-det-btn-${lote.id}" onclick="toggleDetalleLote(${lote.id})">${detAbierto ? '▾ Ocultar detalles del lote' : '▸ Ver detalles del lote'}</div>
+      <div id="lote-det-${lote.id}" style="display:${detAbierto ? 'block' : 'none'};margin-top:6px;">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
             ${pedidoCodigoHtml}
             ${!vendido ? `<span style="font-size:11px;color:var(--gold-light);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" onclick="editarPedidoVinculadoLote(${lote.id})" title="Cambiar a qué pedido está vinculado este lote">✏️ cambiar</span>` : ''}
             ${desprendidoHtml}
-          </div>
+        </div>
           <div style="margin-top:4px;font-size:12px;color:#56CCF2;">${lote.codigo ? `<span style="font-family:monospace;">${lote.codigo}</span> · ` : ''}Volumen del batch: <strong>${volumenLote}</strong></div>
           <div style="margin-top:3px;font-size:12px;color:var(--gold-light);">${lote.familia || '—'}${macTxt ? ` · Maceración sugerida: ${macTxt}` : ''}</div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
             <span class="badge ${est.badge}">${est.label}</span>
             ${fechasHtml}
           </div>
-        </div>
-        <div style="text-align:right;">
-          <div class="stock-num" style="color:var(--gold);font-size:30px;">${est.esHoras ? Math.floor(est.horas) : Math.max(0,est.dias)}</div>
-          <div style="font-size:11px;color:#56CCF2;opacity:0.9;">${est.esHoras ? 'horas' : 'días'} en ${nombreEstadoDias}${pctTexto}</div>
-        </div>
-      </div>
-      ${est.pct !== undefined ? `<div class="progress-wrap" style="margin:14px 0 10px;height:14px;"><div class="progress-bar" style="width:${Math.max(2, Math.min(100, est.pct))}%;${barColor ? `background:${barColor};` : ''}"></div></div>` : ''}
-      <div class="timeline">${pasosHtml}</div>
       ${(lote.loteHijoIds && lote.loteHijoIds.length) ? `<div style="font-size:11px;color:#56CCF2;opacity:0.9;margin-top:6px;">Derivados: ${lote.loteHijoIds.map(hid => {
         const h = db.lotes.find(x => x.id === hid);
         if (!h) return '';
@@ -16010,6 +16105,7 @@ function renderLotes() {
         ${p27LoteFinalizado(lote) ? `<button class="btn btn-outline btn-sm" onclick="abrirObservaciones(${lote.id})" title="Anota cómo salió este lote: positivo, negativo o neutro">📝 Observaciones${(lote.observaciones || []).length ? ` (${lote.observaciones.length})` : ''}</button>` : ''}
         ${editarBtn}
         <button class="btn btn-danger btn-sm" onclick="eliminarLote(${lote.id})">✕</button>
+      </div>
       </div>
     </div>`;
   }).join('');
@@ -16972,7 +17068,18 @@ function poblarFiltrosVentas() {
   if (selEnvase) { const val = selEnvase.value; selEnvase.innerHTML = '<option value="">Todos</option>' + envasesUnicos.map(n => `<option value="${n}">${n}</option>`).join(''); selEnvase.value = val; }
 }
 
+let ventasVistaActual = 'registro';
+function cambiarVistaVentas(v) { ventasVistaActual = v; renderVentas(); }
+function aplicarVistaVentas() {
+  ['registro', 'precios', 'exportar'].forEach(k => {
+    const pane = document.getElementById('vta-vista-' + k);
+    if (pane) pane.style.display = (ventasVistaActual === k) ? '' : 'none';
+    const btn = document.getElementById('btn-vta-' + k);
+    if (btn) btn.className = (ventasVistaActual === k) ? 'btn btn-primary' : 'btn btn-outline';
+  });
+}
 function renderVentas() {
+  aplicarVistaVentas();   // V121
   renderPreciosVenta();   // V120
   const tb = document.getElementById('tabla-ventas');
   poblarFiltrosVentas();
