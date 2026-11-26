@@ -4,555 +4,891 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<!-- Catalogo_V3 -->
-<title>My Parfum SV — Arma tu Perfume</title>
+<meta name="theme-color" content="#18B7A8">
+<!-- Catalogo_V4 -->
+<title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
-    --bg: #0a0a0a; --card: #161616; --border: #2a2a2a; --gold: #FFD60A; --gold-bright: #FFE55C;
-    --green: #4ADE80; --blue: #56CCF2; --red: #FF2D2D; --text: #EDEDED; --text-dim: #9a9a9a;
+    --bg: #F3FAFB; --card: #FFFFFF; --ink: #1B2B4B; --muted: #62748F; --line: #DDEBF1;
+    --teal: #18B7A8; --blue: #3A8DFF; --coral: #FF7A93; --sun: #FFC857; --green: #22B573;
+    --grad: linear-gradient(135deg, #18B7A8 0%, #3A8DFF 100%);
+    --grad-soft: linear-gradient(135deg, #E6F8F5 0%, #E8F1FF 100%);
+    --shadow: 0 6px 22px rgba(27, 43, 75, 0.08);
+    --shadow-hover: 0 12px 30px rgba(24, 183, 168, 0.22);
   }
   * { box-sizing: border-box; }
-  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 80px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top:0; background: var(--bg); z-index: 10; }
-  .brand { font-size: 18px; font-weight: 800; color: var(--gold-bright); }
-  .steps { display:flex; gap:6px; }
-  .step-dot { width:10px; height:10px; border-radius:50%; background: var(--border); }
-  .step-dot.active { background: var(--green); }
-  .step-dot.done { background: var(--gold); }
-  h1,h2,h3 { color: var(--gold-bright); }
-  p { color: var(--text-dim); line-height: 1.5; }
-  .btn { background: var(--green); color:#0a0a0a; border:none; border-radius:10px; padding: 12px 22px; font-weight:700; font-size:15px; cursor:pointer; }
-  .btn:hover { filter: brightness(1.1); }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .actions { display:flex; justify-content:space-between; margin-top: 24px; gap: 10px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-top: 16px; }
-  .perfume-card img { width:100%; aspect-ratio: 1/1; object-fit: contain; background:#fff; border-radius: 8px; }
-  .perfume-card { cursor:pointer; transition: transform 0.1s; }
-  .perfume-card:hover { transform: scale(1.02); border-color: var(--gold); }
-  .perfume-nombre { font-weight:700; margin-top: 8px; font-size: 14px; }
-  .perfume-disenador { font-size:12px; color: var(--text-dim); }
-  .filtros { display:flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .filtros select, .filtros input { background:#111; color: var(--text); border:1px solid var(--border); border-radius:8px; padding: 8px 10px; font-size: 14px; }
-  .reminder { background: rgba(255,214,10,0.08); border:1px solid var(--gold); border-radius:10px; padding:10px 14px; margin-bottom: 16px; font-size: 13px; }
-  .opciones { display:flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 18px; }
-  .opcion { border:1px solid var(--border); border-radius:10px; padding: 14px; flex:1; min-width: 140px; cursor:pointer; text-align:center; }
-  .opcion.selected { border-color: var(--green); background: rgba(74,222,128,0.08); }
-  .opcion .titulo { font-weight:700; font-size:15px; }
-  .opcion .beneficio { font-size:12px; color: var(--text-dim); margin-top:6px; }
-  .price-box { position: sticky; bottom:0; background: var(--card); border-top:2px solid var(--gold); padding: 14px 16px; display:flex; justify-content:space-between; align-items:center; margin: 20px -16px -80px; }
-  .price-total { font-size: 22px; font-weight: 800; color: var(--green); }
-  .field { margin-bottom: 14px; }
-  .field label { display:block; font-size:13px; color: var(--gold); margin-bottom: 5px; }
-  .field input, .field select, .field textarea { width:100%; background:#111; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:14px; }
-  .empty { text-align:center; padding: 40px 20px; color: var(--text-dim); }
-  .lealtad-link { font-size:12px; color: var(--blue); cursor:pointer; text-decoration:underline; }
-  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:50; align-items:center; justify-content:center; }
-  .modal-overlay.open { display:flex; }
-  .modal { background: var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; max-width: 420px; width:90%; }
-  .checkbox-row { display:flex; align-items:center; gap:8px; margin: 8px 0; }
-  .disclaimer { font-size: 11px; color: var(--text-dim); border-top:1px solid var(--border); margin-top:30px; padding-top:14px; }
-  .confirm-icon { font-size: 50px; text-align:center; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { margin: 0 0 10px; line-height: 1.2; color: var(--ink); }
+  p { margin: 0 0 10px; color: var(--muted); }
+  button, input, select, textarea { font-family: inherit; font-size: 16px; }
+
+  /* ── Encabezado ── */
+  .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topbar-in { max-width: 1000px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; border: 0; background: none; padding: 0; }
+  .brand-name { font-size: 20px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 0.2px; }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn { border: 0; background: transparent; color: var(--muted); padding: 10px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; min-height: 44px; transition: background .2s, color .2s, transform .15s; }
+  .nav-btn:hover { background: var(--grad-soft); color: var(--ink); }
+  .nav-btn.activo { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(58,141,255,.3); }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 22px 16px 140px; }
+
+  /* ── Vistas con animación ── */
+  .vista { display: none; }
+  .vista.activa { display: block; animation: vIn .4s ease both; }
+  @keyframes vIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ── Botones ── */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: var(--grad); color: #fff; padding: 13px 26px; font-weight: 700; cursor: pointer; min-height: 48px; box-shadow: 0 6px 16px rgba(58,141,255,.28); transition: transform .15s, box-shadow .2s, filter .2s; text-decoration: none; }
+  .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); filter: brightness(1.05); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-outline { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+  .btn-outline:hover { border-color: var(--teal); box-shadow: none; }
+  .btn-wa { background: linear-gradient(135deg, #25D366, #12B886); box-shadow: 0 6px 16px rgba(37,211,102,.3); }
+  .btn-link { background: none; border: 0; color: var(--blue); font-weight: 600; cursor: pointer; padding: 6px 0; text-decoration: underline; }
+  .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+  /* ── Inicio ── */
+  .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 44px 26px; color: #fff; background: linear-gradient(120deg, #18B7A8, #3A8DFF, #8B7BFF, #18B7A8); background-size: 300% 300%; animation: flujo 14s ease infinite; box-shadow: var(--shadow); }
+  @keyframes flujo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .hero h1 { color: #fff; font-size: 34px; max-width: 560px; }
+  .hero p { color: rgba(255,255,255,.92); font-size: 18px; max-width: 520px; }
+  .hero .btn { background: #fff; color: #1B6FD1; box-shadow: 0 8px 20px rgba(0,0,0,.15); }
+  .hero .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+  .burbuja { position: absolute; border-radius: 50%; background: rgba(255,255,255,.16); animation: flota 9s ease-in-out infinite; }
+  .b1 { width: 120px; height: 120px; right: 6%; top: 10%; }
+  .b2 { width: 70px; height: 70px; right: 22%; bottom: 12%; animation-delay: -3s; }
+  .b3 { width: 46px; height: 46px; right: 4%; bottom: 30%; animation-delay: -6s; background: rgba(255,200,87,.35); }
+  @keyframes flota { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+  .titulo-seccion { margin: 32px 0 14px; font-size: 22px; }
+  .pasos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .paso-card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; }
+  .paso-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .paso-ico { width: 52px; height: 52px; border-radius: 16px; background: var(--grad-soft); display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 10px; }
+  .paso-card h3 { font-size: 17px; margin-bottom: 4px; }
+  .paso-card p { margin: 0; font-size: 14px; }
+  .dos-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .info-card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+  .info-card h3 { font-size: 17px; }
+  .info-card p { margin: 0; font-size: 14px; }
+  .lealtad-banda { margin-top: 14px; border-radius: 20px; padding: 20px; background: linear-gradient(135deg, #FFF4D6, #FFE4EA); display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .lealtad-banda h3 { margin-bottom: 4px; }
+  .lealtad-banda p { margin: 0; color: #6B5B3A; }
+
+  /* ── Esencias ── */
+  .barra-busqueda { background: var(--card); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .buscador { width: 100%; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+  .buscador:focus, .filtro:focus, .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(24,183,168,.15); }
+  .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+  .filtro { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; color: var(--ink); width: 100%; min-height: 46px; }
+  .barra-estado { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+  .abecedario { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px; position: sticky; top: 64px; z-index: 5; background: rgba(243,250,251,.95); padding: 6px 0; }
+  .letra-btn { border: 0; background: #fff; color: var(--blue); font-weight: 700; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(27,43,75,.07); transition: transform .15s, background .2s, color .2s; }
+  .letra-btn:hover { background: var(--grad); color: #fff; transform: scale(1.1); }
+  .grupo-letra { scroll-margin-top: 120px; }
+  .grupo-letra h3 { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 12px; background: var(--grad); color: #fff; margin: 14px 0 8px; font-size: 18px; }
+  .lista-filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; }
+  .fila { background: var(--card); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 8px rgba(27,43,75,.05); transition: transform .15s, box-shadow .2s, border-color .2s; border: 2px solid transparent; }
+  .fila:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--teal); }
+  .fila-n { font-weight: 700; }
+  .fila-d { font-size: 13px; color: var(--muted); }
+  .fila-g { font-size: 18px; flex-shrink: 0; }
+  .vacio { text-align: center; padding: 40px 10px; color: var(--muted); }
+
+  /* ── Detalle ── */
+  .detalle { display: grid; grid-template-columns: 300px 1fr; gap: 22px; background: var(--card); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+  @media (max-width: 760px) { .detalle { grid-template-columns: 1fr; } }
+  .det-foto { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px; display: flex; align-items: center; justify-content: center; min-height: 260px; }
+  .det-foto img { width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; }
+  .det-foto small { display: block; text-align: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  .chip { background: var(--grad-soft); color: #1F5D8F; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .chip.coral { background: #FFE9EE; color: #B4324F; }
+  .bloque-t { font-weight: 700; margin: 16px 0 6px; font-size: 15px; }
+  .acorde { display: grid; grid-template-columns: 130px 1fr 44px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+  .acorde-barra { height: 10px; border-radius: 999px; background: #E7F0F5; overflow: hidden; }
+  .acorde-relleno { height: 100%; border-radius: 999px; background: var(--grad); transform-origin: left; animation: crece .8s ease both; }
+  @keyframes crece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .piramide { display: grid; gap: 6px; font-size: 14px; }
+  .piramide b { color: var(--ink); }
+
+  /* ── Pedido ── */
+  .stepper { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .st-item { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); font-size: 14px; }
+  .st-num { width: 30px; height: 30px; border-radius: 50%; background: #DCE8EE; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; transition: background .3s, transform .3s; }
+  .st-item.activo { color: var(--ink); }
+  .st-item.activo .st-num { background: var(--grad); transform: scale(1.12); }
+  .st-item.hecho .st-num { background: var(--green); }
+  .st-linea { flex: 1; height: 3px; border-radius: 3px; background: #DCE8EE; min-width: 14px; }
+  .st-linea.hecha { background: var(--green); }
+  .recordatorio { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--grad-soft); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; }
+  .grid-env { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-top: 12px; }
+  .card-env { background: var(--card); border-radius: 18px; padding: 10px; cursor: pointer; border: 3px solid transparent; box-shadow: var(--shadow); transition: transform .18s, box-shadow .2s, border-color .2s; position: relative; }
+  .card-env:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .card-env.sel { border-color: var(--teal); background: #F0FCFA; }
+  .card-env.sel::after { content: '✓'; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; background: var(--green); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; animation: pop .3s ease; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .img-wrap { aspect-ratio: 1/1; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--line); }
+  .img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+  img.skel { background: linear-gradient(90deg, #EAF3F7 25%, #F6FBFD 50%, #EAF3F7 75%); background-size: 200% 100%; animation: brillo 1.3s linear infinite; }
+  @keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .env-nombre { font-weight: 700; margin-top: 8px; font-size: 14px; line-height: 1.25; }
+  .env-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .env-precio { font-weight: 800; font-size: 18px; margin-top: 6px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .env-aviso { font-size: 11px; color: #A06A00; background: #FFF3D1; border-radius: 8px; padding: 2px 8px; margin-top: 6px; display: inline-block; }
+  .propio { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); border: 3px dashed var(--line); transition: border-color .2s; margin-bottom: 8px; }
+  .propio.sel { border: 3px solid var(--teal); background: #F0FCFA; }
+  .propio-fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
+  .propio-fila label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 2px; }
+  .opciones { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .opcion { border: 3px solid var(--line); background: #fff; border-radius: 16px; padding: 14px 18px; flex: 1; min-width: 150px; cursor: pointer; text-align: center; transition: border-color .2s, background .2s, transform .15s; }
+  .opcion:hover { transform: translateY(-2px); }
+  .opcion.sel { border-color: var(--teal); background: #F0FCFA; }
+  .opcion .t { font-weight: 700; }
+  .opcion .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .extra-item { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(27,43,75,.05); cursor: pointer; }
+  .extra-item input { width: 22px; height: 22px; accent-color: var(--teal); }
+  .extra-item .pr { margin-left: auto; font-weight: 700; color: var(--teal); }
+  .resumen { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .res-fila { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .res-fila:last-child { border: 0; }
+  .campo { margin-bottom: 14px; }
+  .campo label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+  .campo input, .campo select, .campo textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; color: var(--ink); }
+  .campo small { color: var(--muted); }
+  .campo-doble { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+  .aviso { background: #FFF6DC; border: 1px solid #F3D98B; border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #6B5B3A; margin: 10px 0; }
+  .aviso.error { background: #FFE9EE; border-color: #F5B1C0; color: #8B2840; }
+
+  /* ── Barra de precio ── */
+  .price-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 3px solid var(--teal); padding: 12px 16px; transform: translateY(110%); transition: transform .35s ease; box-shadow: 0 -8px 24px rgba(27,43,75,.1); }
+  .price-bar.visible { transform: none; }
+  .price-in { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .price-label { font-size: 13px; color: var(--muted); }
+  .price-total { font-size: 28px; font-weight: 900; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.1; }
+  .price-total.bump { animation: bump .5s ease; }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .price-total.cargando { opacity: .45; }
+
+  /* ── Listo ── */
+  .listo { text-align: center; padding: 40px 10px; }
+  .listo .gran { font-size: 70px; animation: pop .5s ease; }
+
+  /* ── Modal ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(27,43,75,.45); z-index: 60; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; animation: vIn .25s ease; }
+  .modal { background: #fff; border-radius: 24px; padding: 24px; max-width: 440px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .resultado { margin-top: 12px; padding: 12px; background: var(--grad-soft); border-radius: 14px; min-height: 46px; font-size: 15px; color: var(--ink); }
+
+  .pie { margin-top: 36px; font-size: 12px; color: var(--muted); text-align: center; }
+  .cargando-pantalla { text-align: center; padding: 70px 10px; color: var(--muted); }
+  .spinner { width: 46px; height: 46px; border: 5px solid #D9EEF0; border-top-color: var(--teal); border-radius: 50%; margin: 0 auto 14px; animation: gira 0.9s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    .topbar { position: static; }
+    .topbar-in { padding: 8px 12px; }
+    .nav { width: 100%; }
+    .nav-btn { flex: 1; padding: 8px 6px; font-size: 14px; min-height: 40px; }
+    .abecedario { top: 0; }
+    .hero { padding: 30px 20px; } .hero h1 { font-size: 27px; }
+    .wrap { padding-left: 12px; padding-right: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="brand">✨ My Parfum SV</div>
-  <div class="steps" id="steps"></div>
-</div>
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="brand" onclick="irA('inicio')" aria-label="Ir al inicio">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18B7A8"/><stop offset="1" stop-color="#3A8DFF"/></linearGradient></defs><rect x="13" y="3" width="14" height="7" rx="2.5" fill="url(#lg)"/><rect x="9" y="11" width="22" height="25" rx="8" fill="url(#lg)"/><circle cx="20" cy="24" r="5.5" fill="#fff" opacity=".88"/><path d="M33.5 5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#FFC857"/></svg>
+      <span class="brand-name">My Parfum SV</span>
+    </button>
+    <nav class="nav" aria-label="Menú principal">
+      <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')">🏠 Inicio</button>
+      <button class="nav-btn" data-v="esencias" onclick="irA('esencias')">🌸 Esencias</button>
+      <button class="nav-btn" data-v="puntos" onclick="abrirModalLealtad()">🎁 Puntos</button>
+    </nav>
+  </div>
+</header>
 
-<div class="wrap">
-  <div id="loading" class="empty">Cargando catálogo…</div>
-  <div id="app" style="display:none;">
+<main class="wrap">
+  <div id="cargando" class="cargando-pantalla"><div class="spinner"></div><div>Preparando el catálogo…</div></div>
+  <div id="error-carga" class="aviso error" style="display:none;"></div>
 
-    <!-- FASE 1: BIENVENIDA -->
-    <div class="fase" id="fase-1">
-      <h1>Bienvenido a My Parfum SV</h1>
-      <p>Creamos perfumes artesanales <strong>contratipo</strong> — inspirados en las fragancias y diseñadores que ya amas, con la misma esencia dominante, a una fracción del precio.</p>
-      <p>Aquí armas tu propia solicitud en 5 pasos: eliges el perfume que te inspira, el volumen y envase, algunos extras opcionales, y confirmas tus datos. Nosotros nos encargamos del resto.</p>
-      <p style="margin-top:20px;"><span class="lealtad-link" onclick="abrirModalLealtad()">🎁 ¿Ya eres cliente? Consulta tus puntos de Lealtad aquí</span></p>
-      <div class="actions">
-        <div></div>
-        <button class="btn" onclick="irAFase(2)">Comenzar →</button>
+  <!-- ═════ INICIO ═════ -->
+  <section id="v-inicio" class="vista">
+    <div class="hero">
+      <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div>
+      <h1>Tu perfume favorito, a tu estilo ✨</h1>
+      <p>Elige entre cientos de esencias inspiradas en los perfumes que te encantan, escoge el envase que más te guste y recíbelo hecho especialmente para ti.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+        <button class="btn" onclick="irA('esencias')">🌸 Ver esencias</button>
+        <a id="inicio-wa" class="btn btn-outline" style="display:none;" target="_blank" rel="noopener">💬 Escríbenos por WhatsApp</a>
       </div>
     </div>
 
-    <!-- FASE 2: CATÁLOGO -->
-    <div class="fase" id="fase-2" style="display:none;">
-      <h2>🎵 Elige el perfume que te inspira</h2>
-      <p>Filtra por género o busca por nombre o diseñador.</p>
+    <h2 class="titulo-seccion">¿Cómo funciona?</h2>
+    <div class="pasos-grid">
+      <div class="paso-card"><div class="paso-ico">🌸</div><h3>1. Elige tu esencia</h3><p>Explora el catálogo, busca por nombre o diseñador y conoce sus acordes y cuándo usarla.</p></div>
+      <div class="paso-card"><div class="paso-ico">🧴</div><h3>2. Escoge tu envase</h3><p>Verás los envases con su precio. Puedes traer el tuyo y pagar solo el perfume.</p></div>
+      <div class="paso-card"><div class="paso-ico">🎁</div><h3>3. Personaliza</h3><p>Agrega una caja de regalo y los extras que quieras. El precio se actualiza solo.</p></div>
+      <div class="paso-card"><div class="paso-ico">📲</div><h3>4. Confirma y listo</h3><p>Déjanos tus datos y te contactamos para coordinar la entrega.</p></div>
+    </div>
+
+    <h2 class="titulo-seccion">Bueno saber</h2>
+    <div class="dos-col">
+      <div class="info-card"><h3>🔩 Rosca o sellado</h3><p><b>Rosca:</b> se abre y se cierra, y lo puedes reutilizar: si traes tu envase, solo pagas el perfume. <b>Sellado:</b> queda cerrado de fábrica y lo trabajamos sellándolo para ti.</p></div>
+      <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. Calculamos entre <b>20 y 35 días</b> desde que confirmamos tu pedido.</p></div>
+    </div>
+    <div class="lealtad-banda">
+      <div><h3>🎁 Tus compras suman puntos</h3><p>Gana puntos con cada compra y cámbialos por premios. Consulta cuántos llevas cuando quieras.</p></div>
+      <button class="btn" onclick="abrirModalLealtad()">Ver mis puntos</button>
+    </div>
+  </section>
+
+  <!-- ═════ ESENCIAS ═════ -->
+  <section id="v-esencias" class="vista">
+    <h2>🌸 Catálogo de esencias</h2>
+    <p>Toca una esencia para ver todos sus detalles y hacer tu pedido.</p>
+    <div class="barra-busqueda">
+      <input id="f-buscar" class="buscador" type="search" placeholder="🔍 Busca esencia, diseñador o nota" oninput="renderCatalogo()" autocomplete="off">
       <div class="filtros">
-        <select id="f-genero" onchange="renderCatalogo()">
-          <option value="">Todos los géneros</option>
-          <option value="Hombre">Hombre</option>
-          <option value="Mujer">Mujer</option>
-          <option value="Unisex">Unisex</option>
-        </select>
-        <input id="f-texto" placeholder="Buscar por nombre o diseñador…" oninput="renderCatalogo()">
+        <select id="f-genero" class="filtro" onchange="renderCatalogo()"><option value="">Género</option><option>Hombre</option><option>Mujer</option><option>Unisex</option></select>
+        <select id="f-disenador" class="filtro" onchange="renderCatalogo()"><option value="">Diseñador</option></select>
+        <select id="f-aroma" class="filtro" onchange="renderCatalogo()"><option value="">Tipo de aroma</option></select>
+        <select id="f-edwards" class="filtro" onchange="renderCatalogo()" style="display:none;"><option value="">Familia olfativa</option></select>
       </div>
-      <div class="grid" id="catalogo-grid"></div>
-      <div class="actions">
-        <button class="btn btn-outline" onclick="irAFase(1)">← Atrás</button>
-        <div></div>
-      </div>
+      <div class="barra-estado"><span id="f-conteo"></span><button class="btn-link" onclick="limpiarFiltros()">Limpiar filtros</button></div>
     </div>
+    <div id="abecedario" class="abecedario"></div>
+    <div id="lista-catalogo"></div>
+  </section>
 
-    <!-- FASE 3: VOLUMEN + CIERRE + ENVASE -->
-    <div class="fase" id="fase-3" style="display:none;">
-      <div class="reminder" id="recordatorio-perfume"></div>
-      <h2>Volumen</h2>
-      <div class="opciones" id="opciones-volumen"></div>
-      <h2>Tipo de cierre</h2>
-      <div class="opciones" id="opciones-cierre"></div>
-      <h2>Elige tu envase</h2>
-      <div class="grid" id="envases-grid"></div>
-      <div class="checkbox-row">
-        <input type="checkbox" id="chk-caja" onchange="onCajaToggle()">
-        <label for="chk-caja">Agregar caja de regalo</label>
-      </div>
-      <div id="cajas-grid" class="grid" style="display:none;"></div>
-      <div class="actions">
-        <button class="btn btn-outline" onclick="irAFase(2)">← Atrás</button>
-        <button class="btn" id="btn-fase3-siguiente" onclick="irAFase(4)" disabled>Siguiente →</button>
-      </div>
-    </div>
+  <!-- ═════ DETALLE ═════ -->
+  <section id="v-detalle" class="vista">
+    <button class="btn-link" onclick="volverAEsencias()">← Volver a las esencias</button>
+    <div id="detalle-contenido" style="margin-top:10px;"></div>
+  </section>
 
-    <!-- FASE 4: EXTRAS -->
-    <div class="fase" id="fase-4" style="display:none;">
-      <h2>Extras opcionales</h2>
-      <p>Personaliza tu perfume con estos añadidos (cada uno suma su propio precio).</p>
-      <div id="extras-lista"></div>
-      <div class="actions">
-        <button class="btn btn-outline" onclick="irAFase(3)">← Atrás</button>
-        <button class="btn" onclick="irAFase(5)">Siguiente →</button>
-      </div>
-    </div>
+  <!-- ═════ PEDIDO ═════ -->
+  <section id="v-pedido" class="vista">
+    <div class="stepper" id="stepper"></div>
+    <div id="pedido-recordatorio" class="recordatorio"></div>
 
-    <!-- FASE 5: CONFIRMACIÓN -->
-    <div class="fase" id="fase-5" style="display:none;">
-      <h2>Confirma tu solicitud</h2>
-      <div class="card" id="resumen-final"></div>
-      <p style="margin-top:14px;font-size:12px;">⏳ Estimado: tu perfume podría estar listo entre <strong>20 y 35 días</strong> después de que Kike apruebe tu solicitud (varía según la fragancia y el volumen de trabajo del momento).</p>
-      <div class="field"><label>Nombre y apellido</label><input id="c-nombre" placeholder="ej. María López"></div>
-      <div class="field">
-        <label>Cómo prefieres que te contactemos</label>
-        <select id="c-contacto-tipo">
-          <option value="WhatsApp">WhatsApp</option>
-          <option value="Teléfono">Teléfono</option>
-          <option value="Email">Email</option>
-        </select>
-      </div>
-      <div class="field"><label>Tu contacto</label><input id="c-contacto-valor" placeholder="ej. 7000-0000 o correo@ejemplo.com"></div>
-      <p style="font-size:11px;margin-top:-8px;">Este mismo dato te servirá más adelante para consultar tus puntos de Lealtad.</p>
-      <div class="field"><label>Lugar preferido de entrega</label><input id="c-lugar" placeholder="ej. Colonia Escalón, San Salvador"></div>
-      <div class="field"><label>Notas (opcional)</label><textarea id="c-notas" rows="2" placeholder="Alguna preferencia o comentario adicional"></textarea></div>
-      <div class="actions">
-        <button class="btn btn-outline" onclick="irAFase(4)">← Atrás</button>
-        <button class="btn" id="btn-enviar" onclick="enviarSolicitud()">Enviar solicitud ✓</button>
-      </div>
-    </div>
-
-    <!-- FASE 6 (confirmación final, no cuenta como paso del stepper) -->
-    <div class="fase" id="fase-6" style="display:none;">
-      <div class="confirm-icon">🎉</div>
-      <h2 style="text-align:center;">¡Solicitud enviada!</h2>
-      <p style="text-align:center;">Ya guardamos tu solicitud y Kike la revisará pronto.</p>
-      <div class="card" style="margin-top:16px;" id="card-confirmar-extra">
-        <div style="font-size:14px;margin-bottom:10px;">Para asegurarnos de que te contactamos más rápido, si quieres puedes avisarle a Kike directamente (esto es opcional, tu solicitud ya quedó guardada de todas formas):</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn" id="btn-confirmar-whatsapp" onclick="confirmarPorWhatsapp()">📱 Confirmar por WhatsApp</button>
-          <button class="btn btn-outline" id="btn-confirmar-email" onclick="confirmarPorEmail()">✉️ Confirmar por correo</button>
+    <div id="paso-1">
+      <h2>🧴 Elige tu envase</h2>
+      <p>El precio de tu perfume depende del envase. Elige el que más te guste o se ajuste a tu presupuesto.</p>
+      <div id="propio-box" class="propio">
+        <b>📦 Traigo mi propio envase</b>
+        <p style="margin:2px 0 0; font-size:14px;">Solo pagas el perfume. Si es de sellar, lo abrimos y lo volvemos a sellar.</p>
+        <div class="propio-fila">
+          <div><label for="pe-cierre">Tipo</label><select id="pe-cierre" class="filtro"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se sella)</option></select></div>
+          <div><label for="pe-vol">Tamaño</label><select id="pe-vol" class="filtro"><option value="50">50 ml</option><option value="100" selected>100 ml</option></select></div>
+          <button class="btn" onclick="usarMiEnvase()">Usar mi envase</button>
         </div>
+        <div id="propio-precio" style="margin-top:8px; font-weight:700;"></div>
       </div>
+      <h3 style="margin-top:18px;">O elige uno de nuestros envases</h3>
+      <div class="filtros">
+        <select id="e-vol" class="filtro" onchange="renderEnvases()"><option value="">Tamaño</option></select>
+        <select id="e-cierre" class="filtro" onchange="renderEnvases()"><option value="">Cierre</option><option>Rosca</option><option>Sellado</option></select>
+        <select id="e-genero" class="filtro" onchange="renderEnvases()"><option value="">Género</option></select>
+        <select id="e-orden" class="filtro" onchange="renderEnvases()"><option value="precio">Precio: menor a mayor</option><option value="nombre">Nombre: A–Z</option></select>
+      </div>
+      <div id="grid-envases" class="grid-env"></div>
+      <div class="actions"><button class="btn btn-outline" onclick="volverADetalle()">← Atrás</button><button id="btn-p1" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
     </div>
 
-    <div class="disclaimer">
-      Los nombres de marcas y diseñadores mencionados se usan únicamente como referencia comparativa para describir el estilo olfativo de nuestras fragancias inspiradas. My Parfum SV no está afiliado ni respaldado por dichas marcas.
+    <div id="paso-2" style="display:none;">
+      <h2>🎁 Personaliza tu pedido</h2>
+      <p>Si quieres regalarlo, agrega una caja. Los extras son opcionales.</p>
+      <div class="bloque-t">¿Quieres caja de regalo?</div>
+      <div class="opciones">
+        <div id="caja-no" class="opcion sel" onclick="onCaja(false)"><div class="t">Sin caja</div></div>
+        <div id="caja-si" class="opcion" onclick="onCaja(true)"><div class="t">Con caja 🎁</div><div class="s">Elige tu caja abajo</div></div>
+      </div>
+      <div id="cajas-wrap" style="display:none;"><div id="grid-cajas" class="grid-env"></div></div>
+      <div class="bloque-t">Extras (opcionales)</div>
+      <div id="lista-extras"></div>
+      <div class="actions"><button class="btn btn-outline" onclick="irAPaso(1)">← Atrás</button><button class="btn" onclick="irAPaso(3)">Siguiente →</button></div>
     </div>
+
+    <div id="paso-3" style="display:none;">
+      <h2>📲 Confirma tu pedido</h2>
+      <div id="resumen-pedido" class="resumen"></div>
+      <div class="campo"><label for="c-nombre">Primer nombre y primer apellido</label><input id="c-nombre" placeholder="Ej.: María López" autocomplete="name"></div>
+      <div class="campo-doble campo">
+        <div><label for="c-tipo">Contacto</label><select id="c-tipo"><option>WhatsApp</option><option>Teléfono</option><option>Email</option></select></div>
+        <div><label for="c-contacto">Número o correo</label><input id="c-contacto" placeholder="7000-0000" autocomplete="tel"></div>
+      </div>
+      <div class="campo"><label for="c-lugar">¿Dónde prefieres recibirlo?</label><input id="c-lugar" placeholder="Colonia, zona o punto de encuentro"><small>Coordinaremos el lugar y la hora contigo.</small></div>
+      <div class="campo"><label for="c-notas">Notas (opcional)</label><textarea id="c-notas" rows="2" placeholder="¿Algo que quieras que sepamos?"></textarea></div>
+      <div id="aviso-pedido" class="aviso error" style="display:none;"></div>
+      <div class="aviso">⏳ Tiempo estimado: entre 20 y 35 días. El precio es una estimación; lo confirmamos contigo antes de preparar tu perfume.</div>
+      <div class="actions" style="flex-direction:column; align-items:stretch;">
+        <button id="btn-enviar" class="btn" onclick="enviarSolicitud()">✅ Enviar mi solicitud</button>
+        <button id="btn-wa-pedir" class="btn btn-wa" style="display:none;" onclick="pedirPorWhatsapp()">💬 Prefiero pedir por WhatsApp</button>
+        <button class="btn btn-outline" onclick="irAPaso(2)">← Atrás</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ LISTO ═════ -->
+  <section id="v-listo" class="vista">
+    <div class="listo">
+      <div class="gran">🎉</div>
+      <h2>¡Solicitud enviada!</h2>
+      <p>Gracias. Ya recibimos tu solicitud y te contactaremos pronto para confirmar los detalles.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+        <button id="btn-conf-wa" class="btn btn-wa" style="display:none;" onclick="confirmarPorWhatsapp()">💬 Confirmar por WhatsApp</button>
+        <button id="btn-conf-mail" class="btn btn-outline" style="display:none;" onclick="confirmarPorEmail()">✉️ Confirmar por correo</button>
+        <button class="btn btn-outline" onclick="nuevoPedido()">Ver más esencias</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="pie">Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas. Nuestros perfumes son fragancias inspiradas, elaboradas artesanalmente.</p>
+</main>
+
+<div id="price-bar" class="price-bar">
+  <div class="price-in">
+    <div><div class="price-label">Precio estimado de tu pedido</div><div id="price-total" class="price-total">—</div></div>
+    <button id="btn-price-sig" class="btn" onclick="siguienteDesdeBarra()" disabled>Siguiente →</button>
   </div>
 </div>
 
-<!-- MODAL: consulta de puntos de lealtad -->
-<div class="modal-overlay" id="modal-lealtad">
+<!-- Modal de puntos -->
+<div id="modal-lealtad" class="modal-overlay" onclick="if(event.target===this)cerrarModalLealtad()">
   <div class="modal">
-    <h3>🎁 Consulta tus puntos</h3>
-    <div class="field"><label>Tu teléfono o correo (el mismo que nos diste antes)</label><input id="lealtad-telefono" placeholder="ej. 7000-0000 o correo@ejemplo.com"></div>
-    <div id="lealtad-resultado" style="margin: 12px 0; font-size: 14px;"></div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn" onclick="consultarLealtad()">Consultar</button>
-      <button class="btn btn-outline" onclick="cerrarModalLealtad()">Cerrar</button>
-    </div>
+    <h2>🎁 Mis puntos</h2>
+    <p>Escribe el teléfono o correo con el que hiciste tus pedidos.</p>
+    <div class="campo"><input id="lealtad-telefono" placeholder="Tu teléfono o correo" onkeydown="if(event.key==='Enter')consultarLealtad()"></div>
+    <button class="btn" onclick="consultarLealtad()">Consultar</button>
+    <div id="lealtad-resultado" class="resultado">Aquí verás tus puntos.</div>
+    <div style="text-align:right; margin-top:10px;"><button class="btn-link" onclick="cerrarModalLealtad()">Cerrar</button></div>
   </div>
 </div>
 
 <script>
-// ═══════════════ CONFIGURACIÓN — Kike debe pegar aquí la URL de su Apps Script desplegado ═══════════════
+// ═══════════════ CONFIGURACIÓN ═══════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHsUh5sqebmjoq_hYr95wGGvnt1upkyByHgqfbDBqczKqTupfVSVK9220qdE97LkPv/exec';
 
-// ═══════════════ RED CON REINTENTOS (Catalogo_V3) ═══════════════
-// Si la conexión falla un momento, se reintenta sola hasta 3 veces antes de molestar al cliente.
-const _esperar = (ms) => new Promise(r => setTimeout(r, ms));
-async function pedirJson(url, init, opc) {
-  const o = Object.assign({ intentos: 3, timeoutMs: 20000, esperas: [1500, 3500], validar: null, onReintento: null }, opc || {});
-  let ultimoError = new Error('sin respuesta');
-  for (let i = 1; i <= o.intentos; i++) {
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+const sinAcentos = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+let DATA = { catalogo: [], envases: [], cajas: [], preciosExtras: {}, preciosEnvasePropio: {}, whatsappNumero: '', emailContacto: '' };
+let IMAGENES = { catalogo: {}, envases: {}, cajas: {} };
+let estado = nuevoEstado();
+function nuevoEstado() {
+  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1 };
+}
+let scrollEsencias = 0;
+let consultaPrecio = 0;
+
+// ═══════════════ RED ═══════════════
+async function pedirJson(url, init, opts) {
+  opts = opts || {};
+  const intentos = opts.intentos || 3, esperas = opts.esperas || [1500, 3500], timeoutMs = opts.timeoutMs || 25000;
+  let ultimoError;
+  for (let i = 0; i < intentos; i++) {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), o.timeoutMs);
+    const t = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      const res = await fetch(url, Object.assign({}, init || {}, { signal: ctl.signal }));
-      const data = await res.json();
+      const resp = await fetch(url, Object.assign({}, init || {}, { signal: ctl.signal }));
+      const data = await resp.json();
       clearTimeout(t);
-      if (o.validar && !o.validar(data)) throw new Error('respuesta inesperada');
+      if (opts.validar && !opts.validar(data)) throw new Error('Respuesta inesperada');
       return data;
     } catch (e) {
       clearTimeout(t);
       ultimoError = e;
-      if (i < o.intentos) {
-        if (o.onReintento) o.onReintento(i + 1, o.intentos);
-        await _esperar(o.esperas[i - 1] || 3500);
+      if (i < intentos - 1) {
+        if (opts.onReintento) opts.onReintento(i + 2, intentos);
+        await new Promise(r => setTimeout(r, esperas[Math.min(i, esperas.length - 1)]));
       }
     }
   }
   throw ultimoError;
 }
-// Clave única de cada envío: la MISMA mientras el contenido no cambie, así un reenvío nunca crea una solicitud nueva.
-function _idSesionEnvio() {
+
+// ═══════════════ IMÁGENES ═══════════════
+const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F1F8FB"/><rect x="40" y="14" width="20" height="10" rx="3" fill="#C9E3EA"/><rect x="30" y="26" width="40" height="52" rx="12" fill="#D8ECF1"/></svg>');
+function imgSrc(tipo, id, inline) { return (IMAGENES[tipo] && IMAGENES[tipo][String(id)]) || inline || ''; }
+function imgTag(tipo, id, inline, alt) {
+  const src = imgSrc(tipo, id, inline);
+  return `<img data-tipo="${tipo}" data-id="${esc(id)}" alt="${esc(alt)}" loading="lazy" class="${src ? '' : 'skel'}" src="${src || PLACEHOLDER}">`;
+}
+function refrescarImagenes() {
+  document.querySelectorAll('img[data-tipo]').forEach(img => {
+    const src = imgSrc(img.dataset.tipo, img.dataset.id, '');
+    if (src && img.getAttribute('src') !== src) { img.src = src; img.classList.remove('skel'); }
+  });
+}
+
+// ═══════════════ NAVEGACIÓN ═══════════════
+const VISTAS = ['inicio', 'esencias', 'detalle', 'pedido', 'listo'];
+function mostrarVista(v, extra, push) {
+  VISTAS.forEach(x => $('v-' + x).classList.toggle('activa', x === v));
+  const navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio' }[v];
+  document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
+  $('price-bar').classList.toggle('visible', v === 'pedido');
+  if (push !== false) { try { history.pushState(Object.assign({ v }, extra || {}), ''); } catch (e) {} }
+}
+function irA(v) {
+  if (v === 'esencias') { mostrarVista('esencias'); window.scrollTo(0, scrollEsencias || 0); return; }
+  mostrarVista(v); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', ev => {
+  const s = ev.state || { v: 'inicio' };
+  if (s.v === 'detalle' && s.id != null) { abrirDetalle(s.id, false); return; }
+  if (s.v === 'pedido' && estado.perfume) { mostrarPedido(s.paso || 1, false); return; }
+  if (s.v === 'esencias') { mostrarVista('esencias', null, false); window.scrollTo(0, scrollEsencias || 0); return; }
+  mostrarVista(s.v === 'listo' ? 'inicio' : (s.v || 'inicio'), null, false);
+});
+
+// ═══════════════ CARGA ═══════════════
+async function cargarDatos() {
+  try {
+    const d = await pedirJson(APPS_SCRIPT_URL + '?action=data&ligero=1', null, { validar: x => x && Array.isArray(x.catalogo) });
+    DATA = Object.assign(DATA, d);
+    DATA.envases = d.envases || []; DATA.cajas = d.cajas || [];
+    $('cargando').style.display = 'none';
+    prepararFiltros();
+    renderCatalogo();
+    prepararInicio();
+    mostrarVista('inicio', null, false);
+    try { history.replaceState({ v: 'inicio' }, ''); } catch (e) {}
+    cargarImagenes();
+  } catch (e) {
+    $('cargando').style.display = 'none';
+    const el = $('error-carga');
+    el.style.display = 'block';
+    el.innerHTML = 'No pudimos cargar el catálogo en este momento. Revisa tu conexión e inténtalo de nuevo. <button class="btn-link" onclick="location.reload()">Reintentar</button>';
+  }
+}
+async function cargarImagenes() {
+  try {
+    const im = await pedirJson(APPS_SCRIPT_URL + '?action=imagenes', null, { timeoutMs: 60000, validar: x => x && x.catalogo });
+    IMAGENES = { catalogo: im.catalogo || {}, envases: im.envases || {}, cajas: im.cajas || {} };
+    refrescarImagenes();
+  } catch (e) { /* si el servidor es el anterior, las fotos ya venían dentro de los datos */ }
+}
+function prepararInicio() {
+  if (DATA.whatsappNumero) {
+    const a = $('inicio-wa');
+    a.href = 'https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent('Hola, quiero información sobre sus perfumes.');
+    a.style.display = '';
+  }
+}
+
+// ═══════════════ CATÁLOGO ═══════════════
+const AROMA_GRUPOS = [
+  { id: 'citrico', label: '🍋 Cítrico y fresco', ac: ['Cítrico', 'Fresco', 'Fresco especiado'] },
+  { id: 'acuatico', label: '🌊 Acuático y marino', ac: ['Acuático', 'Marino', 'Ozónico', 'Salado'] },
+  { id: 'verde', label: '🌿 Verde y aromático', ac: ['Verde', 'Aromático', 'Lavanda', 'Herbal', 'Conífera', 'Anís', 'Musgoso'] },
+  { id: 'floral', label: '🌸 Floral', ac: ['Florales', 'Floral blanco', 'Rosas', 'Violeta', 'Iris', 'Floral amarillo', 'Nardos'] },
+  { id: 'frutal', label: '🍑 Frutal y tropical', ac: ['Afrutados', 'Tropical', 'Coco'] },
+  { id: 'madera', label: '🌳 Amaderado y terroso', ac: ['Amaderado', 'Pachulí', 'Terrosos', 'Oud', 'Tabaco'] },
+  { id: 'dulce', label: '🍯 Dulce y gourmand', ac: ['Dulce', 'Avainillado', 'Cacao', 'Chocolate', 'Café', 'Amielado', 'Almendrado', 'Nueces', 'Lactónico'] },
+  { id: 'ambar', label: '🔥 Ámbar y especiado', ac: ['Ámbar', 'Cálido especiado', 'Especiado suave', 'Canela', 'Balsámico', 'Ahumado', 'Cuero', 'Whisky', 'Animálico'] },
+  { id: 'almizcle', label: '🤍 Almizcle y polvoso', ac: ['Almizclado', 'Atalcado', 'Jabonoso', 'Aldehídico'] },
+].map(g => Object.assign(g, { set: new Set(g.ac.map(sinAcentos)) }));
+
+function nombreCorto(p) {
+  const n = String(p.nombre || '').trim(), d = String(p.disenador || '').trim();
+  if (d && n.length > d.length && sinAcentos(n.slice(-d.length)) === sinAcentos(d)) return n.slice(0, n.length - d.length).trim();
+  return n;
+}
+function listaAcordes(p) { return Array.isArray(p.acordes) ? p.acordes : []; }
+function gruposDe(p) {
+  const ac = listaAcordes(p), pct = Array.isArray(p.acordesPct) ? p.acordesPct : [];
+  const ids = new Set();
+  ac.forEach((a, i) => {
+    const fuerte = pct.length ? (pct[i] >= 50) : (i < 4);
+    if (!fuerte) return;
+    AROMA_GRUPOS.forEach(g => { if (g.set.has(sinAcentos(a))) ids.add(g.id); });
+  });
+  return ids;
+}
+function iconoGenero(g) { return g === 'Hombre' ? '♂️' : (g === 'Mujer' ? '♀️' : '⚥'); }
+function prepararFiltros() {
+  const dis = [...new Set(DATA.catalogo.map(p => (p.disenador || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('f-disenador').innerHTML = '<option value="">Diseñador</option>' + dis.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  $('f-aroma').innerHTML = '<option value="">Tipo de aroma</option>' + AROMA_GRUPOS.map(g => `<option value="${g.id}">${g.label}</option>`).join('');
+  const ed = [...new Set(DATA.catalogo.map(p => p.familiaEdwards).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const sel = $('f-edwards');
+  if (ed.length) { sel.innerHTML = '<option value="">Familia olfativa</option>' + ed.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); sel.style.display = ''; }
+  else sel.style.display = 'none';
+}
+function filtrarCatalogo() {
+  const q = sinAcentos($('f-buscar').value.trim());
+  const g = $('f-genero').value, d = $('f-disenador').value, a = $('f-aroma').value, e = $('f-edwards').value;
+  return DATA.catalogo.filter(p => {
+    if (g && p.genero !== g) return false;
+    if (d && (p.disenador || '').trim() !== d) return false;
+    if (e && p.familiaEdwards !== e) return false;
+    if (a && !gruposDe(p).has(a)) return false;
+    if (q) {
+      const texto = sinAcentos([p.nombre, p.disenador, listaAcordes(p).join(' '), p.notasSalida, p.notasCorazon, p.notasFondo, p.notasExtra].join(' '));
+      if (!q.split(/\s+/).every(w => texto.includes(w))) return false;
+    }
+    return true;
+  });
+}
+function renderCatalogo() {
+  const lista = filtrarCatalogo().map(p => ({ p, n: nombreCorto(p) })).sort((x, y) => x.n.localeCompare(y.n, 'es', { sensitivity: 'base' }));
+  $('f-conteo').textContent = lista.length === 1 ? '1 esencia' : lista.length + ' esencias';
+  if (!lista.length) { $('abecedario').innerHTML = ''; $('lista-catalogo').innerHTML = '<div class="vacio">😕 No encontramos esencias con esos filtros.<br><button class="btn-link" onclick="limpiarFiltros()">Limpiar filtros</button></div>'; return; }
+  const grupos = new Map();
+  lista.forEach(x => {
+    let L = sinAcentos(x.n).charAt(0).toUpperCase();
+    if (!/[A-Z]/.test(L)) L = '#';
+    if (!grupos.has(L)) grupos.set(L, []);
+    grupos.get(L).push(x);
+  });
+  const letras = [...grupos.keys()];
+  $('abecedario').innerHTML = letras.map(L => `<button class="letra-btn" onclick="saltarALetra('${L}')">${L}</button>`).join('');
+  $('lista-catalogo').innerHTML = letras.map(L => `<div class="grupo-letra" id="letra-${L === '#' ? 'num' : L}"><h3>${L}</h3><div class="lista-filas">${
+    grupos.get(L).map(x => `<div class="fila" onclick="abrirDetalle('${esc(x.p.id)}')"><div><div class="fila-n">${esc(x.n)}</div><div class="fila-d">${esc(x.p.disenador || '')}</div></div><span class="fila-g" title="${esc(x.p.genero || '')}">${iconoGenero(x.p.genero)}</span></div>`).join('')
+  }</div></div>`).join('');
+}
+function saltarALetra(L) {
+  const el = $('letra-' + (L === '#' ? 'num' : L));
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function limpiarFiltros() {
+  ['f-buscar', 'f-genero', 'f-disenador', 'f-aroma', 'f-edwards'].forEach(id => { $(id).value = ''; });
+  renderCatalogo();
+}
+
+// ═══════════════ DETALLE ═══════════════
+function buscarPerfume(id) { return DATA.catalogo.find(p => String(p.id) === String(id)); }
+function abrirDetalle(id, push) {
+  const p = buscarPerfume(id);
+  if (!p) return;
+  if (push !== false) scrollEsencias = window.scrollY;
+  estado.perfumeVisto = p;
+  const ac = listaAcordes(p), pct = Array.isArray(p.acordesPct) ? p.acordesPct : [];
+  const acordesHtml = ac.slice(0, 8).map((a, i) => `<div class="acorde"><span>${esc(a)}</span><div class="acorde-barra"><div class="acorde-relleno" style="width:${Math.max(6, pct[i] || 50)}%"></div></div><span style="color:var(--muted)">${pct[i] ? pct[i] + '%' : ''}</span></div>`).join('');
+  const pir = [];
+  if (p.notasSalida) pir.push(`<div><b>Salida:</b> ${esc(p.notasSalida)}</div>`);
+  if (p.notasCorazon) pir.push(`<div><b>Corazón:</b> ${esc(p.notasCorazon)}</div>`);
+  if (p.notasFondo) pir.push(`<div><b>Fondo:</b> ${esc(p.notasFondo)}</div>`);
+  const arr = v => Array.isArray(v) ? v : [];
+  const usos = arr(p.temporadas).concat(arr(p.momentos), arr(p.ocasiones), String(p.ocasionesOtras || '').split(',').map(s => s.trim()).filter(Boolean));
+  $('detalle-contenido').innerHTML = `<div class="detalle">
+    <div><div class="det-foto"><div style="width:100%">${imgTag('catalogo', p.id, p.imagen, p.nombre)}<small>Perfume original que inspira esta esencia</small></div></div></div>
+    <div>
+      <h1 style="font-size:28px;">${esc(nombreCorto(p))}</h1>
+      <p style="font-size:17px; margin-bottom:4px;">${esc(p.disenador || '')}</p>
+      <div class="chips">${p.genero ? `<span class="chip">${iconoGenero(p.genero)} ${esc(p.genero)}</span>` : ''}${p.familiaEdwards ? `<span class="chip coral">Familia ${esc(p.familiaEdwards)}</span>` : ''}</div>
+      ${acordesHtml ? `<div class="bloque-t">Acordes principales</div>${acordesHtml}` : ''}
+      ${pir.length ? `<div class="bloque-t">Pirámide de notas</div><div class="piramide">${pir.join('')}</div>` : ''}
+      ${usos.length ? `<div class="bloque-t">Ideal para</div><div class="chips">${usos.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</div>` : ''}
+      ${p.notasExtra ? `<div class="bloque-t">Sobre este perfume</div><p>${esc(p.notasExtra)}</p>` : ''}
+      <div class="actions" style="justify-content:flex-start;">
+        <button class="btn" onclick="iniciarPedido()">🛍️ Hacer pedido de esta esencia</button>
+        <button class="btn btn-outline" onclick="volverAEsencias()">← Volver a las esencias</button>
+      </div>
+    </div>
+  </div>`;
+  mostrarVista('detalle', { id: String(p.id) }, push);
+  window.scrollTo(0, 0);
+}
+function volverAEsencias() {
+  mostrarVista('esencias');
+  window.scrollTo(0, scrollEsencias || 0);
+}
+
+// ═══════════════ PEDIDO ═══════════════
+function volEnvase(e) { return e.volumen || parseInt(String(e.categoria || '').replace(/\D/g, ''), 10) || 0; }
+function cierreEnvase(e) { return e.cierre || (/sellad/i.test(e.categoria || '') ? 'Sellado' : 'Rosca'); }
+function envaseElegido() { return estado.envaseId == null ? null : DATA.envases.find(e => String(e.id) === String(estado.envaseId)); }
+
+function iniciarPedido() {
+  const p = estado.perfumeVisto;
+  if (!p) return;
+  if (!estado.perfume || String(estado.perfume.id) !== String(p.id)) {
+    const previo = estado;
+    estado = nuevoEstado();
+    estado.perfume = p;
+    estado.envaseId = previo.perfume ? previo.envaseId : null;   // se conserva el envase si solo cambió de esencia
+    if (previo.perfume) { estado.propio = previo.propio; estado.volumen = previo.volumen; estado.cierre = previo.cierre; }
+  }
+  prepararFiltrosEnvases();
+  mostrarPedido(1);
+  actualizarPrecio();
+}
+function volverADetalle() { if (estado.perfume) abrirDetalle(estado.perfume.id); else irA('esencias'); }
+function prepararFiltrosEnvases() {
+  const vols = [...new Set(DATA.envases.map(volEnvase).filter(Boolean))].sort((a, b) => a - b);
+  const volSel = $('e-vol').value;
+  $('e-vol').innerHTML = '<option value="">Tamaño</option>' + vols.map(v => `<option value="${v}">${v} ml</option>`).join('');
+  $('e-vol').value = volSel;
+  const gens = [...new Set(DATA.envases.map(e => e.genero).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const gSel = $('e-genero').value;
+  $('e-genero').innerHTML = '<option value="">Género</option>' + gens.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  $('e-genero').value = gSel;
+  $('e-genero').style.display = gens.length ? '' : 'none';
+}
+function mostrarPedido(paso, push) {
+  estado.paso = paso;
+  [1, 2, 3].forEach(n => { $('paso-' + n).style.display = (n === paso) ? 'block' : 'none'; });
+  const nombres = ['Envase', 'Personaliza', 'Confirma'];
+  $('stepper').innerHTML = nombres.map((n, i) => {
+    const num = i + 1, cls = num === paso ? 'activo' : (num < paso ? 'hecho' : '');
+    return `<div class="st-item ${cls}"><span class="st-num">${num < paso ? '✓' : num}</span><span>${n}</span></div>` + (i < 2 ? `<div class="st-linea ${num < paso ? 'hecha' : ''}"></div>` : '');
+  }).join('');
+  const p = estado.perfume;
+  $('pedido-recordatorio').innerHTML = `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
+  if (paso === 1) { renderEnvases(); actualizarPropioUI(); }
+  if (paso === 2) { renderCajas(); renderExtras(); }
+  if (paso === 3) renderResumen();
+  actualizarBotonesPrecio();
+  mostrarVista('pedido', { paso }, push);
+  window.scrollTo(0, 0);
+}
+function irAPaso(n) {
+  if (n >= 2 && estado.envaseId == null && !estado.propio) return;
+  if (n === 3 && estado.incluyeCaja && estado.cajaId == null) { alert('Elige una caja o selecciona “Sin caja”.'); return; }
+  mostrarPedido(n);
+}
+function siguienteDesdeBarra() { irAPaso(Math.min(3, estado.paso + 1)); }
+function actualizarBotonesPrecio() {
+  const listo = estado.envaseId != null || !!estado.propio;
+  $('btn-p1').disabled = !listo;
+  const b = $('btn-price-sig');
+  b.style.display = estado.paso === 3 ? 'none' : '';
+  b.disabled = !listo;
+}
+
+// ── Envases ──
+function envasesFiltrados() {
+  const v = $('e-vol').value, c = $('e-cierre').value, g = $('e-genero').value, orden = $('e-orden').value;
+  const lista = DATA.envases.filter(e => (!v || String(volEnvase(e)) === v) && (!c || cierreEnvase(e) === c) && (!g || e.genero === g));
+  lista.sort((a, b) => {
+    if (orden === 'precio') {
+      const pa = a.precio == null ? Infinity : a.precio, pb = b.precio == null ? Infinity : b.precio;
+      if (pa !== pb) return pa - pb;
+    }
+    return String(a.nombre).localeCompare(String(b.nombre), 'es');
+  });
+  return lista;
+}
+function textoPrecioEnvase(e) {
+  if (e.precio == null) return 'Precio por confirmar';
+  return (e.estimado ? '≈ ' : '') + fmt(e.precio);
+}
+function renderEnvases() {
+  const lista = envasesFiltrados();
+  if (!lista.length) { $('grid-envases').innerHTML = '<div class="vacio" style="grid-column:1/-1">No hay envases con esos filtros. Prueba quitar alguno.</div>'; return; }
+  $('grid-envases').innerHTML = lista.map(e => `<div class="card-env ${String(estado.envaseId) === String(e.id) ? 'sel' : ''}" onclick="elegirEnvase('${esc(e.id)}')">
+    <div class="img-wrap">${imgTag('envases', e.id, e.foto, e.nombre)}</div>
+    <div class="env-nombre">${esc(e.nombre)}</div>
+    <div class="env-meta">${volEnvase(e)} ml · ${cierreEnvase(e)}${e.color ? ' · ' + esc(e.color) : ''}</div>
+    <div class="env-precio">${textoPrecioEnvase(e)}</div>
+    ${(e.stock || 0) <= 0 ? '<div class="env-aviso">Sujeto a disponibilidad</div>' : ''}
+  </div>`).join('');
+}
+function elegirEnvase(id) {
+  const e = DATA.envases.find(x => String(x.id) === String(id));
+  if (!e) return;
+  estado.envaseId = e.id; estado.propio = null;
+  estado.volumen = volEnvase(e); estado.cierre = cierreEnvase(e);
+  renderEnvases(); actualizarPropioUI(); actualizarBotonesPrecio();
+  precioInmediato(); actualizarPrecio();
+}
+function usarMiEnvase() {
+  const cierre = $('pe-cierre').value, vol = parseInt($('pe-vol').value, 10);
+  estado.propio = { cierre, volumen: vol }; estado.envaseId = null;
+  estado.volumen = vol; estado.cierre = cierre;
+  renderEnvases(); actualizarPropioUI(); actualizarBotonesPrecio();
+  precioInmediato(); actualizarPrecio();
+}
+function actualizarPropioUI() {
+  const box = $('propio-box');
+  box.classList.toggle('sel', !!estado.propio);
+  if (estado.propio) { $('pe-cierre').value = estado.propio.cierre; $('pe-vol').value = String(estado.propio.volumen); }
+  const pr = DATA.preciosEnvasePropio || {};
+  const k = $('pe-cierre').value + '-' + $('pe-vol').value;
+  $('propio-precio').textContent = estado.propio ? '✓ Usarás tu envase · ' + (pr[k] != null ? fmt(pr[k]) : '') : (pr[k] != null ? 'Con tu envase: ' + fmt(pr[k]) : '');
+}
+['pe-cierre', 'pe-vol'].forEach(id => document.addEventListener('change', ev => { if (ev.target && ev.target.id === id) actualizarPropioUI(); }));
+
+// ── Cajas y extras ──
+const EXTRAS = [['colorante', 'Colorante', 'Dale un tono especial a tu perfume'], ['feromonas', 'Feromonas', 'Un toque extra de atracción'], ['atomizadorPortatil5ml', 'Atomizador portátil 5 ml', 'Para llevar tu perfume a todas partes']];
+function renderCajas() {
+  $('grid-cajas').innerHTML = DATA.cajas.map(c => `<div class="card-env ${String(estado.cajaId) === String(c.id) ? 'sel' : ''}" onclick="elegirCaja('${esc(c.id)}')">
+    <div class="img-wrap">${imgTag('cajas', c.id, c.foto, c.nombre)}</div>
+    <div class="env-nombre">${esc(c.nombre)}</div>${c.color ? `<div class="env-meta">${esc(c.color)}</div>` : ''}</div>`).join('') || '<div class="vacio" style="grid-column:1/-1">Por ahora no hay cajas disponibles.</div>';
+  $('caja-no').classList.toggle('sel', !estado.incluyeCaja);
+  $('caja-si').classList.toggle('sel', estado.incluyeCaja);
+  $('cajas-wrap').style.display = estado.incluyeCaja ? 'block' : 'none';
+}
+function onCaja(si) { estado.incluyeCaja = si; if (!si) estado.cajaId = null; renderCajas(); actualizarPrecio(); }
+function elegirCaja(id) { const c = DATA.cajas.find(x => String(x.id) === String(id)); if (!c) return; estado.cajaId = c.id; renderCajas(); actualizarPrecio(); }
+function renderExtras() {
+  const pr = DATA.preciosExtras || {};
+  $('lista-extras').innerHTML = EXTRAS.map(([k, n, d]) => `<label class="extra-item"><input type="checkbox" ${estado.extras.includes(k) ? 'checked' : ''} onchange="onExtra('${k}',this.checked)"><div><div style="font-weight:600">${n}</div><div style="font-size:13px;color:var(--muted)">${d}</div></div><span class="pr">${pr[k] > 0 ? '+' + fmt(pr[k]) : 'Por confirmar'}</span></label>`).join('');
+}
+// En el pedido los extras se guardan por su CLAVE (igual que en la V3 y en el servidor); aquí se muestran con su nombre.
+function onExtra(k, on) {
+  estado.extras = estado.extras.filter(x => x !== k);
+  if (on) estado.extras.push(k);
+  actualizarPrecio();
+}
+function clavesExtras() { return estado.extras.slice(); }
+function nombresExtras() { return EXTRAS.filter(([k]) => estado.extras.includes(k)).map(([k, n]) => n); }
+
+// ── Precio ──
+function precioInmediato() {
+  if (estado.incluyeCaja || estado.extras.length) return;
+  let p = null;
+  const e = envaseElegido();
+  if (e && e.precio != null) { p = e.precio; estado.precioEstimado = !!e.estimado; }
+  else if (estado.propio) { const v = (DATA.preciosEnvasePropio || {})[estado.propio.cierre + '-' + estado.propio.volumen]; if (v != null) { p = v; estado.precioEstimado = false; } }
+  if (p != null) { estado.precioTotal = p; pintarPrecio(true); }
+}
+function pintarPrecio(bump) {
+  const el = $('price-total');
+  const hay = estado.envaseId != null || !!estado.propio;
+  el.textContent = hay ? (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal) : '—';
+  el.classList.remove('cargando');
+  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+async function actualizarPrecio() {
+  const hay = estado.envaseId != null || !!estado.propio;
+  if (!hay) { pintarPrecio(false); return; }
+  const mi = ++consultaPrecio;
+  $('price-total').classList.add('cargando');
+  const q = new URLSearchParams({ action: 'precio', volumen: String(estado.volumen || ''), caja: estado.incluyeCaja ? '1' : '0', cajaId: estado.cajaId == null ? '' : String(estado.cajaId), extras: clavesExtras().join(',') });
+  if (estado.propio) q.set('envasePropio', estado.propio.cierre); else q.set('envaseId', String(estado.envaseId));
+  try {
+    const d = await pedirJson(APPS_SCRIPT_URL + '?' + q.toString(), null, { intentos: 2, esperas: [1200], validar: x => x && typeof x.precioTotal === 'number' });
+    if (mi !== consultaPrecio) return;
+    estado.precioTotal = d.precioTotal; estado.precioEstimado = !!d.estimado;
+    pintarPrecio(true);
+  } catch (e) {
+    if (mi === consultaPrecio) $('price-total').classList.remove('cargando');
+  }
+}
+
+// ── Resumen y envío ──
+function nombreEnvaseTexto() {
+  if (estado.propio) return `Mi propio envase (${estado.propio.cierre}, ${estado.propio.volumen} ml)`;
+  const e = envaseElegido(); return e ? e.nombre : '—';
+}
+function cajaElegida() { return estado.incluyeCaja ? DATA.cajas.find(c => String(c.id) === String(estado.cajaId)) : null; }
+function renderResumen() {
+  const p = estado.perfume, caja = cajaElegida();
+  const f = (a, b) => `<div class="res-fila"><span>${a}</span><b>${b}</b></div>`;
+  $('resumen-pedido').innerHTML = f('Perfume inspirado en', esc(p.nombre)) + f('Tamaño y cierre', `${estado.volumen} ml · ${estado.cierre}`) + f('Envase', esc(nombreEnvaseTexto()))
+    + (caja ? f('Caja', esc(caja.nombre)) : '') + (estado.extras.length ? f('Extras', esc(nombresExtras().join(', '))) : '')
+    + f('Total estimado', (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal));
+  const wa = $('btn-wa-pedir');
+  wa.style.display = DATA.whatsappNumero ? '' : 'none';
+}
+function textoPedido(saludo) {
+  const p = estado.perfume, caja = cajaElegida();
+  const nombre = ($('c-nombre').value || '').trim(), lugar = ($('c-lugar').value || '').trim();
+  let msg = saludo + '\n';
+  msg += `- Perfume inspirado en: ${p.nombre}${p.disenador ? ' — ' + p.disenador : ''}\n`;
+  msg += `- Tamaño: ${estado.volumen} ml, Cierre: ${estado.cierre}\n`;
+  msg += `- Envase: ${nombreEnvaseTexto()}\n`;
+  if (caja) msg += `- Caja: ${caja.nombre}\n`;
+  if (estado.extras.length) msg += `- Extras: ${nombresExtras().join(', ')}\n`;
+  msg += `- Total estimado: ${fmt(estado.precioTotal)}\n`;
+  if (nombre) msg += `- Mi nombre: ${nombre}\n`;
+  if (lugar) msg += `- Lugar de entrega preferido: ${lugar}\n`;
+  return msg;
+}
+function pedirPorWhatsapp() {
+  if (!DATA.whatsappNumero) return;
+  window.open('https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(textoPedido('Hola, quiero hacer un pedido desde la Vitrina:')), '_blank');
+}
+function idSesionEnvio() {
   try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
   return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
-let sesionEnvioId = _idSesionEnvio();
-function _huellaTexto(s) {
+function huellaTexto(s) {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 }
-
-let DATA = { catalogo: [], envases: [], cajas: [], preciosExtras: {} };
-let estado = {
-  fase: 1,
-  perfumeElegido: null,
-  volumen: null,
-  cierre: null,
-  envaseId: null,
-  incluyeCaja: false,
-  cajaId: null,
-  extras: [],
-  precioTotal: 0,
-};
-
-async function cargarDatos() {
-  const cargando = document.getElementById('loading');
-  cargando.style.display = '';
-  cargando.textContent = 'Cargando catálogo…';
-  try {
-    DATA = await pedirJson(APPS_SCRIPT_URL + '?action=data', null, {
-      validar: (d) => d && Array.isArray(d.catalogo),
-      timeoutMs: 30000,
-      onReintento: (n, total) => { cargando.textContent = `Cargando catálogo… (reintentando ${n}/${total})`; },
-    });
-  } catch (e) {
-    cargando.innerHTML = '<p style="color:var(--red);">No se pudo cargar el catálogo. Revisa tu conexión.</p><button class="btn" style="margin-top:10px;" onclick="cargarDatos()">Reintentar</button>';
-    return;
-  }
-  document.getElementById('loading').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  renderSteps();
-  renderCatalogo();
-  renderOpcionesFase3();
-  renderExtras();
-}
-cargarDatos();
-
-function renderSteps() {
-  const el = document.getElementById('steps');
-  el.innerHTML = [1,2,3,4,5].map(n => `<div class="step-dot ${n===estado.fase?'active':(n<estado.fase?'done':'')}"></div>`).join('');
-}
-
-function irAFase(n) {
-  document.querySelectorAll('.fase').forEach(f => f.style.display = 'none');
-  document.getElementById('fase-' + n).style.display = 'block';
-  estado.fase = n;
-  renderSteps();
-  if (n === 3) { renderRecordatorioPerfume(); renderEnvases(); actualizarPrecio(); }
-  if (n === 5) renderResumenFinal();
-  window.scrollTo(0,0);
-}
-
-// ═══════════════ FASE 2: CATÁLOGO ═══════════════
-function renderCatalogo() {
-  const genero = document.getElementById('f-genero').value;
-  const texto = (document.getElementById('f-texto').value || '').toLowerCase();
-  const lista = DATA.catalogo.filter(p => {
-    if (genero && p.genero !== genero) return false;
-    if (texto && !(p.nombre.toLowerCase().includes(texto) || (p.disenador||'').toLowerCase().includes(texto))) return false;
-    return true;
-  });
-  const grid = document.getElementById('catalogo-grid');
-  if (!lista.length) { grid.innerHTML = '<div class="empty">Sin resultados con estos filtros.</div>'; return; }
-  grid.innerHTML = lista.map(p => `
-    <div class="perfume-card card" onclick="elegirPerfume(${p.id})">
-      <img src="${p.imagen}" alt="${p.nombre}">
-      <div class="perfume-nombre">${p.nombre}</div>
-      <div class="perfume-disenador">${p.disenador || ''}</div>
-    </div>
-  `).join('');
-}
-
-function elegirPerfume(id) {
-  estado.perfumeElegido = DATA.catalogo.find(p => p.id === id);
-  irAFase(3);
-}
-
-function renderRecordatorioPerfume() {
-  const p = estado.perfumeElegido;
-  if (!p) return;
-  document.getElementById('recordatorio-perfume').innerHTML = `Perfume inspirado en <strong>${p.nombre}</strong>${p.disenador ? ' — ' + p.disenador : ''}`;
-}
-
-// ═══════════════ FASE 3: VOLUMEN + CIERRE + ENVASE + CAJA ═══════════════
-function renderOpcionesFase3() {
-  document.getElementById('opciones-volumen').innerHTML = [50,100].map(v => `
-    <div class="opcion" id="vol-${v}" onclick="elegirVolumen(${v})">
-      <div class="titulo">${v} ml</div>
-    </div>`).join('');
-  document.getElementById('opciones-cierre').innerHTML = `
-    <div class="opcion" id="cierre-Rosca" onclick="elegirCierre('Rosca')">
-      <div class="titulo">Rosca</div>
-      <div class="beneficio">Más económico · envase reutilizable con descuento · más variedad de diseños</div>
-    </div>
-    <div class="opcion" id="cierre-Sellado" onclick="elegirCierre('Sellado')">
-      <div class="titulo">Sellado</div>
-      <div class="beneficio">Evita derrames · más seguro al transportar · garantía de 10 días por desperfecto</div>
-    </div>`;
-}
-
-function elegirVolumen(v) {
-  estado.volumen = v;
-  document.querySelectorAll('#opciones-volumen .opcion').forEach(el => el.classList.remove('selected'));
-  document.getElementById('vol-' + v).classList.add('selected');
-  actualizarPrecio();
-  validarFase3();
-}
-function elegirCierre(c) {
-  estado.cierre = c;
-  document.querySelectorAll('#opciones-cierre .opcion').forEach(el => el.classList.remove('selected'));
-  document.getElementById('cierre-' + c).classList.add('selected');
-  actualizarPrecio();
-  validarFase3();
-}
-
-function renderEnvases() {
-  const grid = document.getElementById('envases-grid');
-  if (!DATA.envases.length) { grid.innerHTML = '<div class="empty">Aún no hay envases cargados — vuelve pronto.</div>'; return; }
-  grid.innerHTML = DATA.envases.map(ev => `
-    <div class="perfume-card card ${estado.envaseId===ev.id?'selected':''}" id="envase-${ev.id}" onclick="elegirEnvase(${ev.id})">
-      <img src="${ev.foto || ''}" alt="${ev.nombre}">
-      <div class="perfume-nombre">${ev.nombre}</div>
-      ${(ev.stock||0) <= 0 ? '<div style="font-size:11px;color:var(--red);">Pendiente de verificación de existencia</div>' : ''}
-    </div>
-  `).join('');
-}
-function elegirEnvase(id) {
-  estado.envaseId = id;
-  document.querySelectorAll('#envases-grid .perfume-card').forEach(el => el.classList.remove('selected'));
-  document.getElementById('envase-' + id).classList.add('selected');
-  actualizarPrecio();
-  validarFase3();
-}
-
-function onCajaToggle() {
-  estado.incluyeCaja = document.getElementById('chk-caja').checked;
-  const grid = document.getElementById('cajas-grid');
-  grid.style.display = estado.incluyeCaja ? 'grid' : 'none';
-  if (estado.incluyeCaja) {
-    grid.innerHTML = DATA.cajas.map(c => `
-      <div class="perfume-card card ${estado.cajaId===c.id?'selected':''}" id="caja-${c.id}" onclick="elegirCaja(${c.id})">
-        <img src="${c.foto || ''}" alt="${c.nombre}">
-        <div class="perfume-nombre">${c.nombre}</div>
-      </div>`).join('') || '<div class="empty">Sin cajas disponibles todavía.</div>';
-  } else {
-    estado.cajaId = null;
-  }
-  actualizarPrecio();
-}
-function elegirCaja(id) {
-  estado.cajaId = id;
-  document.querySelectorAll('#cajas-grid .perfume-card').forEach(el => el.classList.remove('selected'));
-  document.getElementById('caja-' + id).classList.add('selected');
-  actualizarPrecio();
-}
-
-function validarFase3() {
-  const ok = estado.volumen && estado.cierre && estado.envaseId;
-  document.getElementById('btn-fase3-siguiente').disabled = !ok;
-}
-
-let _precioReq = 0;
-async function actualizarPrecio() {
-  if (!estado.volumen || !estado.envaseId) return;
-  const miSolicitud = ++_precioReq;
-  const params = new URLSearchParams({
-    action: 'precio', volumen: estado.volumen, envaseId: estado.envaseId,
-    caja: estado.incluyeCaja ? '1' : '0', cajaId: estado.cajaId || '',
-    extras: estado.extras.join(','),
-  });
-  try {
-    const data = await pedirJson(APPS_SCRIPT_URL + '?' + params.toString(), null, {
-      validar: (d) => d && typeof d.precioTotal === 'number',
-    });
-    if (miSolicitud !== _precioReq) return; // llegó una respuesta más vieja que otra ya pedida: se ignora
-    estado.precioTotal = data.precioTotal || 0;
-    mostrarPrecioFlotante();
-  } catch (e) { /* si falla, se recalcula en el próximo cambio */ }
-}
-
-function mostrarPrecioFlotante() {
-  let el = document.getElementById('price-box-flotante');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'price-box-flotante';
-    el.className = 'price-box';
-    document.querySelector('.wrap').appendChild(el);
-  }
-  el.innerHTML = `<span>Precio estimado</span><span class="price-total">$${estado.precioTotal.toFixed(2)}</span>`;
-}
-
-// ═══════════════ FASE 4: EXTRAS ═══════════════
-function renderExtras() {
-  const nombres = { colorante: '🎨 Colorante', feromonas: '💫 Feromonas', atomizadorPortatil5ml: '🧴 Atomizador portátil 5ml' };
-  const el = document.getElementById('extras-lista');
-  el.innerHTML = Object.keys(nombres).map(key => `
-    <div class="checkbox-row card">
-      <input type="checkbox" id="extra-${key}" onchange="toggleExtra('${key}')">
-      <label for="extra-${key}">${nombres[key]} — $${(DATA.preciosExtras[key]||0).toFixed(2)}</label>
-    </div>
-  `).join('');
-}
-function toggleExtra(key) {
-  const checked = document.getElementById('extra-' + key).checked;
-  if (checked) estado.extras.push(key); else estado.extras = estado.extras.filter(e => e !== key);
-  actualizarPrecio();
-}
-
-// ═══════════════ FASE 5: CONFIRMACIÓN ═══════════════
-function renderResumenFinal() {
-  const p = estado.perfumeElegido;
-  const envase = DATA.envases.find(e => e.id === estado.envaseId);
-  const caja = estado.incluyeCaja ? DATA.cajas.find(c => c.id === estado.cajaId) : null;
-  document.getElementById('resumen-final').innerHTML = `
-    <div><strong>Perfume:</strong> ${p.nombre}${p.disenador ? ' — ' + p.disenador : ''}</div>
-    <div><strong>Volumen:</strong> ${estado.volumen} ml — <strong>Cierre:</strong> ${estado.cierre}</div>
-    <div><strong>Envase:</strong> ${envase ? envase.nombre : '—'}</div>
-    ${caja ? `<div><strong>Caja:</strong> ${caja.nombre}</div>` : ''}
-    ${estado.extras.length ? `<div><strong>Extras:</strong> ${estado.extras.join(', ')}</div>` : ''}
-    <div style="margin-top:10px;font-size:20px;color:var(--green);font-weight:800;">Total: $${estado.precioTotal.toFixed(2)}</div>
-  `;
-}
-
+let sesionEnvioId = idSesionEnvio(), enviando = false;
+function mostrarAvisoPedido(t) { const a = $('aviso-pedido'); a.style.display = t ? 'block' : 'none'; a.textContent = t || ''; }
 async function enviarSolicitud() {
-  const nombre = document.getElementById('c-nombre').value.trim();
-  const contactoValor = document.getElementById('c-contacto-valor').value.trim();
-  const lugar = document.getElementById('c-lugar').value.trim();
-  if (!nombre || !contactoValor || !lugar) {
-    alert('Por favor completa tu nombre, contacto y lugar de entrega.');
-    return;
-  }
-  const p = estado.perfumeElegido;
-  const envase = DATA.envases.find(e => e.id === estado.envaseId);
-  const btn = document.getElementById('btn-enviar');
-  btn.disabled = true; btn.textContent = 'Enviando…';
+  if (enviando) return;
+  const nombre = $('c-nombre').value.trim(), contacto = $('c-contacto').value.trim(), lugar = $('c-lugar').value.trim();
+  if (!nombre || !contacto || !lugar) { mostrarAvisoPedido('Por favor completa tu nombre, tu contacto y dónde prefieres recibirlo.'); return; }
+  mostrarAvisoPedido('');
+  enviando = true;
+  const btn = $('btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+  const caja = cajaElegida(), e = envaseElegido(), p = estado.perfume;
   const payload = {
-    clienteNombre: nombre,
-    contactoTipo: document.getElementById('c-contacto-tipo').value,
-    contactoValor: contactoValor,
-    lugarEntrega: lugar,
-    catalogoId: p.id,
-    esenciaNombre: p.nombre,
-    disenador: p.disenador,
-    volumen: estado.volumen,
-    cierre: estado.cierre,
-    envaseId: estado.envaseId,
-    envaseNombre: envase ? envase.nombre : '',
-    incluyeCaja: estado.incluyeCaja,
-    cajaId: estado.cajaId,
-    extras: estado.extras,
-    precioTotal: estado.precioTotal,
-    notas: document.getElementById('c-notas').value.trim(),
+    clienteNombre: nombre, contactoTipo: $('c-tipo').value, contactoValor: contacto, lugarEntrega: lugar,
+    catalogoId: p.id, esenciaNombre: p.nombre, disenador: p.disenador || '',
+    volumen: estado.volumen, cierre: estado.cierre,
+    envaseId: e ? e.id : null, envaseNombre: nombreEnvaseTexto(), envasePropio: estado.propio ? estado.propio.cierre : '',
+    incluyeCaja: !!caja, cajaId: caja ? caja.id : null, cajaNombre: caja ? caja.nombre : '',
+    extras: estado.extras, precioTotal: estado.precioTotal, notas: $('c-notas').value.trim(),
   };
   // Misma clave en cada reintento mientras el contenido no cambie → el servidor nunca guarda dos veces lo mismo.
-  payload.claveSolicitud = sesionEnvioId + '-' + _huellaTexto(JSON.stringify(payload));
+  payload.claveSolicitud = sesionEnvioId + '-' + huellaTexto(JSON.stringify(payload));
   try {
     await pedirJson(APPS_SCRIPT_URL + '?action=solicitud', { method: 'POST', body: JSON.stringify(payload) }, {
-      validar: (d) => d && d.ok === true,   // solo se da por enviada si el servidor lo CONFIRMA
+      intentos: 3, esperas: [2000, 4000], timeoutMs: 30000,
+      validar: d => d && d.ok === true,     // solo se da por enviada si el servidor lo CONFIRMA
       onReintento: (n, total) => { btn.textContent = `Reintentando… (${n}/${total})`; },
     });
-    sesionEnvioId = _idSesionEnvio();       // el próximo pedido empezará con una clave nueva
-    document.querySelectorAll('.fase').forEach(f => f.style.display = 'none');
-    document.getElementById('fase-6').style.display = 'block';
-    document.getElementById('btn-confirmar-whatsapp').style.display = DATA.whatsappNumero ? 'inline-block' : 'none';
-    document.getElementById('btn-confirmar-email').style.display = DATA.emailContacto ? 'inline-block' : 'none';
-    document.getElementById('card-confirmar-extra').style.display = (DATA.whatsappNumero || DATA.emailContacto) ? 'block' : 'none';
-    const pb = document.getElementById('price-box-flotante');
-    if (pb) pb.remove();
-    window.scrollTo(0,0);
-  } catch (e) {
-    alert('No pudimos confirmar el envío de tu solicitud por un problema de conexión. Es posible que sí se haya recibido. Revisa tu internet y toca "Reintentar envío": no se duplicará.');
-    btn.disabled = false; btn.textContent = 'Reintentar envío ✓';
+    $('btn-conf-wa').style.display = DATA.whatsappNumero ? '' : 'none';
+    $('btn-conf-mail').style.display = DATA.emailContacto ? '' : 'none';
+    sesionEnvioId = idSesionEnvio();       // el próximo pedido empezará con una clave nueva
+    $('c-notas').value = '';               // las notas eran de este pedido; el contacto se conserva para el siguiente
+    mostrarVista('listo'); window.scrollTo(0, 0);
+  } catch (err) {
+    mostrarAvisoPedido('No pudimos enviar tu solicitud por la conexión. No se perdió nada: toca “Enviar” otra vez' + (DATA.whatsappNumero ? ' o usa “Prefiero pedir por WhatsApp”.' : '.'));
+  } finally {
+    enviando = false; btn.disabled = false; btn.textContent = '✅ Enviar mi solicitud';
   }
 }
-
-function construirResumenTexto() {
-  const p = estado.perfumeElegido;
-  const envase = DATA.envases.find(e => e.id === estado.envaseId);
-  const caja = estado.incluyeCaja ? DATA.cajas.find(c => c.id === estado.cajaId) : null;
-  const nombre = document.getElementById('c-nombre').value.trim();
-  const lugar = document.getElementById('c-lugar').value.trim();
-  let msg = `Hola Kike, soy ${nombre}. Acabo de enviar una solicitud desde la Vitrina:\n`;
-  msg += `- Perfume inspirado en: ${p.nombre}${p.disenador ? ' — ' + p.disenador : ''}\n`;
-  msg += `- Volumen: ${estado.volumen}ml, Cierre: ${estado.cierre}\n`;
-  msg += `- Envase: ${envase ? envase.nombre : '—'}\n`;
-  if (caja) msg += `- Caja: ${caja.nombre}\n`;
-  if (estado.extras.length) msg += `- Extras: ${estado.extras.join(', ')}\n`;
-  msg += `- Total estimado: $${estado.precioTotal.toFixed(2)}\n`;
-  msg += `- Lugar de entrega preferido: ${lugar}\n`;
-  return msg;
-}
-
+function nuevoPedido() { estado = nuevoEstado(); irA('esencias'); }
 function confirmarPorWhatsapp() {
   if (!DATA.whatsappNumero) return;
-  const url = 'https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(construirResumenTexto());
-  window.open(url, '_blank');
+  window.open('https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(textoPedido('Hola, acabo de enviar una solicitud desde la Vitrina:')), '_blank');
 }
-
 function confirmarPorEmail() {
   if (!DATA.emailContacto) return;
-  const asunto = encodeURIComponent('Nueva solicitud desde la Vitrina — My Parfum SV');
-  const cuerpo = encodeURIComponent(construirResumenTexto());
-  window.location.href = 'mailto:' + DATA.emailContacto + '?subject=' + asunto + '&body=' + cuerpo;
+  window.location.href = 'mailto:' + DATA.emailContacto + '?subject=' + encodeURIComponent('Nueva solicitud desde la Vitrina — My Parfum SV') + '&body=' + encodeURIComponent(textoPedido('Hola, acabo de enviar una solicitud desde la Vitrina:'));
 }
 
-// ═══════════════ MODAL: CONSULTA DE LEALTAD ═══════════════
-function abrirModalLealtad() { document.getElementById('modal-lealtad').classList.add('open'); }
-function cerrarModalLealtad() { document.getElementById('modal-lealtad').classList.remove('open'); }
+// ═══════════════ MODAL: PUNTOS ═══════════════
+function abrirModalLealtad() { $('modal-lealtad').classList.add('open'); setTimeout(() => $('lealtad-telefono').focus(), 50); }
+function cerrarModalLealtad() { $('modal-lealtad').classList.remove('open'); }
 async function consultarLealtad() {
-  const id = document.getElementById('lealtad-telefono').value.trim();
-  const el = document.getElementById('lealtad-resultado');
-  el.innerHTML = 'Consultando…';
+  const id = $('lealtad-telefono').value.trim();
+  const el = $('lealtad-resultado');
+  if (!id) { el.textContent = 'Escribe tu teléfono o correo.'; return; }
+  el.textContent = 'Consultando…';
   try {
     const data = await pedirJson(APPS_SCRIPT_URL + '?action=lealtad&identificador=' + encodeURIComponent(id), null, { intentos: 2, esperas: [1500] });
-    if (data.error) { el.innerHTML = data.error; return; }
-    if (!data.encontrado) { el.innerHTML = 'No encontramos ese dato. Verifica que sea el mismo teléfono o correo que nos diste antes.'; return; }
-    let html = `Ciclo #${data.ciclo} — <strong>${data.saldoCiclo} pts</strong> vigentes.`;
-    if (data.proximoPremio) html += `<br>Próximo premio: ${data.proximoPremio.nombre} (${data.proximoPremio.umbral} pts)`;
-    if (data.premiosPendientes.length) html += `<br><br>🎁 ¡Ya calificas para: ${data.premiosPendientes.map(p=>p.nombre).join(', ')}! Kike te lo entregará pronto.`;
+    if (data.error) { el.textContent = data.error; return; }
+    if (!data.encontrado) { el.textContent = 'No encontramos ese dato. Verifica que sea el mismo teléfono o correo que nos diste antes.'; return; }
+    let html = `Ciclo #${esc(data.ciclo)} — <strong>${esc(data.saldoCiclo)} pts</strong> vigentes.`;
+    if (data.proximoPremio) html += `<br>Próximo premio: ${esc(data.proximoPremio.nombre)} (${esc(data.proximoPremio.umbral)} pts)`;
+    if (data.premiosPendientes && data.premiosPendientes.length) html += `<br><br>🎁 ¡Ya calificas para: ${data.premiosPendientes.map(x => esc(x.nombre)).join(', ')}! Te lo entregaremos pronto.`;
     el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = 'No se pudo consultar en este momento.';
-  }
+  } catch (e) { el.textContent = 'No se pudo consultar en este momento.'; }
 }
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarModalLealtad(); });
+cargarDatos();
 </script>
 </body>
 </html>
