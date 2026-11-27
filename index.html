@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
-<!-- Catalogo_V4 -->
+<!-- Catalogo_V5 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -108,7 +108,7 @@
   .chip { background: var(--grad-soft); color: #1F5D8F; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
   .chip.coral { background: #FFE9EE; color: #B4324F; }
   .bloque-t { font-weight: 700; margin: 16px 0 6px; font-size: 15px; }
-  .acorde { display: grid; grid-template-columns: 130px 1fr 44px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+  .acorde { display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
   .acorde-barra { height: 10px; border-radius: 999px; background: #E7F0F5; overflow: hidden; }
   .acorde-relleno { height: 100%; border-radius: 999px; background: var(--grad); transform-origin: left; animation: crece .8s ease both; }
   @keyframes crece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -163,6 +163,38 @@
   .aviso { background: #FFF6DC; border: 1px solid #F3D98B; border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #6B5B3A; margin: 10px 0; }
   .aviso.error { background: #FFE9EE; border-color: #F5B1C0; color: #8B2840; }
 
+
+  /* ── V5: encabezado con frasco y logo ── */
+  .brand { gap: 10px; }
+  .brand-frasco { height: 50px; width: auto; border-radius: 10px; display: block; }
+  .brand-logo { height: 40px; width: auto; border-radius: 8px; display: block; box-shadow: 0 2px 8px rgba(27,43,75,.2); }
+  @media (max-width: 520px) { .brand-frasco { height: 42px; } .brand-logo { height: 33px; } }
+
+  /* ── V5: secciones del detalle ── */
+  .chip.sol { background: #FFF1C9; color: #8A5A00; }
+  .chip.luna { background: #E8E9FF; color: #3B3F9E; }
+  .chip.temp { background: #E6F8F5; color: #0F6F66; }
+  .chip.ocas { background: var(--grad-soft); color: #1F5D8F; }
+  .acorde-relleno { box-shadow: inset 0 0 0 1px rgba(0,0,0,.07); }
+
+  /* ── V5: elección del envase y resumen ── */
+  .modo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  @media (max-width: 620px) { .modo-grid { grid-template-columns: 1fr; } }
+  .modo-card { background: var(--card); border: 3px solid var(--line); border-radius: 22px; padding: 24px 18px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: transform .18s, border-color .2s, box-shadow .2s; }
+  .modo-card:hover { transform: translateY(-4px); border-color: var(--teal); box-shadow: var(--shadow-hover); }
+  .modo-ico { font-size: 44px; line-height: 1.1; }
+  .modo-card h3 { margin: 8px 0 4px; font-size: 19px; }
+  .modo-card p { margin: 0; font-size: 14px; }
+  .pp { font-size: 28px; font-weight: 800; color: var(--teal); }
+  .nota-caja { font-size: 14px; margin: 0 0 8px; }
+  .res-obj { display: flex; gap: 12px; align-items: center; padding: 10px; margin-bottom: 10px; background: #F5FBFC; border: 1px solid var(--line); border-radius: 16px; }
+  .res-foto { width: 88px; height: 88px; flex: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .res-foto img { width: 100%; height: 100%; object-fit: contain; }
+  .res-emoji { font-size: 40px; }
+  .res-obj-t { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--teal); font-weight: 800; }
+  .res-obj-n { font-weight: 700; }
+  .res-obj small { display: block; color: var(--muted); margin-top: 2px; }
+
   /* ── Barra de precio ── */
   .price-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 3px solid var(--teal); padding: 12px 16px; transform: translateY(110%); transition: transform .35s ease; box-shadow: 0 -8px 24px rgba(27,43,75,.1); }
   .price-bar.visible { transform: none; }
@@ -204,8 +236,8 @@
 <header class="topbar">
   <div class="topbar-in">
     <button class="brand" onclick="irA('inicio')" aria-label="Ir al inicio">
-      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18B7A8"/><stop offset="1" stop-color="#3A8DFF"/></linearGradient></defs><rect x="13" y="3" width="14" height="7" rx="2.5" fill="url(#lg)"/><rect x="9" y="11" width="22" height="25" rx="8" fill="url(#lg)"/><circle cx="20" cy="24" r="5.5" fill="#fff" opacity=".88"/><path d="M33.5 5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#FFC857"/></svg>
-      <span class="brand-name">My Parfum SV</span>
+      <img class="brand-frasco" src="data:image/jpeg;base64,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" alt="" aria-hidden="true">
+      <img class="brand-logo" src="data:image/jpeg;base64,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" alt="My Parfum SV">
     </button>
     <nav class="nav" aria-label="Menú principal">
       <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')">🏠 Inicio</button>
@@ -234,8 +266,8 @@
     <h2 class="titulo-seccion">¿Cómo funciona?</h2>
     <div class="pasos-grid">
       <div class="paso-card"><div class="paso-ico">🌸</div><h3>1. Elige tu esencia</h3><p>Explora el catálogo, busca por nombre o diseñador y conoce sus acordes y cuándo usarla.</p></div>
-      <div class="paso-card"><div class="paso-ico">🧴</div><h3>2. Escoge tu envase</h3><p>Verás los envases con su precio. Puedes traer el tuyo y pagar solo el perfume.</p></div>
-      <div class="paso-card"><div class="paso-ico">🎁</div><h3>3. Personaliza</h3><p>Agrega una caja de regalo y los extras que quieras. El precio se actualiza solo.</p></div>
+      <div class="paso-card"><div class="paso-ico">🧴</div><h3>2. Escoge tu envase</h3><p>Rellenamos el envase que traigas o eliges uno de nuestro catálogo, siempre con su precio.</p></div>
+      <div class="paso-card"><div class="paso-ico">🎁</div><h3>3. Personaliza</h3><p>Si quieres, agrega una caja negra de presentación y los extras. El precio se actualiza solo.</p></div>
       <div class="paso-card"><div class="paso-ico">📲</div><h3>4. Confirma y listo</h3><p>Déjanos tus datos y te contactamos para coordinar la entrega.</p></div>
     </div>
 
@@ -280,38 +312,57 @@
     <div id="pedido-recordatorio" class="recordatorio"></div>
 
     <div id="paso-1">
-      <h2>🧴 Elige tu envase</h2>
-      <p>El precio de tu perfume depende del envase. Elige el que más te guste o se ajuste a tu presupuesto.</p>
-      <div id="propio-box" class="propio">
-        <b>📦 Traigo mi propio envase</b>
-        <p style="margin:2px 0 0; font-size:14px;">Solo pagas el perfume. Si es de sellar, lo abrimos y lo volvemos a sellar.</p>
-        <div class="propio-fila">
-          <div><label for="pe-cierre">Tipo</label><select id="pe-cierre" class="filtro"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se sella)</option></select></div>
-          <div><label for="pe-vol">Tamaño</label><select id="pe-vol" class="filtro"><option value="50">50 ml</option><option value="100" selected>100 ml</option></select></div>
-          <button class="btn" onclick="usarMiEnvase()">Usar mi envase</button>
+      <div id="env-modo">
+        <h2>🧴 ¿Cómo quieres tu envase?</h2>
+        <p>Elige una opción y enseguida te mostramos el precio.</p>
+        <div class="modo-grid">
+          <div class="modo-card" onclick="elegirModoEnvase('propio')"><div class="modo-ico">🔄</div><h3>Quiero rellenar mi envase</h3><p>Traes tu propio envase y solo pagas el perfume.</p></div>
+          <div class="modo-card" onclick="elegirModoEnvase('catalogo')"><div class="modo-ico">🛍️</div><h3>Elegir envase del catálogo</h3><p>Escoge uno de nuestros envases.</p></div>
         </div>
-        <div id="propio-precio" style="margin-top:8px; font-weight:700;"></div>
+        <div class="actions"><button class="btn btn-outline" onclick="volverADetalle()">← Atrás</button></div>
       </div>
-      <h3 style="margin-top:18px;">O elige uno de nuestros envases</h3>
-      <div class="filtros">
-        <select id="e-vol" class="filtro" onchange="renderEnvases()"><option value="">Tamaño</option></select>
-        <select id="e-cierre" class="filtro" onchange="renderEnvases()"><option value="">Cierre</option><option>Rosca</option><option>Sellado</option></select>
-        <select id="e-genero" class="filtro" onchange="renderEnvases()"><option value="">Género</option></select>
-        <select id="e-orden" class="filtro" onchange="renderEnvases()"><option value="precio">Precio: menor a mayor</option><option value="nombre">Nombre: A–Z</option></select>
+
+      <div id="env-propio" style="display:none;">
+        <h2>🔄 Rellenar mi envase</h2>
+        <p>Cuéntanos cómo es tu envase y te damos el costo final.</p>
+        <div id="propio-box" class="propio sel">
+          <div class="propio-fila">
+            <div><label for="pe-cierre">Tipo de cierre</label><select id="pe-cierre" class="filtro" onchange="aplicarPropio()"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se vuelve a sellar)</option></select></div>
+            <div><label for="pe-vol">Tamaño</label><select id="pe-vol" class="filtro" onchange="aplicarPropio()"><option value="50">50 ml</option><option value="100" selected>100 ml</option></select></div>
+          </div>
+          <div id="propio-precio" style="margin-top:12px; font-weight:700;"></div>
+          <p id="propio-nota" style="margin:4px 0 0; font-size:14px;"></p>
+        </div>
+        <p style="font-size:14px;">En el siguiente paso puedes agregar caja y extras si quieres.</p>
+        <div class="actions"><button class="btn btn-outline" onclick="elegirModoEnvase('')">← Cambiar opción</button><button id="btn-p1b" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
       </div>
-      <div id="grid-envases" class="grid-env"></div>
-      <div class="actions"><button class="btn btn-outline" onclick="volverADetalle()">← Atrás</button><button id="btn-p1" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
+
+      <div id="env-catalogo" style="display:none;">
+        <h2>🛍️ Elige tu envase</h2>
+        <p>El precio de tu perfume depende del envase. Elige el que más te guste o se ajuste a tu presupuesto.</p>
+        <div class="filtros">
+          <select id="e-vol" class="filtro" onchange="renderEnvases()"><option value="">Tamaño</option></select>
+          <select id="e-cierre" class="filtro" onchange="renderEnvases()"><option value="">Cierre</option><option>Rosca</option><option>Sellado</option></select>
+          <select id="e-genero" class="filtro" onchange="renderEnvases()"><option value="">Género</option></select>
+          <select id="e-orden" class="filtro" onchange="renderEnvases()"><option value="precio">Precio: menor a mayor</option><option value="nombre">Nombre: A–Z</option></select>
+        </div>
+        <div id="grid-envases" class="grid-env"></div>
+        <div class="actions"><button class="btn btn-outline" onclick="elegirModoEnvase('')">← Cambiar opción</button><button id="btn-p1" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
+      </div>
     </div>
 
     <div id="paso-2" style="display:none;">
-      <h2>🎁 Personaliza tu pedido</h2>
-      <p>Si quieres regalarlo, agrega una caja. Los extras son opcionales.</p>
-      <div class="bloque-t">¿Quieres caja de regalo?</div>
-      <div class="opciones">
-        <div id="caja-no" class="opcion sel" onclick="onCaja(false)"><div class="t">Sin caja</div></div>
-        <div id="caja-si" class="opcion" onclick="onCaja(true)"><div class="t">Con caja 🎁</div><div class="s">Elige tu caja abajo</div></div>
+      <h2>✨ Personaliza tu pedido</h2>
+      <p>La caja y los extras son opcionales. El precio se actualiza solo.</p>
+      <div id="bloque-caja">
+        <div class="bloque-t">¿Quieres presentarlo en una caja negra?</div>
+        <p class="nota-caja">🖤 Es una caja negra sencilla para presentar tu perfume. No es una caja de regalo ni se personaliza.</p>
+        <div class="opciones">
+          <div id="caja-no" class="opcion sel" onclick="onCaja(false)"><div class="t">Sin caja</div></div>
+          <div id="caja-si" class="opcion" onclick="onCaja(true)"><div class="t">Con caja negra 🖤</div><div class="s">Solo para presentación</div></div>
+        </div>
+        <div id="cajas-wrap" style="display:none;"><div id="grid-cajas" class="grid-env"></div></div>
       </div>
-      <div id="cajas-wrap" style="display:none;"><div id="grid-cajas" class="grid-env"></div></div>
       <div class="bloque-t">Extras (opcionales)</div>
       <div id="lista-extras"></div>
       <div class="actions"><button class="btn btn-outline" onclick="irAPaso(1)">← Atrás</button><button class="btn" onclick="irAPaso(3)">Siguiente →</button></div>
@@ -331,7 +382,6 @@
       <div class="aviso">⏳ Tiempo estimado: entre 20 y 35 días. El precio es una estimación; lo confirmamos contigo antes de preparar tu perfume.</div>
       <div class="actions" style="flex-direction:column; align-items:stretch;">
         <button id="btn-enviar" class="btn" onclick="enviarSolicitud()">✅ Enviar mi solicitud</button>
-        <button id="btn-wa-pedir" class="btn btn-wa" style="display:none;" onclick="pedirPorWhatsapp()">💬 Prefiero pedir por WhatsApp</button>
         <button class="btn btn-outline" onclick="irAPaso(2)">← Atrás</button>
       </div>
     </div>
@@ -386,7 +436,7 @@ let DATA = { catalogo: [], envases: [], cajas: [], preciosExtras: {}, preciosEnv
 let IMAGENES = { catalogo: {}, envases: {}, cajas: {} };
 let estado = nuevoEstado();
 function nuevoEstado() {
-  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1 };
+  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1, modoEnvase: null };
 }
 let scrollEsencias = 0;
 let consultaPrecio = 0;
@@ -506,6 +556,25 @@ function nombreCorto(p) {
   return n;
 }
 function listaAcordes(p) { return Array.isArray(p.acordes) ? p.acordes : []; }
+const ACORDE_COLORES = {
+  'afrutado': '#D9502E', 'dulce': '#DA455B', 'tropical': '#D9A63D', 'avainillado': '#E1CFA9', 'chocolate': '#5B3825',
+  'citrico': '#F2D541', 'fresco': '#6FD0E0', 'acuatico': '#4FA6E8', 'marino': '#3E8FD0', 'verde': '#4CAF50', 'herbal': '#7AB648',
+  'aromatico': '#2FA08A', 'lavanda': '#9B7FD1', 'floral': '#E4679B', 'floral blanco': '#D8B4DC', 'rosa': '#E0527F',
+  'polvoso': '#C9A9B8', 'empolvado': '#C9A9B8', 'almizclado': '#C7B3D3', 'almizcle': '#C7B3D3', 'ambar': '#C5651F', 'ambarado': '#C5651F',
+  'amaderado': '#8A5A32', 'madera': '#8A5A32', 'especiado': '#D6451F', 'especiado suave': '#E08A4B', 'calido especiado': '#C0392B',
+  'cuero': '#5A3B2E', 'ahumado': '#6E6E6E', 'terroso': '#7A6B45', 'musgo de roble': '#6E7F45', 'balsamico': '#A3683A',
+  'coco': '#F1E6CF', 'vainilla': '#E8D2A0', 'caramelo': '#C98A3A', 'miel': '#E0A82E', 'cafe': '#6B4423', 'licoroso': '#B8532E',
+  'salado': '#9FB7C4', 'metalico': '#9AA5AD', 'aldehidico': '#DDE6EC', 'animal': '#7D5A50', 'oud': '#4E3B31', 'patchouli': '#6B5B3A',
+  'tabaco': '#8B5A2B', 'oriental': '#B5532A', 'frutal': '#D9502E', 'fruta': '#D9502E',
+};
+const ACORDE_RESPALDO = ['#18B7A8', '#3A8DFF', '#8B7BFF', '#FF7A93', '#FFC857', '#22B573'];
+function colorAcorde(nombre, i) {
+  const k = sinAcentos(nombre).trim();
+  const alt = [k, k.replace(/s$/, ''), k.replace(/es$/, ''), k.replace(/os$/, 'o'), k.replace(/as$/, 'a')];
+  for (const c of alt) if (ACORDE_COLORES[c]) return ACORDE_COLORES[c];
+  return ACORDE_RESPALDO[(i || 0) % ACORDE_RESPALDO.length];
+}
+
 function gruposDe(p) {
   const ac = listaAcordes(p), pct = Array.isArray(p.acordesPct) ? p.acordesPct : [];
   const ids = new Set();
@@ -575,13 +644,17 @@ function abrirDetalle(id, push) {
   if (push !== false) scrollEsencias = window.scrollY;
   estado.perfumeVisto = p;
   const ac = listaAcordes(p), pct = Array.isArray(p.acordesPct) ? p.acordesPct : [];
-  const acordesHtml = ac.slice(0, 8).map((a, i) => `<div class="acorde"><span>${esc(a)}</span><div class="acorde-barra"><div class="acorde-relleno" style="width:${Math.max(6, pct[i] || 50)}%"></div></div><span style="color:var(--muted)">${pct[i] ? pct[i] + '%' : ''}</span></div>`).join('');
+  const acordesHtml = ac.slice(0, 8).map((a, i) => `<div class="acorde"><span>${esc(a)}</span><div class="acorde-barra"><div class="acorde-relleno" style="width:${Math.max(6, pct[i] || 50)}%;background:${colorAcorde(a, i)}"></div></div></div>`).join('');
   const pir = [];
   if (p.notasSalida) pir.push(`<div><b>Salida:</b> ${esc(p.notasSalida)}</div>`);
   if (p.notasCorazon) pir.push(`<div><b>Corazón:</b> ${esc(p.notasCorazon)}</div>`);
   if (p.notasFondo) pir.push(`<div><b>Fondo:</b> ${esc(p.notasFondo)}</div>`);
   const arr = v => Array.isArray(v) ? v : [];
-  const usos = arr(p.temporadas).concat(arr(p.momentos), arr(p.ocasiones), String(p.ocasionesOtras || '').split(',').map(s => s.trim()).filter(Boolean));
+  const temporadas = arr(p.temporadas), momentos = arr(p.momentos);
+  const ocasiones = arr(p.ocasiones).concat(String(p.ocasionesOtras || '').split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean));
+  const icoTemp = t => ({ primavera: '🌸', verano: '☀️', otono: '🍂', invierno: '❄️' }[sinAcentos(t)] || '🌿');
+  const icoMom = m => (/noche/.test(sinAcentos(m)) ? '🌙' : '☀️');
+  const chipsDe = (lista, cls, ico) => `<div class="chips">${lista.map(u => `<span class="chip ${cls(u)}">${ico ? ico(u) + ' ' : ''}${esc(u)}</span>`).join('')}</div>`;
   $('detalle-contenido').innerHTML = `<div class="detalle">
     <div><div class="det-foto"><div style="width:100%">${imgTag('catalogo', p.id, p.imagen, p.nombre)}<small>Perfume original que inspira esta esencia</small></div></div></div>
     <div>
@@ -590,8 +663,10 @@ function abrirDetalle(id, push) {
       <div class="chips">${p.genero ? `<span class="chip">${iconoGenero(p.genero)} ${esc(p.genero)}</span>` : ''}${p.familiaEdwards ? `<span class="chip coral">Familia ${esc(p.familiaEdwards)}</span>` : ''}</div>
       ${acordesHtml ? `<div class="bloque-t">Acordes principales</div>${acordesHtml}` : ''}
       ${pir.length ? `<div class="bloque-t">Pirámide de notas</div><div class="piramide">${pir.join('')}</div>` : ''}
-      ${usos.length ? `<div class="bloque-t">Ideal para</div><div class="chips">${usos.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</div>` : ''}
-      ${p.notasExtra ? `<div class="bloque-t">Sobre este perfume</div><p>${esc(p.notasExtra)}</p>` : ''}
+      ${temporadas.length ? `<div class="bloque-t">Temporada</div>${chipsDe(temporadas, () => 'temp', icoTemp)}` : ''}
+      ${momentos.length ? `<div class="bloque-t">Momento del día</div>${chipsDe(momentos, m => (/noche/.test(sinAcentos(m)) ? 'luna' : 'sol'), icoMom)}` : ''}
+      ${ocasiones.length ? `<div class="bloque-t">Ocasión</div>${chipsDe(ocasiones, () => 'ocas', null)}` : ''}
+      ${p.notasExtra ? `<div class="bloque-t">Descripción</div><p>${esc(p.notasExtra)}</p>` : ''}
       <div class="actions" style="justify-content:flex-start;">
         <button class="btn" onclick="iniciarPedido()">🛍️ Hacer pedido de esta esencia</button>
         <button class="btn btn-outline" onclick="volverAEsencias()">← Volver a las esencias</button>
@@ -619,7 +694,7 @@ function iniciarPedido() {
     estado = nuevoEstado();
     estado.perfume = p;
     estado.envaseId = previo.perfume ? previo.envaseId : null;   // se conserva el envase si solo cambió de esencia
-    if (previo.perfume) { estado.propio = previo.propio; estado.volumen = previo.volumen; estado.cierre = previo.cierre; }
+    if (previo.perfume) { estado.propio = previo.propio; estado.volumen = previo.volumen; estado.cierre = previo.cierre; estado.modoEnvase = previo.modoEnvase; }
   }
   prepararFiltrosEnvases();
   mostrarPedido(1);
@@ -647,22 +722,24 @@ function mostrarPedido(paso, push) {
   }).join('');
   const p = estado.perfume;
   $('pedido-recordatorio').innerHTML = `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
-  if (paso === 1) { renderEnvases(); actualizarPropioUI(); }
+  if (paso === 1) mostrarSubEnvase();
   if (paso === 2) { renderCajas(); renderExtras(); }
   if (paso === 3) renderResumen();
   actualizarBotonesPrecio();
   mostrarVista('pedido', { paso }, push);
+  actualizarBarraVisible();
   window.scrollTo(0, 0);
 }
 function irAPaso(n) {
   if (n >= 2 && estado.envaseId == null && !estado.propio) return;
-  if (n === 3 && estado.incluyeCaja && estado.cajaId == null) { alert('Elige una caja o selecciona “Sin caja”.'); return; }
+  if (n === 3 && estado.incluyeCaja && estado.cajaId == null) { alert('Elige una caja negra o selecciona “Sin caja”.'); return; }
   mostrarPedido(n);
 }
 function siguienteDesdeBarra() { irAPaso(Math.min(3, estado.paso + 1)); }
 function actualizarBotonesPrecio() {
   const listo = estado.envaseId != null || !!estado.propio;
   $('btn-p1').disabled = !listo;
+  $('btn-p1b').disabled = !listo;
   const b = $('btn-price-sig');
   b.style.display = estado.paso === 3 ? 'none' : '';
   b.disabled = !listo;
@@ -699,31 +776,59 @@ function renderEnvases() {
 function elegirEnvase(id) {
   const e = DATA.envases.find(x => String(x.id) === String(id));
   if (!e) return;
-  estado.envaseId = e.id; estado.propio = null;
+  estado.envaseId = e.id; estado.propio = null; estado.modoEnvase = 'catalogo';
   estado.volumen = volEnvase(e); estado.cierre = cierreEnvase(e);
   renderEnvases(); actualizarPropioUI(); actualizarBotonesPrecio();
   precioInmediato(); actualizarPrecio();
 }
-function usarMiEnvase() {
+function aplicarPropio() {
   const cierre = $('pe-cierre').value, vol = parseInt($('pe-vol').value, 10);
-  estado.propio = { cierre, volumen: vol }; estado.envaseId = null;
+  estado.propio = { cierre, volumen: vol }; estado.envaseId = null; estado.modoEnvase = 'propio';
   estado.volumen = vol; estado.cierre = cierre;
-  renderEnvases(); actualizarPropioUI(); actualizarBotonesPrecio();
+  actualizarPropioUI(); actualizarBotonesPrecio();
   precioInmediato(); actualizarPrecio();
 }
 function actualizarPropioUI() {
-  const box = $('propio-box');
-  box.classList.toggle('sel', !!estado.propio);
   if (estado.propio) { $('pe-cierre').value = estado.propio.cierre; $('pe-vol').value = String(estado.propio.volumen); }
-  const pr = DATA.preciosEnvasePropio || {};
-  const k = $('pe-cierre').value + '-' + $('pe-vol').value;
-  $('propio-precio').textContent = estado.propio ? '✓ Usarás tu envase · ' + (pr[k] != null ? fmt(pr[k]) : '') : (pr[k] != null ? 'Con tu envase: ' + fmt(pr[k]) : '');
+  const cierre = $('pe-cierre').value, vol = $('pe-vol').value;
+  const v = (DATA.preciosEnvasePropio || {})[cierre + '-' + vol];
+  $('propio-precio').innerHTML = v != null ? `Costo final con tu envase: <span class="pp">${fmt(v)}</span>` : 'Precio por confirmar';
+  $('propio-nota').textContent = cierre === 'Sellado'
+    ? 'Abrimos tu envase y lo volvemos a sellar; ya está incluido en el costo.'
+    : 'Solo pagas el perfume que va dentro.';
 }
-['pe-cierre', 'pe-vol'].forEach(id => document.addEventListener('change', ev => { if (ev.target && ev.target.id === id) actualizarPropioUI(); }));
+function elegirModoEnvase(m) {
+  estado.modoEnvase = m;
+  if (m === 'propio') { aplicarPropio(); }
+  else if (m === 'catalogo') {
+    estado.propio = null;
+    if (estado.envaseId != null) { precioInmediato(); actualizarPrecio(); } else { pintarPrecio(false); }
+  }
+  mostrarSubEnvase(); actualizarBotonesPrecio(); window.scrollTo(0, 0);
+}
+function mostrarSubEnvase() {
+  let m = estado.modoEnvase;
+  if (m == null) m = estado.propio ? 'propio' : (estado.envaseId != null ? 'catalogo' : '');
+  estado.modoEnvase = m;
+  $('env-modo').style.display = m ? 'none' : 'block';
+  $('env-propio').style.display = m === 'propio' ? 'block' : 'none';
+  $('env-catalogo').style.display = m === 'catalogo' ? 'block' : 'none';
+  if (m === 'catalogo') renderEnvases();
+  if (m === 'propio') actualizarPropioUI();
+  actualizarBarraVisible();
+}
+// La barra de precio aparece cuando ya hay una opción de envase elegida (no en la pantalla de las dos opciones).
+function actualizarBarraVisible() {
+  const enPedido = $('v-pedido').classList.contains('activa');
+  $('price-bar').classList.toggle('visible', enPedido && !(estado.paso === 1 && !estado.modoEnvase));
+}
 
 // ── Cajas y extras ──
 const EXTRAS = [['colorante', 'Colorante', 'Dale un tono especial a tu perfume'], ['feromonas', 'Feromonas', 'Un toque extra de atracción'], ['atomizadorPortatil5ml', 'Atomizador portátil 5 ml', 'Para llevar tu perfume a todas partes']];
 function renderCajas() {
+  const hayCajas = DATA.cajas.length > 0;
+  $('bloque-caja').style.display = hayCajas ? '' : 'none';   // sin cajas en el inventario, no se ofrece la pregunta
+  if (!hayCajas) { estado.incluyeCaja = false; estado.cajaId = null; }
   $('grid-cajas').innerHTML = DATA.cajas.map(c => `<div class="card-env ${String(estado.cajaId) === String(c.id) ? 'sel' : ''}" onclick="elegirCaja('${esc(c.id)}')">
     <div class="img-wrap">${imgTag('cajas', c.id, c.foto, c.nombre)}</div>
     <div class="env-nombre">${esc(c.nombre)}</div>${c.color ? `<div class="env-meta">${esc(c.color)}</div>` : ''}</div>`).join('') || '<div class="vacio" style="grid-column:1/-1">Por ahora no hay cajas disponibles.</div>';
@@ -786,13 +891,17 @@ function nombreEnvaseTexto() {
 }
 function cajaElegida() { return estado.incluyeCaja ? DATA.cajas.find(c => String(c.id) === String(estado.cajaId)) : null; }
 function renderResumen() {
-  const p = estado.perfume, caja = cajaElegida();
+  const p = estado.perfume, caja = cajaElegida(), e = envaseElegido();
   const f = (a, b) => `<div class="res-fila"><span>${a}</span><b>${b}</b></div>`;
-  $('resumen-pedido').innerHTML = f('Perfume inspirado en', esc(p.nombre)) + f('Tamaño y cierre', `${estado.volumen} ml · ${estado.cierre}`) + f('Envase', esc(nombreEnvaseTexto()))
-    + (caja ? f('Caja', esc(caja.nombre)) : '') + (estado.extras.length ? f('Extras', esc(nombresExtras().join(', '))) : '')
+  const tarjeta = (foto, titulo, nombre, nota) => `<div class="res-obj"><div class="res-foto">${foto}</div><div><div class="res-obj-t">${titulo}</div><div class="res-obj-n">${nombre}</div>${nota ? `<small>${nota}</small>` : ''}</div></div>`;
+  const envase = e
+    ? tarjeta(imgTag('envases', e.id, e.foto, e.nombre), 'Tu envase', esc(e.nombre) + ` · ${estado.volumen} ml · ${esc(estado.cierre)}`, 'Este es el envase que recibirás. No es el frasco del perfume original que inspira la esencia.')
+    : tarjeta('<div class="res-emoji">📦</div>', 'Tu envase', `Tu propio envase · ${estado.volumen} ml · ${esc(estado.cierre)}`, 'Rellenaremos el envase que tú nos traes.');
+  const cajaHtml = caja ? tarjeta(imgTag('cajas', caja.id, caja.foto, caja.nombre), 'Caja negra de presentación', esc(caja.nombre), '') : '';
+  $('resumen-pedido').innerHTML = envase + cajaHtml
+    + f('Perfume inspirado en', esc(p.nombre)) + f('Tamaño y cierre', `${estado.volumen} ml · ${estado.cierre}`)
+    + (estado.extras.length ? f('Extras', esc(nombresExtras().join(', '))) : '')
     + f('Total estimado', (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal));
-  const wa = $('btn-wa-pedir');
-  wa.style.display = DATA.whatsappNumero ? '' : 'none';
 }
 function textoPedido(saludo) {
   const p = estado.perfume, caja = cajaElegida();
@@ -801,16 +910,12 @@ function textoPedido(saludo) {
   msg += `- Perfume inspirado en: ${p.nombre}${p.disenador ? ' — ' + p.disenador : ''}\n`;
   msg += `- Tamaño: ${estado.volumen} ml, Cierre: ${estado.cierre}\n`;
   msg += `- Envase: ${nombreEnvaseTexto()}\n`;
-  if (caja) msg += `- Caja: ${caja.nombre}\n`;
+  if (caja) msg += `- Caja negra de presentación: ${caja.nombre}\n`;
   if (estado.extras.length) msg += `- Extras: ${nombresExtras().join(', ')}\n`;
   msg += `- Total estimado: ${fmt(estado.precioTotal)}\n`;
   if (nombre) msg += `- Mi nombre: ${nombre}\n`;
   if (lugar) msg += `- Lugar de entrega preferido: ${lugar}\n`;
   return msg;
-}
-function pedirPorWhatsapp() {
-  if (!DATA.whatsappNumero) return;
-  window.open('https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(textoPedido('Hola, quiero hacer un pedido desde la Vitrina:')), '_blank');
 }
 function idSesionEnvio() {
   try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -853,7 +958,7 @@ async function enviarSolicitud() {
     $('c-notas').value = '';               // las notas eran de este pedido; el contacto se conserva para el siguiente
     mostrarVista('listo'); window.scrollTo(0, 0);
   } catch (err) {
-    mostrarAvisoPedido('No pudimos enviar tu solicitud por la conexión. No se perdió nada: toca “Enviar” otra vez' + (DATA.whatsappNumero ? ' o usa “Prefiero pedir por WhatsApp”.' : '.'));
+    mostrarAvisoPedido('No pudimos enviar tu solicitud por la conexión. No se perdió nada: toca “Enviar mi solicitud” otra vez.');
   } finally {
     enviando = false; btn.disabled = false; btn.textContent = '✅ Enviar mi solicitud';
   }
