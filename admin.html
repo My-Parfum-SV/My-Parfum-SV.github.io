@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V121 -->
+<!-- Admin V122 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -3294,6 +3294,17 @@
   </div></div>
 </div>
 
+<div class="modal-overlay" id="modal-lector-manual"><div class="modal">
+  <button type="button" class="modal-close-x" onclick="closeModal('modal-lector-manual')" aria-label="Cerrar">✕</button>
+  <div class="modal-body">
+    <div class="modal-title">📷 Leer barras: ayuda manual</div>
+    <div id="lm-ayuda" style="font-size:12px;color:#56CCF2;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" onclick="lmModo('recorte')">✂️ Recortar y leer</button><button type="button" class="btn btn-outline btn-sm" onclick="lmModo('marcar')">🖱️ Marcar a mano</button></div>
+    <div style="line-height:0;"><canvas id="lm-canvas" style="max-width:100%;border:1px solid var(--border);border-radius:8px;touch-action:none;cursor:crosshair;"></canvas></div>
+    <div id="lm-estado" style="font-size:12px;margin-top:8px;"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="lmDeshacer()">↩ Deshacer</button><button class="btn btn-primary" onclick="lmAplicar()">Leer / Aplicar</button></div>
+  </div>
+</div></div>
 <script>
 // ═══════════════ CONFIG ═══════════════
 // 🔓/🔒 INTERRUPTOR DEL LOGIN GATE — cambiar a `true` cuando todo esté configurado
@@ -3840,6 +3851,7 @@ async function loadFromDrive() {
       }
       if (!db.contadorLote) db.contadorLote = db.lotes ? db.lotes.length : 0;
       migrarV106();   // V106
+      try { p27ReparaVinculos(); } catch (e) { console.warn('Reparación V122', e); }   // V122
       if (!db.proveedoresExtra) db.proveedoresExtra = [];
       if (db.margenVentaPct === undefined || db.margenVentaPct === null) db.margenVentaPct = 70;
       asegurarPreciosVenta();   // V120
@@ -5495,82 +5507,72 @@ function catAgregarAcorde(a, pct) {
   });
   window.addEventListener('scroll', colocar, true); window.addEventListener('resize', colocar);
 })();
-// ═══════════════ V102: LECTOR DE BARRAS (porcentajes a partir de una imagen) ═══════════════
-// Mide el largo de cada barra del gráfico de acordes (la más larga = 100). No lee los nombres: los escribes tú.
-// Probado con capturas de Fragrantica con fondo claro; con fondo oscuro o capturas muy recortadas puede fallar: revisa siempre.
+// ═══════════════ V102/V122: LECTOR DE BARRAS (porcentajes a partir de una imagen) ═══════════════
+// V122: lee capturas chicas (se amplían), con fondo oscuro o claro y con barras pegadas. Segmenta por COLOR de la barra,
+// no por el hueco entre barras, y mide hasta el último punto que aún tiene el color de la barra (el texto no cuenta).
+// No lee los nombres: los escribes tú. Si no logra leer, ofrece recortar la imagen o marcar las barras a mano.
 function p27MedirBarras(data, W, H) {
-  const T = 14, GAP = 2;
-  if (W < 420) return { error: 'La imagen es muy pequeña (' + W + ' px de ancho). Usa una captura de al menos unos 600 px de ancho.' };
+  if (W < 120 || H < 40) return { error: 'La imagen es demasiado pequeña (' + W + '×' + H + ' px). Usa una captura del gráfico de acordes completo.' };
   const med = (arr) => { const a = arr.slice().sort((p, q) => p - q), n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
   // 1) color de fondo = el más frecuente (agrupando de 8 en 8)
   const cnt = new Int32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
   for (let i = 0; i < W * H; i++) { const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); cnt[k]++; sr[k] += r; sg[k] += g; sb[k] += b; }
   let km = 0; for (let k = 1; k < 32768; k++) if (cnt[k] > cnt[km]) km = k;
   const bg = [sr[km] / cnt[km], sg[km] / cnt[km], sb[km] / cnt[km]];
-  // 2) en cada fila, el tramo continuo más largo que no es fondo (se puentean huecos de 2 px por el texto/JPEG)
-  const runs = new Array(H);
+  const px = (x, y) => { const p = (y * W + x) * 4; return [data[p], data[p + 1], data[p + 2]]; };
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const esFondo = (c) => dist(c, bg) <= 30;
+  // 2) borde izquierdo común: la primera columna donde una buena parte de las filas ya no es fondo
+  const colFg = new Int32Array(W);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!esFondo(px(x, y))) colFg[x]++;
+  let x0 = -1; for (let x = 0; x < W; x++) if (colFg[x] >= 0.15 * H) { x0 = x; break; }
+  if (x0 < 0) return { error: 'No encontré barras. Usa una captura que muestre el gráfico de acordes completo, con las barras horizontales.' };
+  // 3) se recorre una columna dentro de las barras (a la izquierda del texto): cada tramo de color constante = una barra
+  const xs = Math.min(W - 1, x0 + Math.max(4, Math.round(0.012 * W)));
+  const segs = []; let cur = null;
   for (let y = 0; y < H; y++) {
-    const base = y * W * 4;
-    const fg = (x) => (Math.abs(data[base + x * 4] - bg[0]) + Math.abs(data[base + x * 4 + 1] - bg[1]) + Math.abs(data[base + x * 4 + 2] - bg[2])) > T;
-    let best = [0, 0, 0], x = 0;
-    while (x < W) {
-      if (!fg(x)) { x++; continue; }
-      const s = x; let e = x; x++;
-      while (x < W) {
-        if (fg(x)) { e = x; x++; continue; }
-        let g = 0; while (x + g < W && g <= GAP && !fg(x + g)) g++;
-        if (x + g < W && g <= GAP && fg(x + g)) x += g; else break;
-      }
-      if (e - s + 1 > best[0]) best = [e - s + 1, s, e];
+    const c = px(xs, y);
+    if (esFondo(c)) { if (cur) { segs.push(cur); cur = null; } continue; }
+    if (cur && dist(c, cur.col) > 45) { segs.push(cur); cur = null; }
+    if (!cur) cur = { a: y, b: y, col: c, filas: [c] };
+    else { cur.b = y; cur.filas.push(c); cur.col = [0, 1, 2].map(k => med(cur.filas.map(v => v[k]))); }
+  }
+  if (cur) segs.push(cur);
+  // 4) se descartan tramos muy bajos (bordes suavizados, títulos); el alto típico lo da la mediana
+  const altos = segs.map(s => s.b - s.a + 1).filter(h => h >= 6);
+  if (altos.length < 2) return { error: 'No encontré barras. Usa una captura que muestre el gráfico de acordes completo, con las barras horizontales.' };
+  const mh = med(altos);
+  let bs = segs.filter(s => { const h = s.b - s.a + 1; return h >= 0.5 * mh && h <= 1.8 * mh; });
+  if (bs.length < 2) return { error: 'No pude separar bien las barras. Recorta la imagen para dejar solo las barras, o márcalas a mano.', recortable: true };
+  // 5) largo de cada barra: el último punto, en las filas del centro, que aún tiene el color de la barra (el texto no cuenta)
+  const res = bs.map(s => {
+    const h = s.b - s.a + 1, m0 = s.a + Math.floor(h * 0.3), m1 = s.b - Math.floor(h * 0.3), ends = [], starts = [];
+    for (let y = m0; y <= m1; y++) {
+      let e = -1; for (let x = W - 1; x >= x0; x--) if (dist(px(x, y), s.col) < 60) { e = x; break; }
+      let st = -1; for (let x = Math.max(0, x0 - 3); x < W; x++) if (dist(px(x, y), s.col) < 60) { st = x; break; }
+      if (e >= 0) { ends.push(e); starts.push(st); }
     }
-    runs[y] = best;
-  }
-  // 3) bandas de filas seguidas con tramos largos = barras
-  const minRun = 0.25 * W, bandas = [];
-  for (let y = 0; y < H;) {
-    if (runs[y][0] >= minRun) { const y0 = y; while (y < H && runs[y][0] >= minRun) y++; bandas.push([y0, y - 1]); } else y++;
-  }
-  let bs = bandas.filter(([a, b]) => b - a + 1 >= 10).map(([a, b]) => {
-    const h = b - a + 1, m0 = a + Math.floor(h * 0.25), m1 = b - Math.floor(h * 0.25), sub = runs.slice(m0, m1 + 1);
-    const e1 = sub.map(r => r[2]), x0 = med(sub.map(r => r[1]));
-    // color de la barra a la izquierda del texto, fila por fila: si cambia mucho, hay dos barras mezcladas en la misma banda
-    const xs = Math.min(W - 1, Math.round(x0 + Math.max(16, 0.04 * W))), cols = [];
-    for (let yy = m0; yy <= m1; yy++) { const p = (yy * W + xs) * 4; cols.push([data[p], data[p + 1], data[p + 2]]); }
-    const mc = [0, 1, 2].map(c => med(cols.map(v => v[c])));
-    const dc = Math.max(...cols.map(v => Math.abs(v[0] - mc[0]) + Math.abs(v[1] - mc[1]) + Math.abs(v[2] - mc[2])));
-    return { a, b, h, x0, x1: med(e1), dx: Math.max(...e1) - Math.min(...e1), dc };
+    return { e: ends.length ? med(ends) : -1, st: starts.length ? med(starts) : x0, dx: ends.length ? Math.max(...ends) - Math.min(...ends) : 999 };
   });
-  const sinBarras = { error: 'No encontré barras. Usa una captura que muestre el gráfico de acordes completo, con las barras horizontales.' };
-  if (bs.length < 3) return sinBarras;
-  // 4) dejar solo las que arrancan alineadas a la izquierda y tienen alto parecido (descarta títulos, texto y otros elementos)
-  const MALA = { error: 'No pude separar bien las barras: la imagen parece muy pequeña o muy comprimida. Usa una captura más grande (de unos 600 px de ancho o más), de preferencia en PNG.' };
-  const todos = bs, modalX = med(bs.map(o => o.x0)), tolX = Math.max(4, 0.015 * W);
-  bs = bs.filter(o => Math.abs(o.x0 - modalX) <= tolX);
-  const mh = med(bs.map(o => o.h));
-  bs = bs.filter(o => o.h >= 0.5 * mh && o.h <= 1.8 * mh);
-  if (bs.length < 3) return sinBarras;
-  // si una banda descartada queda entre las barras (dos barras pegadas por la compresión), no se sigue en silencio
-  const s0 = bs[0].a, s1 = bs[bs.length - 1].b;
-  if (todos.some(o => !bs.includes(o) && o.a >= s0 && o.b <= s1)) return MALA;
-  if (bs.some(o => o.dx > Math.max(6, 0.02 * W) || o.dc > 60)) return MALA;   // una barra mezclada con otra: el borde derecho no es constante
-  // 5) control de calidad: las barras deben estar separadas de forma regular; si no, la imagen es muy pequeña o está muy comprimida
-  const pasos = []; for (let i = 1; i < bs.length; i++) pasos.push((bs[i].a + bs[i].b) / 2 - (bs[i - 1].a + bs[i - 1].b) / 2);
-  const paso = med(pasos);
-  if (pasos.some(p => Math.abs(p - paso) > 0.3 * paso)) return MALA;
+  if (res.some(r => r.e < 0)) return { error: 'No pude medir una de las barras. Recorta la imagen o márcalas a mano.', recortable: true };
   let aviso = '';
-  if (bs.length > 15) { bs = bs.slice(0, 15); aviso = 'Había más de 15 barras: usé las primeras 15.'; }
-  const left = med(bs.map(o => o.x0)), anchos = bs.map(o => o.x1 - left + 1), mx = Math.max(...anchos);
-  if (!(mx > 0.2 * W)) return sinBarras;
-  return { pcts: anchos.map(a => Math.max(1, Math.round(100 * a / mx))), n: bs.length, fondo: bg.map(Math.round), aviso };
+  if (res.length > 15) { res.length = 15; aviso = 'Había más de 15 barras: usé las primeras 15.'; }
+  const left = med(res.map(r => r.st)), anchos = res.map(r => r.e - left + 1), mx = Math.max(...anchos);
+  if (!(mx > 0.2 * W) || res.length < 2) return { error: 'No encontré barras. Usa una captura que muestre el gráfico de acordes completo, con las barras horizontales.', recortable: true };
+  return { pcts: anchos.map(a => Math.max(1, Math.round(100 * a / mx))), n: res.length, fondo: bg.map(Math.round), aviso };
+}
+function p27PctsDesdeMarcas(left, ends) {   // V122: marcado a mano (la barra más larga = 100)
+  const an = ends.map(e => Math.max(1, e - left)), mx = Math.max.apply(null, an);
+  return an.map(a => Math.max(1, Math.round(100 * a / mx)));
 }
 function p27ImagenAPixeles(dataUrl) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
-      const esc = Math.min(1, 900 / img.naturalWidth);   // se reduce a 900 px de ancho: más rápido y los porcentajes no cambian
+      const esc = 900 / img.naturalWidth;   // V122: siempre a ~900 px de ancho (las capturas chicas se amplían, las grandes se reducen); los porcentajes no cambian
       const W = Math.max(1, Math.round(img.naturalWidth * esc)), H = Math.max(1, Math.round(img.naturalHeight * esc));
       const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.drawImage(img, 0, 0, W, H);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, W, H);
       res({ data: ctx.getImageData(0, 0, W, H).data, W, H });
     };
     img.onerror = () => rej(new Error('imagen'));
@@ -5578,6 +5580,63 @@ function p27ImagenAPixeles(dataUrl) {
   });
 }
 let _catFilasAntesLector = null;
+let _catLectorUltimaImg = null;
+function catLectorError(texto, url) {   // V122: el error ofrece recortar o marcar a mano
+  if (url) _catLectorUltimaImg = url;
+  const msg = document.getElementById('cat-lector-msg'); if (!msg) return;
+  msg.innerHTML = '⚠️ ' + _p27Esc(texto) + (_catLectorUltimaImg ? '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" onclick="catLectorAbrirManual(\'recorte\')">✂️ Recortar y leer</button><button type="button" class="btn btn-outline btn-sm" onclick="catLectorAbrirManual(\'marcar\')">🖱️ Marcar a mano</button></div>' : '');
+}
+// ── V122: ayuda manual del lector (recortar la zona de barras, o marcar el largo de cada barra con clics) ──
+let _lm = { img: null, url: '', modo: 'recorte', rect: null, left: null, ends: [], ini: null, k: 1 };
+function catLectorAbrirManual(modo) {
+  if (!_catLectorUltimaImg) return;
+  const img = new Image();
+  img.onload = () => { _lm.img = img; _lm.url = _catLectorUltimaImg; openModal('modal-lector-manual'); lmModo(modo || 'recorte'); const c = document.getElementById('lm-canvas'); c.onpointerdown = lmDown; c.onpointermove = lmMove; c.onpointerup = lmUp; };
+  img.src = _catLectorUltimaImg;
+}
+function lmModo(m) {
+  _lm.modo = m; _lm.rect = null; _lm.left = null; _lm.ends = []; _lm.ini = null;
+  document.getElementById('lm-ayuda').innerHTML = m === 'recorte'
+    ? '✂️ <b>Recortar:</b> arrastra un rectángulo sobre la zona de las barras (sin títulos ni otros elementos) y pulsa «Leer / Aplicar».'
+    : '🖱️ <b>Marcar a mano:</b> 1) haz clic donde EMPIEZAN las barras (borde izquierdo). 2) Haz clic en el extremo derecho de cada barra, de arriba hacia abajo. Luego pulsa «Leer / Aplicar».';
+  document.getElementById('lm-estado').textContent = '';
+  lmDibujar();
+}
+function lmDibujar() {
+  const c = document.getElementById('lm-canvas'), img = _lm.img; if (!c || !img) return;
+  const k = Math.min(1, 1000 / img.naturalWidth); _lm.k = k;
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  x.lineWidth = 2;
+  if (_lm.rect) { const r = _lm.rect; x.strokeStyle = '#FFD60A'; x.strokeRect(r.x * k, r.y * k, r.w * k, r.h * k); }
+  if (_lm.left != null) { x.strokeStyle = '#4ADE80'; x.beginPath(); x.moveTo(_lm.left * k, 0); x.lineTo(_lm.left * k, c.height); x.stroke(); }
+  x.strokeStyle = '#FF2D2D'; x.fillStyle = '#FF2D2D'; x.font = 'bold 13px sans-serif';
+  _lm.ends.forEach((e, i) => { x.beginPath(); x.moveTo(e * k, 0); x.lineTo(e * k, c.height); x.stroke(); x.fillText(String(i + 1), e * k + 3, 14 + (i % 3) * 14); });
+}
+function lmPunto(ev) { const c = document.getElementById('lm-canvas'), r = c.getBoundingClientRect(); return { x: (ev.clientX - r.left) * (c.width / r.width) / _lm.k, y: (ev.clientY - r.top) * (c.height / r.height) / _lm.k }; }
+function lmDown(ev) {
+  const p = lmPunto(ev);
+  if (_lm.modo === 'recorte') { _lm.ini = p; _lm.rect = { x: p.x, y: p.y, w: 0, h: 0 }; try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {} }
+  else { if (_lm.left == null) _lm.left = p.x; else _lm.ends.push(p.x); lmDibujar(); document.getElementById('lm-estado').textContent = _lm.left == null ? '' : `Inicio marcado · ${_lm.ends.length} barra(s) marcada(s).`; }
+}
+function lmMove(ev) { if (_lm.modo !== 'recorte' || !_lm.ini) return; const p = lmPunto(ev); _lm.rect = { x: Math.min(_lm.ini.x, p.x), y: Math.min(_lm.ini.y, p.y), w: Math.abs(p.x - _lm.ini.x), h: Math.abs(p.y - _lm.ini.y) }; lmDibujar(); }
+function lmUp() { _lm.ini = null; }
+function lmDeshacer() { if (_lm.modo === 'recorte') _lm.rect = null; else if (_lm.ends.length) _lm.ends.pop(); else _lm.left = null; lmDibujar(); }
+function lmAplicar() {
+  const est = document.getElementById('lm-estado');
+  if (_lm.modo === 'marcar') {
+    if (_lm.left == null || _lm.ends.length < 2) { est.textContent = '⚠️ Marca el inicio y al menos 2 barras.'; return; }
+    const pcts = p27PctsDesdeMarcas(_lm.left, _lm.ends);
+    closeModal('modal-lector-manual'); catAplicarLectura({ pcts, n: pcts.length, aviso: '' }, _lm.url); return;
+  }
+  const r = _lm.rect;
+  if (!r || r.w < 30 || r.h < 30) { est.textContent = '⚠️ Dibuja primero un rectángulo sobre las barras.'; return; }
+  const esc = 900 / r.w, c = document.createElement('canvas'); c.width = 900; c.height = Math.max(1, Math.round(r.h * esc));
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(_lm.img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  const res = p27MedirBarras(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+  if (res.error) { est.textContent = '⚠️ ' + res.error + ' Prueba otro recorte o «Marcar a mano».'; return; }
+  closeModal('modal-lector-manual'); catAplicarLectura(res, _lm.url);
+}
 let _catLectorInfo = null;
 function catLimpiarLector() {
   const m = document.getElementById('cat-lector-msg'), p = document.getElementById('cat-lector-prev');
@@ -5605,9 +5664,9 @@ function catLectorProcesar(file) {
     try {
       const px = await p27ImagenAPixeles(fr.result);
       const r = p27MedirBarras(px.data, px.W, px.H);
-      if (r.error) { msg.innerHTML = '⚠️ ' + _p27Esc(r.error); return; }
+      if (r.error) { catLectorError(r.error, fr.result); return; }
       catAplicarLectura(r, fr.result);
-    } catch (e) { msg.innerHTML = '⚠️ No pude leer la imagen. Prueba con una captura en PNG o JPG.'; }
+    } catch (e) { catLectorError('No pude leer la imagen. Prueba con una captura en PNG o JPG.', fr.result); }
   };
   fr.onerror = () => { msg.innerHTML = '⚠️ No pude abrir el archivo.'; };
   fr.readAsDataURL(file);
@@ -9310,12 +9369,139 @@ function crearPedidoDesdeLote(loteId) {
 
 function openNuevoPedido() { resetPedidoForm(); poblarListaClientes(); poblarDatalistsEsencia(); poblarSelectLotesPedido(); openModal('modal-pedido'); }
 
-function poblarSelectLotesPedido() {
+// ═══════════════ V122: VÍNCULO PEDIDO ↔ LOTE (siempre por los dos lados), RESERVAS Y LETRAS DE DESPRENDIMIENTO ═══════════════
+// lote.pedidoId = el lote ENTERO es de ese pedido · lote.reservas = [{pedidoId, ml, envaseId, cierre}] porciones reservadas que se desprenden al Envasado Final (LOT-0001A, B, C…)
+function p27MlPedido(p) { const n = parseFloat(p && p.presentacion); return isNaN(n) ? 0 : n; }
+function p27TieneLetras(l) { return l.letraIdx != null || (l.loteHijoIds || []).length > 0; }
+function p27LibreLote(l) {   // ml del lote que aún no están desprendidos ni reservados
+  if (l.loteMadreId) return 0;
+  const disp = l.volumenNominalDisponible != null ? l.volumenNominalDisponible : ((l.formula && l.formula.volumenNominal) || 0);
+  return Math.max(0, disp - (l.reservas || []).reduce((s, r) => s + (r.ml || 0), 0));
+}
+function p27TxtLibre(l) { return l.loteMadreId ? `${(l.formula && l.formula.volumenNominal) || '?'} ml ya envasados` : `${+p27LibreLote(l).toFixed(1)} ml libres`; }
+function p27LoteElegible(l, p, actualId) {   // ¿se puede ofrecer este lote para este pedido?
+  if (actualId && l.id === actualId) return true;
+  if (l.estadoActual === 'venta' || l.pedidoId) return false;
+  const esc = String(p.esenciaNombre || '').trim().toLowerCase();
+  if (esc && String(l.esenciaNombre || '').trim().toLowerCase() !== esc) return false;
+  if (l.loteMadreId) return true;
+  const libre = p27LibreLote(l), ml = p27MlPedido(p);
+  return libre > 0.5 && (!ml || ml <= libre + 0.5);
+}
+function p27PlanVinculo(p, l) {
+  if (l.loteMadreId) return 'entero';
+  const ml = p27MlPedido(p), libre = p27LibreLote(l);
+  if (!ml) return 'entero';
+  if (ml > libre + 0.5) return 'noCabe';
+  if (ml < libre - 0.5 || p27TieneLetras(l) || (l.reservas || []).length) return 'reserva';
+  return 'entero';
+}
+function p27LetraDe(i) { return String.fromCharCode(65 + i); }
+function p27LetrasPrevistas(l) {   // códigos que tendrán las porciones reservadas (la primera lleva A si el lote aún no tiene letra)
+  const base = l.codigoBase || l.codigo, ini = l.letraIdx != null ? l.letraIdx : 0;
+  return (l.reservas || []).map((r, i) => base + p27LetraDe(ini + i));
+}
+function p27ConfirmarVinculo(p, l, cliente) {   // ventana de confirmación; devuelve false si se cancela
+  const plan = p27PlanVinculo(p, l);
+  if (plan === 'noCabe') { alert(`El pedido es de ${p27MlPedido(p)} ml y a ${l.codigo} solo le quedan ${+p27LibreLote(l).toFixed(1)} ml libres. Elige otro lote o crea uno nuevo.`); return false; }
+  if (plan === 'reserva') {
+    const ml = p27MlPedido(p), libre = p27LibreLote(l), base = l.codigoBase || l.codigo, idx = (l.letraIdx != null ? l.letraIdx : 0) + (l.reservas || []).length;
+    const env = p.envaseNombre || ((p.tapa ? p.tapa + ' ' : '') + ml + 'ml');
+    return confirm(`El lote ${l.codigo} tiene ${+libre.toFixed(1)} ml libres y este pedido es de ${ml} ml.\n\nSe fraccionará así:\n• ${base}${p27LetraDe(idx)} = ${ml} ml para ${cliente || p.clienteNombre || 'el cliente'} (envase: ${env})\n• ${base}${p27LetraDe(idx + 1)} = ${+(libre - ml).toFixed(1)} ml que quedan libres (para stock u otro pedido)\n\nLa porción se desprende al hacer el Envasado Final: la app te la propondrá lista para confirmar.\n\n¿Vincular el pedido y reservar esa porción?`);
+  }
+  return true;
+}
+function p27QuitarDeLote(pedidoId, loteId) {
+  const l = db.lotes.find(x => x.id === loteId), p = db.pedidos.find(x => x.id === pedidoId);
+  if (l) {
+    if (l.pedidoId === pedidoId) { l.pedidoId = null; l.clienteNombre = ''; if (l.estados && l.estados.enfrascado && l.estados.enfrascado.pedidoId === pedidoId) { l.estados.enfrascado.pedidoId = null; l.estados.enfrascado.clienteNombre = ''; } }
+    if (l.reservas) l.reservas = l.reservas.filter(r => r.pedidoId !== pedidoId);
+  }
+  if (p && p.loteId === loteId) p.loteId = null;
+}
+function p27PonerEnLote(p, l) {
+  if (l.pedidoId === p.id || (l.reservas || []).some(r => r.pedidoId === p.id)) { p.loteId = l.id; return; }
+  const plan = p27PlanVinculo(p, l);
+  p.loteId = l.id;
+  if (plan === 'reserva') {
+    l.reservas = l.reservas || [];
+    l.reservas.push({ pedidoId: p.id, ml: p27MlPedido(p), envaseId: p.envaseId || null, cierre: p.tapa || '' });
+  } else {
+    l.pedidoId = p.id; l.clienteNombre = p.clienteNombre;
+    if (l.estados && l.estados.enfrascado && l.estados.enfrascado.confirmado && !l.estados.enfrascado.pedidoId) { l.estados.enfrascado.pedidoId = p.id; l.estados.enfrascado.clienteNombre = p.clienteNombre; }
+  }
+  const est = estadoPedidoSegunLote(l); if (est) p.estado = est;
+}
+function p27SincronizarVinculo(p, loteAntesId) {   // se llama al guardar un Pedido: deja el lote al día en los dos lados
+  if (loteAntesId && loteAntesId !== p.loteId) p27QuitarDeLote(p.id, loteAntesId);
+  if (p.loteId) { const l = db.lotes.find(x => x.id === p.loteId); if (l) p27PonerEnLote(p, l); else p.loteId = null; }
+}
+function p27FamiliaParaPedido(nombre, disenador) {   // familia de fórmula de una esencia registrada o, si no, del Catálogo
+  const n = String(nombre || '').trim().toLowerCase(), d = String(disenador || '').trim().toLowerCase();
+  if (!n) return '';
+  const ok = (f) => (f && mapaFamilias()[f]) ? f : '';
+  let m = (db.esencias || []).find(e => String(e.nombre || '').toLowerCase() === n && (!d || String(e.disenador || '').toLowerCase() === d)) || (db.esencias || []).find(e => String(e.nombre || '').toLowerCase() === n);
+  if (m && ok(m.familia)) return m.familia;
+  const cat = db.catalogoVitrina || [];
+  const c = cat.find(x => String(x.nombre || '').toLowerCase() === n && (!d || String(x.disenador || '').toLowerCase() === d)) || cat.find(x => String(x.nombre || '').toLowerCase() === n);
+  if (c) { try { const f = p27FamiliaSugerida(c); if (f && ok(f.nombre)) return f.nombre; } catch (e) {} }
+  return '';
+}
+function p27EnvaseDeSolicitud(s) {
+  const ev = s.envaseId ? (db.envases || []).find(e => String(e.id) === String(s.envaseId)) : null;
+  return { envaseId: ev ? ev.id : null, envaseNombre: ev ? ev.nombre : (s.envaseNombre || ''), envasePropio: !!(s.envasePropio || s.envaseCliente || s.traeEnvase || s.envaseDelCliente) };
+}
+// Reparación silenciosa al cargar: deja los dos lados del vínculo pedido↔lote iguales y completa familias vacías de pedidos de la Vitrina
+function p27ReparaVinculos() {
+  let n = 0;
+  (db.pedidos || []).forEach(p => {
+    if (p.origenVitrina && !p.familiaOlfativa) { const f = p27FamiliaParaPedido(p.esenciaNombre, p.disenador); if (f) { p.familiaOlfativa = f; n++; } }
+    if (!p.loteId) return;
+    const l = db.lotes.find(x => x.id === p.loteId);
+    if (!l) { p.loteId = null; n++; return; }
+    if (l.pedidoId === p.id || (l.reservas || []).some(r => r.pedidoId === p.id)) return;
+    if (l.pedidoId && l.pedidoId !== p.id) { p.loteId = null; n++; return; }
+    const antes = p27PlanVinculo(p, l);
+    if (antes === 'noCabe') { l.pedidoId = p.id; l.clienteNombre = p.clienteNombre; } else p27PonerEnLote(p, l);
+    n++;
+  });
+  (db.lotes || []).forEach(l => {
+    if (l.pedidoId) { const p = db.pedidos.find(x => x.id === l.pedidoId); if (!p) { l.pedidoId = null; n++; } else if (!p.loteId) { p.loteId = l.id; n++; } }
+    if (l.reservas && l.reservas.length) { const antes = l.reservas.length; l.reservas = l.reservas.filter(r => { const p = db.pedidos.find(x => x.id === r.pedidoId); return p && p.loteId === l.id; }); n += antes - l.reservas.length; }
+  });
+  if (n > 0) { try { p27RegistrarEspecial(`🔧 Reparados ${n} dato(s) de vínculo pedido↔lote o familia`, 'Pedidos'); } catch (e) {} }
+  return n;
+}
+// Al abrir el Envasado Final desde un pedido: propone el envase pedido, o uno equivalente (misma medida y cierre), y avisa si falta
+function p27PrefillEnvaseDesdePedido(pr, ml) {
+  if (!pr) return;
+  const mlP = ml || p27MlPedido(pr), cierre = String(pr.tapa || '').toLowerCase() === 'sellado' ? 'sellado' : 'rosca';
+  if (pr.envasePropio) { alert('Este pedido trae su propio envase: usa el envase de retorno del cliente (opción 🔄) o uno de tu stock si no se puede usar.'); return; }
+  const hay = (e) => e && !e.agotado && (e.stock || 0) >= Math.max(1, Math.round(mlP / (mlDeCategoria(e.categoria) || mlP)));
+  let ev = pr.envaseId ? db.envases.find(e => String(e.id) === String(pr.envaseId)) : null;
+  const pedido = ev ? ev.nombre : pr.envaseNombre, faltaPedido = !!(pr.envaseId || pr.envaseNombre) && !hay(ev);
+  let alt = null;
+  if (!hay(ev)) { alt = db.envases.find(e => hay(e) && mlDeCategoria(e.categoria) === mlP && cierreDeCategoria(e.categoria) === cierre) || null; ev = alt; }
+  if (ev) {
+    document.getElementById('ef-envase-select').value = ev.id;
+    document.getElementById('ef-envase-cantidad').value = Math.max(1, Math.round(mlP / (mlDeCategoria(ev.categoria) || mlP)));
+    agregarEnvaseEnfrascado();
+  }
+  if (faltaPedido || !ev) {
+    alert(`${pedido ? `El pedido pide el envase "${pedido}", pero no está registrado o no tiene stock.` : `No encontré un envase de ${mlP}ml ${cierre} con stock.`}\n\n${ev ? `Te propuse "${ev.nombre}" (misma medida y cierre). Puedes cambiarlo en la lista,` : 'Elige otro de la lista, usa «Envase de reposición»'} o registra el envase en 🍶 Envases antes de confirmar el envasado.`);
+  }
+}
+document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'ped-esencia' || id === 'ped-presentacion') { try { poblarSelectLotesPedido(); } catch (er) {} } });
+document.addEventListener('change', (e) => { const id = e.target && e.target.id; if (id === 'ped-esencia' || id === 'ped-presentacion' || id === 'ped-disenador') { try { poblarSelectLotesPedido(); } catch (er) {} } });
+
+function poblarSelectLotesPedido() {   // V122: solo lotes sin dueño, de la misma esencia y con volumen libre suficiente
   const sel = document.getElementById('ped-lote-vinculado');
-  const val = sel.value;
-  const activos = db.lotes.filter(l => l.estadoActual !== 'venta');
-  sel.innerHTML = '<option value="">— Sin vincular —</option>' + activos.map(l => `<option value="${l.id}">${l.codigo} — ${l.esenciaNombre}</option>`).join('');
-  sel.value = val;
+  const val = parseFloat(sel.value) || null;
+  const actual = editandoPedidoId ? ((db.pedidos.find(p => p.id === editandoPedidoId) || {}).loteId || null) : null;
+  const pseudo = { esenciaNombre: document.getElementById('ped-esencia').value, presentacion: document.getElementById('ped-presentacion').value };
+  const lista = db.lotes.filter(l => l.id === val || p27LoteElegible(l, pseudo, actual));
+  sel.innerHTML = '<option value="">— Sin vincular —</option>' + lista.map(l => `<option value="${l.id}">${l.codigo} — ${l.esenciaNombre} (${p27TxtLibre(l)})</option>`).join('');
+  sel.value = val || '';
 }
 
 // Al escribir en Esencia o Diseñador dentro de Pedido: filtra las sugerencias del OTRO campo
@@ -9432,6 +9618,10 @@ function guardarPedido(agregarOtro) {
   // Si hay un lote vinculado, el estado SIEMPRE se calcula a partir de su estado real — se ignora
   // el valor del selector (que además queda deshabilitado en la interfaz).
   const estadoFinal = loteVinculado ? estadoPedidoSegunLote(loteVinculado) : document.getElementById('ped-estado').value;
+  if (loteVinculado) {   // V122: si el lote es mayor que el pedido, confirmar el fraccionamiento antes de guardar
+    const _prev = editandoPedidoId ? ((db.pedidos.find(x => x.id === editandoPedidoId) || {}).loteId || null) : null;
+    if (loteVinculado.id !== _prev && !p27ConfirmarVinculo({ presentacion: document.getElementById('ped-presentacion').value, tapa: document.getElementById('ped-tapa').value, esenciaNombre: esencia, clienteNombre: cliente }, loteVinculado, cliente)) return;
+  }
 
   const datos = {
     clienteNombre: cliente,
@@ -9458,13 +9648,16 @@ function guardarPedido(agregarOtro) {
   if (editandoPedidoId) {
     const p = db.pedidos.find(x => x.id === editandoPedidoId);
     if (p) {
+      const _loteAntes = p.loteId || null;
       Object.assign(p, datos);
       p.clienteId = clienteMadre.id;
+      p27SincronizarVinculo(p, _loteAntes);   // V122
       if (!p.codigo) p.codigo = siguienteCodigoPedido();
     }
   } else {
     const nuevoPedido = { id: Date.now(), codigo: siguienteCodigoPedido(), clienteId: clienteMadre.id, grupoOrdenId: grupoOrdenEnCursoId || null, ...datos };
     db.pedidos.push(nuevoPedido);
+    p27SincronizarVinculo(nuevoPedido, null);   // V122
     if (agregarOtro) {
       // El primer artículo de una orden usa su propio id como identificador del grupo; los
       // siguientes artículos ya llegan con grupoOrdenEnCursoId asignado desde aquí mismo.
@@ -9917,6 +10110,7 @@ async function importarSolicitudesVitrina() {
         cliente = { id: Date.now() + Math.random(), nombre: s.clienteNombre || 'Cliente Vitrina', contactoTipo: s.contactoTipo || 'WhatsApp', contactoValor: s.contactoValor || '', lugarEntrega: s.lugarEntrega || '', notas: '', fechaAlta: hoyISO(), lealtadEntregados: [] };
         db.clientes.push(cliente);
       }
+      const _env = p27EnvaseDeSolicitud(s);   // V122
       db.pedidos.push({
         id: Date.now() + Math.random(),
         codigo: siguienteCodigoPedido(),
@@ -9926,10 +10120,11 @@ async function importarSolicitudesVitrina() {
         contactoValor: s.contactoValor || '',
         esenciaNombre: s.esenciaNombre || '',
         disenador: s.disenador || '',
-        familiaOlfativa: '',
+        familiaOlfativa: p27FamiliaParaPedido(s.esenciaNombre, s.disenador),   // V122: se halla sola con la esencia registrada o el Catálogo
         prioridad: 'Media',
         presentacion: s.volumen ? `${s.volumen}ml` : '',
         tapa: s.cierre || '',
+        envaseId: _env.envaseId, envaseNombre: _env.envaseNombre, envasePropio: _env.envasePropio, cajaId: s.cajaId || null,   // V122
         incluyeCaja: !!s.incluyeCaja,
         fechaPedido: s.fechaSolicitud || hoyISO(),
         fechaEntregaMin: '',
@@ -9939,7 +10134,7 @@ async function importarSolicitudesVitrina() {
         destino: 'cliente',
         estado: 'Pendiente de Aprobación',
         loteId: null,
-        nota: `Solicitud recibida vía Vitrina.${s.extras && s.extras.length ? ' Extras: ' + s.extras.join(', ') + '.' : ''}${s.notas ? ' Notas del cliente: ' + s.notas : ''}`,
+        nota: `Solicitud recibida vía Vitrina.${_env.envaseNombre ? ' Envase: ' + _env.envaseNombre + '.' : (_env.envasePropio ? ' Envase propio del cliente.' : '')}${s.extras && s.extras.length ? ' Extras: ' + s.extras.join(', ') + '.' : ''}${s.notas ? ' Notas del cliente: ' + s.notas : ''}`,
         origenVitrina: true,
         vitrinaId: s.id,   // V92: de qué solicitud viene, para no importarla dos veces nunca
       });
@@ -12993,7 +13188,7 @@ function volumenLabelDeFrascos(frascosGrupo) {
   const tamanos = [...new Set(frascosGrupo.map(f => mlDeCategoria(f.categoria)))];
   return tamanos.map(ml => `${ml}ml / ${mlAOnzas(ml)} fl. oz`).join(' + ');
 }
-function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo) {
+function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo, codigoForzado) {
   // V119: si la viñeta de Lote + Volumen ya se creó a mano, se consulta si todavía se necesita otra al enfrascar
   const manuales = db.vinetasLote.filter(v => v.loteId === lote.id && v.manual && !v.vinculadaEnfrascado);
   if (manuales.length) {
@@ -13005,7 +13200,7 @@ function registrarVinetaLote(lote, cantidad, fecha, frascosGrupo) {
     manuales.forEach(v => { v.vinculadaEnfrascado = true; v.fechaEnfrascado = fecha; v.cantidadEnvasada = cantidad; });
     if (!generarOtra) return manuales[0];
   }
-  const codigoCompleto = codigoCompletoVinetaLote(lote);
+  const codigoCompleto = codigoForzado || codigoCompletoVinetaLote(lote);   // V122: el hijo trae su código con letra
   const volumenLabel = volumenLabelDeFrascos(frascosGrupo);
   // La viñeta de Lote no genera costo de producción propio (su costo es mínimo y se justifica
   // con la de QR - Pedidos, que ya funciona como publicidad pagada por el cliente); no se registra
@@ -15666,29 +15861,11 @@ function guardarPedidoVinculadoLote() {
   const nuevoPedidoId = parseFloat(document.getElementById('epl-pedido-select').value) || null;
   if (nuevoPedidoId === lote.pedidoId) { closeModal('modal-editar-pedido-lote'); return; }
 
-  // Desvincular la Solicitud anterior (si había) y devolverla a Aprobado para que quede disponible
-  if (lote.pedidoId) {
-    const anterior = db.pedidos.find(p => p.id === lote.pedidoId);
-    if (anterior) { anterior.loteId = null; anterior.estado = 'Aprobado'; }
-  }
-  // Vincular la nueva (si se eligió alguna)
-  if (nuevoPedidoId) {
-    const nueva = db.pedidos.find(p => p.id === nuevoPedidoId);
-    if (nueva) {
-      nueva.loteId = lote.id;
-      lote.pedidoId = nueva.id;
-      lote.clienteNombre = nueva.clienteNombre;
-      // Si el lote ya estaba dividido y el primer sub-lote (A, dentro de estados.enfrascado) no
-      // tenía pedido propio, se lo asigna también — mantiene consistencia con el lote principal.
-      if (lote.estados.enfrascado && lote.estados.enfrascado.confirmado && !lote.estados.enfrascado.pedidoId) {
-        lote.estados.enfrascado.pedidoId = nueva.id;
-        lote.estados.enfrascado.clienteNombre = nueva.clienteNombre;
-      }
-    }
-  } else {
-    lote.pedidoId = null;
-    lote.clienteNombre = '';
-  }
+  // V122: mismo vínculo por los dos lados que usa el formulario de Pedido
+  const nuevo = nuevoPedidoId ? db.pedidos.find(p => p.id === nuevoPedidoId) : null;
+  if (nuevo && !p27ConfirmarVinculo(nuevo, lote, nuevo.clienteNombre)) return;
+  if (lote.pedidoId) { const anterior = db.pedidos.find(p => p.id === lote.pedidoId); p27QuitarDeLote(lote.pedidoId, lote.id); if (anterior) anterior.estado = 'Aprobado'; }
+  if (nuevo) p27PonerEnLote(nuevo, lote);
 
   saveToDrive();
   closeModal('modal-editar-pedido-lote');
@@ -16060,6 +16237,7 @@ function renderLotes() {
     const barColor = (est.pct !== undefined && est.fechaFinSugerida) ? (est.pct >= 100 ? '#1E6BFF' : (est.pct < 40 ? '#E5484D' : (est.pct < 90 ? '#E8B931' : '#4CAF50'))) : null;
     const macTxt = nivelLabel || (lote.diasMaceracionSugeridos ? `${lote.diasMaceracionSugeridos} días` : '');
     const disenadorLote = ((db.esencias.find(e => e.id === lote.esenciaId) || {}).disenador) || '';
+    const reservasHtml = (lote.reservas && lote.reservas.length) ? (() => { const cods = p27LetrasPrevistas(lote); return lote.reservas.map((r, i) => { const pv = db.pedidos.find(x => x.id === r.pedidoId) || {}; return `<div style="font-size:11px;color:#FFD60A;margin-top:4px;">🔖 ${r.ml} ml reservados para ${pv.clienteNombre || '—'}${pv.codigo ? ' (' + pv.codigo + ')' : ''} → saldrán como ${cods[i]} al Envasado Final</div>`; }).join(''); })() : '';
     const pedidoCodigoHtml = (() => { if (!lote.pedidoId) return ''; const pv = db.pedidos.find(x => x.id === lote.pedidoId); return pv?.codigo ? `<span style="font-size:11px;color:var(--gold-bright);opacity:0.85;font-family:monospace;" title="Pedido vinculado">${pv.codigo}</span>` : ''; })();
     const desprendidoHtml = lote.loteMadreId ? (() => { const madreRef = db.lotes.find(m => m.id === lote.loteMadreId); return `<span class="badge badge-warn" title="Este lote nació al desprender una porción de otro">↳ Desprendido de ${madreRef ? madreRef.codigo : '—'}</span>`; })() : '';
 
@@ -16080,7 +16258,7 @@ function renderLotes() {
       <div class="lote-det-toggle" id="lote-det-btn-${lote.id}" onclick="toggleDetalleLote(${lote.id})">${detAbierto ? '▾ Ocultar detalles del lote' : '▸ Ver detalles del lote'}</div>
       <div id="lote-det-${lote.id}" style="display:${detAbierto ? 'block' : 'none'};margin-top:6px;">
         <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-            ${pedidoCodigoHtml}
+            ${pedidoCodigoHtml}${reservasHtml}
             ${!vendido ? `<span style="font-size:11px;color:var(--gold-light);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" onclick="editarPedidoVinculadoLote(${lote.id})" title="Cambiar a qué pedido está vinculado este lote">✏️ cambiar</span>` : ''}
             ${desprendidoHtml}
         </div>
@@ -16257,7 +16435,7 @@ let enfrascadoFrascosTemp = [];
 let efModoDesprender = false;
 let efLoteMadreDesprenderId = null;
 
-function abrirModalEnfrascado(loteId) {
+function abrirModalEnfrascado(loteId, sinPrefill) {
   const lote = db.lotes.find(l => l.id === loteId);
   if (!lote) return;
   efModoDesprender = false;
@@ -16291,6 +16469,7 @@ function abrirModalEnfrascado(loteId) {
   renderAvisoEnvaseCliente(lote);
   actualizarCampoSelladoEnfrascado();
   openModal('modal-enfrascado');
+  if (!sinPrefill && lote.pedidoId) setTimeout(() => p27PrefillEnvaseDesdePedido(db.pedidos.find(p => p.id === lote.pedidoId), 0), 60);   // V122: envase del pedido
 }
 
 // ── "Desprender otra porción" de un lote madre que ya tiene volumen nominal disponible ──
@@ -16303,16 +16482,18 @@ function abrirModalEnfrascado(loteId) {
 function abrirModalDesprenderLote(loteMadreId) {
   const madre = db.lotes.find(l => l.id === loteMadreId);
   if (!madre) return;
-  abrirModalEnfrascado(loteMadreId);
+  abrirModalEnfrascado(loteMadreId, true);
   efModoDesprender = true;
   efLoteMadreDesprenderId = loteMadreId;
   renderAvisoEnvaseCliente(madre);
   document.getElementById('enfrascado-modal-title').innerHTML = `✂️ Desprender porción — ${madre.esenciaNombre} <span style="font-family:'Inter',sans-serif;font-size:16px;opacity:0.7;">(${madre.codigo} · disponible: ${madre.volumenNominalDisponible}ml)</span>`;
   const selPedido = document.getElementById('ef-pedido-desprender');
-  const disponibles = db.pedidos.filter(p => p.estado === 'Aprobado' && !p.loteId);
+  const disponibles = db.pedidos.filter(p => (p.estado === 'Aprobado' && !p.loteId) || (madre.reservas || []).some(r => r.pedidoId === p.id));
   selPedido.innerHTML = '<option value="">— Para stock (sin cliente) —</option>' +
     disponibles.map(p => `<option value="${p.id}">${p.codigo ? p.codigo + ' — ' : ''}${p.clienteNombre} — ${p.esenciaNombre}</option>`).join('');
   document.getElementById('ef-pedido-desprender-wrap').style.display = 'block';
+  const _r0 = (madre.reservas || [])[0];   // V122: la porción reservada llega lista: pedido, medida y envase
+  if (_r0) { selPedido.value = _r0.pedidoId; const _pr = db.pedidos.find(p => p.id === _r0.pedidoId); setTimeout(() => p27PrefillEnvaseDesdePedido(_pr, _r0.ml), 60); }
 }
 
 // Muestra el campo de "costo de sellado" solo cuando el frasco seleccionado es de tipo sellado
@@ -16625,18 +16806,21 @@ function confirmarDesprendimiento() {
     return { nombre, valorUso: ad.valorUso, gramosPorUso: ad.gramosPorUso };
   }).filter(Boolean);
 
-  const vinRef = registrarVinetaLote(madre, totalFrascos, fecha, enfrascadoFrascosTemp);
-  // Si este es el 2º envasado del lote, registrarVinetaLote acaba de renombrar el registro de la
-  // madre a "...A" en su propio registro de viñeta — sincronizamos ese mismo código en el enfrascado
-  // de la madre para que ambos coincidan siempre.
-  const entradaA = db.vinetasLote.find(v => v.loteCodigoBase === madre.codigo && v.codigoCompleto === madre.codigo + 'A');
-  if (entradaA && madre.estados.enfrascado && madre.estados.enfrascado.confirmado) {
-    madre.estados.enfrascado.codigoVinetaMarca = entradaA.codigoCompleto;
-  }
+  // V122: letras de desprendimiento. Sin envasado propio de la madre: el hijo toma la letra actual (A la primera vez) y la madre pasa a la siguiente (B, C…)
+  const _base = madre.codigoBase || madre.codigo;
+  const _renombra = !(madre.estados.enfrascado && madre.estados.enfrascado.confirmado);
+  const _usado = (c) => db.lotes.some(l => l.id !== madre.id && l.codigo === c) || db.vinetasLote.some(v => v.codigoCompleto === c);
+  let _idx = _renombra && madre.letraIdx != null ? madre.letraIdx : 0;
+  while (_usado(_base + p27LetraDe(_idx))) _idx++;
+  const codigoHijo = _base + p27LetraDe(_idx);
+  const _res = (madre.reservas || []).find(r => r.pedidoId === (parseFloat(document.getElementById('ef-pedido-desprender').value) || null));
+  if (_res && Math.abs(_res.ml - mlEnvasado) > 0.5 && !confirm(`Reservaste ${_res.ml} ml para este pedido pero estás envasando ${mlEnvasado.toFixed(1)} ml. ¿Continuar?`)) return;
+  const vinRef = registrarVinetaLote(madre, totalFrascos, fecha, enfrascadoFrascosTemp, codigoHijo);
 
   const hijo = {
     id: Date.now(),
-    codigo: vinRef.codigoCompleto,
+    codigo: codigoHijo,
+    codigoBase: _base,
     loteMadreId: madre.id,
     esenciaId: madre.esenciaId,
     esenciaNombre: madre.esenciaNombre,
@@ -16667,6 +16851,8 @@ function confirmarDesprendimiento() {
   db.lotes.push(hijo);
   madre.loteHijoIds = madre.loteHijoIds || [];
   madre.loteHijoIds.push(hijo.id);
+  if (_renombra) { madre.codigoBase = _base; madre.letraIdx = _idx + 1; madre.codigo = _base + p27LetraDe(madre.letraIdx); }   // V122: lo que queda pasa a la letra siguiente
+  if (pedidoId) madre.reservas = (madre.reservas || []).filter(r => r.pedidoId !== pedidoId);
   madre.volumenNominalDisponible = Math.max(0, +(madre.volumenNominalDisponible - mlEnvasado).toFixed(2));
   madre.costoDisponible = Math.max(0, +(madre.costoDisponible - costoMaterialesHijo).toFixed(2));
 
