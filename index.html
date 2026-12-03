@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
-<!-- Catalogo_V6 -->
+<!-- Catalogo_V7 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -230,6 +230,63 @@
     .wrap { padding-left: 12px; padding-right: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+  /* ── V7: cuentas, puntos en barra, historial y opiniones ── */
+  .cuenta-card { background: var(--card); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); max-width: 520px; margin: 0 auto 16px; }
+  .cuenta-card.ancha { max-width: none; }
+  .cuenta-card h2 { margin-bottom: 6px; }
+  .pin-in { letter-spacing: 8px; text-align: center; font-size: 22px; font-weight: 700; }
+  .cod-in { letter-spacing: 6px; text-align: center; font-size: 22px; font-weight: 700; }
+  .chk { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--teal); }
+  .links-cuenta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 4px; }
+  .sep { border: 0; border-top: 1px dashed var(--line); margin: 18px 0; }
+  .msg { border-radius: 14px; padding: 10px 14px; font-size: 14px; margin: 0 0 12px; }
+  .msg.ok { background: #E4F7EC; color: #176B43; border: 1px solid #B6E5CB; }
+  .msg.error { background: #FFE9EE; color: #8B2840; border: 1px solid #F5B1C0; }
+  .msg.info { background: var(--grad-soft); color: var(--ink); }
+  .cuenta-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cuenta-top h2 { margin: 0; }
+  .cuenta-top small { color: var(--muted); display: block; }
+  .pts-layout { display: flex; gap: 8px; align-items: stretch; margin: 26px 0 8px; }
+  .pts-izq { position: relative; width: 96px; height: 320px; flex: none; }
+  .pts-actual { position: absolute; right: 0; transform: translateY(50%); background: var(--grad); color: #fff; border-radius: 14px 0 0 14px; padding: 6px 10px; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 4px 12px rgba(58,141,255,.35); }
+  .pts-actual::after { content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); border: 8px solid transparent; border-left-color: #3A8DFF; border-right: 0; }
+  .pts-barra { position: relative; width: 52px; height: 320px; flex: none; border-radius: 26px; background: #E7F0F5; overflow: hidden; box-shadow: inset 0 2px 6px rgba(27,43,75,.12); }
+  .pts-relleno { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, #18B7A8, #3A8DFF); border-radius: 0 0 26px 26px; transition: height .8s ease; }
+  .pts-linea { position: absolute; left: 0; right: 0; height: 3px; background: rgba(27,43,75,.35); }
+  .pts-der { position: relative; height: 320px; flex: 1; min-width: 0; }
+  .pts-marca { position: absolute; left: 0; transform: translateY(50%); font-size: 14px; line-height: 1.25; }
+  .pts-marca b { display: block; }
+  .pts-marca.logrado { color: #176B43; }
+  .pts-marca .sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .pts-cero { position: absolute; left: 0; bottom: 0; transform: translateY(50%); font-size: 12px; color: var(--muted); }
+  .premio-fila { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #F5FBFC; border: 1px solid var(--line); margin-bottom: 8px; font-size: 14px; }
+  .premio-fila.pend { background: #FFF6DC; border-color: #F3D98B; }
+  .premio-fila .ico { font-size: 22px; }
+  .compra { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; margin-bottom: 10px; background: #fff; }
+  .compra-foto { width: 84px; height: 84px; flex: none; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff; font-size: 34px; }
+  .compra-foto img { width: 100%; height: 100%; object-fit: contain; }
+  .compra-info { flex: 1; min-width: 0; }
+  .compra-info .n { font-weight: 700; }
+  .compra-info .d { font-size: 13px; color: var(--muted); }
+  .compra-info .p { font-weight: 800; color: var(--teal); }
+  .compra-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .btn-mini { padding: 8px 14px; font-size: 14px; min-height: 38px; }
+  .estrellas { color: #F5A623; letter-spacing: 1px; white-space: nowrap; }
+  .est-sel { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .est-btn { border: 0; background: none; font-size: 36px; line-height: 1; color: #D6DEE5; cursor: pointer; padding: 2px; }
+  .est-btn.on { color: #F5A623; }
+  .est-cero { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .est-cero.on { border-color: #F5A623; color: #8A5A00; background: #FFF6DC; }
+  .op-item { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-top: 8px; background: #fff; }
+  .op-item .quien { font-weight: 700; }
+  .op-item small { color: var(--muted); margin-left: 6px; }
+  .op-item p { margin: 4px 0 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .banda-cuenta { background: linear-gradient(135deg, #FFF4D6, #FFE4EA); border-radius: 16px; padding: 12px 16px; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #6B5B3A; }
+  .banda-cuenta.ok { background: #E4F7EC; color: #176B43; }
+  .modal h2 { font-size: 20px; }
+  @media (max-width: 520px) { .pts-izq { width: 84px; } .compra-foto { width: 70px; height: 70px; } }
 </style>
 </head>
 <body>
@@ -243,7 +300,7 @@
     <nav class="nav" aria-label="Menú principal">
       <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')">🏠 Inicio</button>
       <button class="nav-btn" data-v="esencias" onclick="irA('esencias')">🌸 Esencias</button>
-      <button class="nav-btn" data-v="puntos" onclick="abrirModalLealtad()">🎁 Puntos</button>
+      <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()">👤 Mi cuenta</button>
     </nav>
   </div>
 </header>
@@ -278,8 +335,8 @@
       <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. Calculamos entre <b>20 y 35 días</b> desde que confirmamos tu pedido.</p></div>
     </div>
     <div class="lealtad-banda">
-      <div><h3>🎁 Tus compras suman puntos</h3><p>Gana puntos con cada compra y cámbialos por premios. Consulta cuántos llevas cuando quieras.</p></div>
-      <button class="btn" onclick="abrirModalLealtad()">Ver mis puntos</button>
+      <div><h3>🎁 Tus compras suman puntos</h3><p>Crea tu cuenta para ver tus puntos, tu historial y volver a pedir tus perfumes favoritos.</p></div>
+      <button class="btn" onclick="irACuenta()">Mi cuenta y mis puntos</button>
     </div>
   </section>
 
@@ -372,11 +429,13 @@
     <div id="paso-3" style="display:none;">
       <h2>📲 Confirma tu pedido</h2>
       <div id="resumen-pedido" class="resumen"></div>
+      <div id="aviso-cuenta-pedido" class="banda-cuenta"></div>
       <div class="campo"><label for="c-nombre">Primer nombre y primer apellido</label><input id="c-nombre" placeholder="Ej.: María López" autocomplete="name"></div>
       <div class="campo-doble campo">
-        <div><label for="c-tipo">Contacto</label><select id="c-tipo"><option>WhatsApp</option><option>Teléfono</option><option>Email</option></select></div>
-        <div><label for="c-contacto">Número o correo</label><input id="c-contacto" placeholder="7000-0000" autocomplete="tel"></div>
+        <div><label for="c-tipo">Contacto</label><select id="c-tipo" onchange="ajustarCampoContacto()"><option>WhatsApp</option><option>Teléfono</option><option>Email</option></select></div>
+        <div><label for="c-contacto">Número o correo</label><input id="c-contacto" placeholder="7000-0000" autocomplete="tel" type="tel" inputmode="tel"></div>
       </div>
+      <div class="campo"><label for="c-email">Correo (opcional)</label><input id="c-email" type="email" autocapitalize="off" autocomplete="email" spellcheck="false" inputmode="email" placeholder="tucorreo@ejemplo.com"><small>Te sirve para recuperar tu cuenta y recibir avisos.</small></div>
       <div class="campo"><label for="c-lugar">¿Dónde prefieres recibirlo?</label><input id="c-lugar" placeholder="Colonia, zona o punto de encuentro"><small>Coordinaremos el lugar y la hora contigo.</small></div>
       <div class="campo"><label for="c-notas">Notas (opcional)</label><textarea id="c-notas" rows="2" placeholder="¿Algo que quieras que sepamos?"></textarea></div>
       <div id="aviso-pedido" class="aviso error" style="display:none;"></div>
@@ -388,11 +447,17 @@
     </div>
   </section>
 
+  <!-- ═════ MI CUENTA ═════ -->
+  <section id="v-cuenta" class="vista">
+    <div id="cuenta-contenido"></div>
+  </section>
+
   <!-- ═════ LISTO ═════ -->
   <section id="v-listo" class="vista">
     <div class="listo">
       <div class="gran">🎉</div>
       <h2>¡Solicitud enviada!</h2>
+      <div id="listo-cuenta" style="max-width:460px;margin:0 auto 12px;"></div>
       <p>Gracias. Ya recibimos tu solicitud y te contactaremos pronto para confirmar los detalles.</p>
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
         <button id="btn-conf-wa" class="btn btn-wa" style="display:none;" onclick="confirmarPorWhatsapp()">💬 Confirmar por WhatsApp</button>
@@ -412,16 +477,9 @@
   </div>
 </div>
 
-<!-- Modal de puntos -->
-<div id="modal-lealtad" class="modal-overlay" onclick="if(event.target===this)cerrarModalLealtad()">
-  <div class="modal">
-    <h2>🎁 Mis puntos</h2>
-    <p>Escribe el teléfono o correo con el que hiciste tus pedidos.</p>
-    <div class="campo"><input id="lealtad-telefono" placeholder="Tu teléfono o correo" onkeydown="if(event.key==='Enter')consultarLealtad()"></div>
-    <button class="btn" onclick="consultarLealtad()">Consultar</button>
-    <div id="lealtad-resultado" class="resultado">Aquí verás tus puntos.</div>
-    <div style="text-align:right; margin-top:10px;"><button class="btn-link" onclick="cerrarModalLealtad()">Cerrar</button></div>
-  </div>
+<!-- Modal general (invitación, comentarios, eliminar cuenta) -->
+<div id="modal-gen" class="modal-overlay" onclick="if(event.target===this)cerrarModalGen()">
+  <div class="modal" id="modal-gen-in" style="max-height:92vh;overflow:auto;"></div>
 </div>
 
 <script>
@@ -483,10 +541,10 @@ function refrescarImagenes() {
 }
 
 // ═══════════════ NAVEGACIÓN ═══════════════
-const VISTAS = ['inicio', 'esencias', 'detalle', 'pedido', 'listo'];
+const VISTAS = ['inicio', 'esencias', 'detalle', 'pedido', 'listo', 'cuenta'];
 function mostrarVista(v, extra, push) {
   VISTAS.forEach(x => $('v-' + x).classList.toggle('activa', x === v));
-  const navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio' }[v];
+  const navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
   document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
   $('price-bar').classList.toggle('visible', v === 'pedido');
   if (push !== false) { try { history.pushState(Object.assign({ v }, extra || {}), ''); } catch (e) {} }
@@ -499,6 +557,7 @@ window.addEventListener('popstate', ev => {
   const s = ev.state || { v: 'inicio' };
   if (s.v === 'detalle' && s.id != null) { abrirDetalle(s.id, false); return; }
   if (s.v === 'pedido' && estado.perfume) { mostrarPedido(s.paso || 1, false); return; }
+  if (s.v === 'cuenta') { if (CUENTA.token) pantMiCuenta(); else pantEntrar(); mostrarVista('cuenta', null, false); return; }
   if (s.v === 'esencias') { mostrarVista('esencias', null, false); window.scrollTo(0, scrollEsencias || 0); return; }
   mostrarVista(s.v === 'listo' ? 'inicio' : (s.v || 'inicio'), null, false);
 });
@@ -516,6 +575,8 @@ async function cargarDatos() {
     mostrarVista('inicio', null, false);
     try { history.replaceState({ v: 'inicio' }, ''); } catch (e) {}
     cargarImagenes();
+    cargarResumenComentarios().then(() => { if ($('v-detalle').classList.contains('activa') && estado.perfumeVisto) abrirDetalle(estado.perfumeVisto.id, false); });
+    iniciarSesionGuardada();
   } catch (e) {
     $('cargando').style.display = 'none';
     const el = $('error-carga');
@@ -680,6 +741,7 @@ function abrirDetalle(id, push) {
       ${momentos.length ? `<div class="bloque-t">Momento del día</div>${chipsDe(momentos, m => (/noche/.test(sinAcentos(m)) ? 'luna' : 'sol'), icoMom)}` : ''}
       ${ocasiones.length ? `<div class="bloque-t">Ocasión</div>${chipsDe(ocasiones, () => 'ocas', null)}` : ''}
       ${p.notasExtra ? `<div class="bloque-t">Descripción</div><p>${esc(p.notasExtra)}</p>` : ''}
+      ${opinionesHtml(p)}
       <div class="actions" style="justify-content:flex-start;">
         <button class="btn" onclick="iniciarPedido()">🛍️ Hacer pedido de esta esencia</button>
         <button class="btn btn-outline" onclick="volverAEsencias()">← Volver a las esencias</button>
@@ -699,9 +761,10 @@ function volEnvase(e) { return e.volumen || parseInt(String(e.categoria || '').r
 function cierreEnvase(e) { return e.cierre || (/sellad/i.test(e.categoria || '') ? 'Sellado' : 'Rosca'); }
 function envaseElegido() { return estado.envaseId == null ? null : DATA.envases.find(e => String(e.id) === String(estado.envaseId)); }
 
-function iniciarPedido() {
+function iniciarPedido(omitirInvitacion) {
   const p = estado.perfumeVisto;
   if (!p) return;
+  if (!omitirInvitacion && !CUENTA.token && !invitacionMostrada) { invitacionMostrada = true; abrirInvitacion(1); return; }
   if (!estado.perfume || String(estado.perfume.id) !== String(p.id)) {
     const previo = estado;
     estado = nuevoEstado();
@@ -737,7 +800,7 @@ function mostrarPedido(paso, push) {
   $('pedido-recordatorio').innerHTML = `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
   if (paso === 1) mostrarSubEnvase();
   if (paso === 2) { renderCajas(); renderExtras(); }
-  if (paso === 3) renderResumen();
+  if (paso === 3) { renderResumen(); prepararPaso3(); }
   actualizarBotonesPrecio();
   mostrarVista('pedido', { paso }, push);
   actualizarBarraVisible();
@@ -944,7 +1007,12 @@ function mostrarAvisoPedido(t) { const a = $('aviso-pedido'); a.style.display = 
 async function enviarSolicitud() {
   if (enviando) return;
   const nombre = $('c-nombre').value.trim(), contacto = $('c-contacto').value.trim(), lugar = $('c-lugar').value.trim();
-  if (!nombre || !contacto || !lugar) { mostrarAvisoPedido('Por favor completa tu nombre, tu contacto y dónde prefieres recibirlo.'); return; }
+  const email = $('c-email').value.trim(), tipoC = $('c-tipo').value;
+  if (nombre.split(/\s+/).filter(Boolean).length < 2) { mostrarAvisoPedido('Escribe tu primer nombre y tu primer apellido.'); return; }
+  if (!contacto) { mostrarAvisoPedido('Necesitamos un teléfono, WhatsApp o correo para contactarte.'); return; }
+  if (tipoC === 'Email' ? !emailOk(contacto) : soloDig(contacto).length < 8) { mostrarAvisoPedido(tipoC === 'Email' ? 'Revisa tu correo: parece incompleto.' : 'Revisa tu número: parece incompleto.'); return; }
+  if (!lugar) { mostrarAvisoPedido('Cuéntanos dónde prefieres recibirlo.'); return; }
+  if (email && !emailOk(email)) { mostrarAvisoPedido('Revisa el correo opcional: parece incompleto.'); return; }
   mostrarAvisoPedido('');
   enviando = true;
   const btn = $('btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
@@ -956,7 +1024,9 @@ async function enviarSolicitud() {
     envaseId: e ? e.id : null, envaseNombre: nombreEnvaseTexto(), envasePropio: estado.propio ? estado.propio.cierre : '',
     incluyeCaja: !!caja, cajaId: caja ? caja.id : null, cajaNombre: caja ? caja.nombre : '',
     extras: estado.extras, precioTotal: estado.precioTotal, notas: $('c-notas').value.trim(),
+    email: email,
   };
+  if (CUENTA.token) payload.token = CUENTA.token;   // el servidor lo valida; nunca se guarda ni se manda a Kike
   // Misma clave en cada reintento mientras el contenido no cambie → el servidor nunca guarda dos veces lo mismo.
   payload.claveSolicitud = sesionEnvioId + '-' + huellaTexto(JSON.stringify(payload));
   try {
@@ -969,6 +1039,7 @@ async function enviarSolicitud() {
     $('btn-conf-mail').style.display = DATA.emailContacto ? '' : 'none';
     sesionEnvioId = idSesionEnvio();       // el próximo pedido empezará con una clave nueva
     $('c-notas').value = '';               // las notas eran de este pedido; el contacto se conserva para el siguiente
+    $('listo-cuenta').innerHTML = CUENTA.token ? '<div class="banda-cuenta ok">✔ Tu pedido quedó ligado a tu cuenta.</div>' : '<div class="banda-cuenta"><span>💡 Crea tu cuenta para llevar tus puntos y tu historial.</span><button class="btn btn-mini" onclick="irACuenta()">Mi cuenta</button></div>';
     mostrarVista('listo'); window.scrollTo(0, 0);
   } catch (err) {
     mostrarAvisoPedido('No pudimos enviar tu solicitud por la conexión. No se perdió nada: toca “Enviar mi solicitud” otra vez.');
@@ -986,26 +1057,518 @@ function confirmarPorEmail() {
   window.location.href = 'mailto:' + DATA.emailContacto + '?subject=' + encodeURIComponent('Nueva solicitud desde la Vitrina — My Parfum SV') + '&body=' + encodeURIComponent(textoPedido('Hola, acabo de enviar una solicitud desde la Vitrina:'));
 }
 
-// ═══════════════ MODAL: PUNTOS ═══════════════
-function abrirModalLealtad() { $('modal-lealtad').classList.add('open'); setTimeout(() => $('lealtad-telefono').focus(), 50); }
-function cerrarModalLealtad() { $('modal-lealtad').classList.remove('open'); }
-async function consultarLealtad() {
-  const id = $('lealtad-telefono').value.trim();
-  const el = $('lealtad-resultado');
-  if (!id) { el.textContent = 'Escribe tu teléfono o correo.'; return; }
-  el.textContent = 'Consultando…';
-  try {
-    const data = await pedirJson(APPS_SCRIPT_URL + '?action=lealtad&identificador=' + encodeURIComponent(id), null, { intentos: 2, esperas: [1500] });
-    if (data.error) { el.textContent = data.error; return; }
-    if (!data.encontrado) { el.textContent = 'No encontramos ese dato. Verifica que sea el mismo teléfono o correo que nos diste antes.'; return; }
-    let html = `Ciclo #${esc(data.ciclo)} — <strong>${esc(data.saldoCiclo)} pts</strong> vigentes.`;
-    if (data.proximoPremio) html += `<br>Próximo premio: ${esc(data.proximoPremio.nombre)} (${esc(data.proximoPremio.umbral)} pts)`;
-    if (data.premiosPendientes && data.premiosPendientes.length) html += `<br><br>🎁 ¡Ya calificas para: ${data.premiosPendientes.map(x => esc(x.nombre)).join(', ')}! Te lo entregaremos pronto.`;
-    el.innerHTML = html;
-  } catch (e) { el.textContent = 'No se pudo consultar en este momento.'; }
+// ═══════════════ CUENTA DE CLIENTE (V7) ═══════════════
+// Entrar con correo + PIN de 4 números. El PIN y los códigos viajan solo en el cuerpo (POST), nunca en la dirección web.
+const SESION_KEY = 'p27_cuenta_v1';
+let CUENTA = { token: '', perfil: null };
+let destinoLogin = null, invitacionMostrada = false, COMPRAS = [], COMENT_RESUMEN = null, PERMISO = '', ESTRELLAS = null;
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fechaBonita(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${+m[3]} ${MESES[+m[2] - 1]} ${m[1]}` : ''; }
+function primerNombreDe(s) { const t = String(s || '').trim().split(/\s+/)[0] || ''; return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+function estrellasHtml(n) { const k = Math.max(0, Math.min(5, Math.round(n || 0))); return `<span class="estrellas" aria-label="${k} de 5 estrellas">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span>`; }
+const soloDig = s => String(s || '').replace(/\D/g, '');
+const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').replace(/\s+/g, ''));
+const ATTR_EMAIL = 'type="email" autocapitalize="off" autocomplete="email" spellcheck="false" inputmode="email"';
+const ATTR_PIN = 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="this.value=this.value.replace(/\\D/g,\'\')"';
+
+// ── Sesión guardada en el dispositivo ──
+function leerSesionGuardada() {
+  for (const st of ['localStorage', 'sessionStorage']) {
+    try { const raw = window[st].getItem(SESION_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.token) return o; } } catch (e) {}
+  }
+  return null;
+}
+function guardarSesion(token, perfil, mantener) {
+  CUENTA = { token, perfil };
+  try { localStorage.removeItem(SESION_KEY); sessionStorage.removeItem(SESION_KEY); } catch (e) {}
+  try { (mantener ? localStorage : sessionStorage).setItem(SESION_KEY, JSON.stringify({ token, perfil, mantener: !!mantener })); } catch (e) {}
+  pintarNavCuenta();
+}
+function borrarSesionLocal() {
+  CUENTA = { token: '', perfil: null };
+  try { localStorage.removeItem(SESION_KEY); sessionStorage.removeItem(SESION_KEY); } catch (e) {}
+  pintarNavCuenta();
+}
+function pintarNavCuenta() {
+  const b = $('nav-cuenta'); if (!b) return;
+  const n = CUENTA.perfil ? primerNombreDe(CUENTA.perfil.nombre) : '';
+  b.textContent = '👤 ' + (CUENTA.token ? (n || 'Mi cuenta') : 'Mi cuenta');
+}
+async function iniciarSesionGuardada() {
+  const g = leerSesionGuardada();
+  if (!g) { pintarNavCuenta(); return; }
+  CUENTA = { token: g.token, perfil: g.perfil || null };
+  pintarNavCuenta();
+  try {   // se valida en silencio; si venció, se limpia
+    const r = await api('cuentaSesion', { token: g.token }, { intentos: 2 });
+    if (r.ok) { guardarSesion(g.token, r.perfil, g.mantener); }
+    else if (r.sesionVencida) borrarSesionLocal();
+  } catch (e) { /* sin conexión: se conserva y se vuelve a validar al usarla */ }
 }
 
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarModalLealtad(); });
+// ── Red ──
+function api(action, body, opts) {
+  opts = opts || {};
+  return pedirJson(APPS_SCRIPT_URL + '?action=' + action, { method: 'POST', body: JSON.stringify(body || {}) },
+    { intentos: opts.intentos || 1, esperas: [1500], timeoutMs: 40000, validar: x => x && typeof x === 'object' });
+}
+const ERR_RED = 'No pudimos conectar. Revisa tu internet e inténtalo otra vez.';
+function msg(texto, tipo) { const el = $('cuenta-msg'); if (el) el.innerHTML = texto ? `<div class="msg ${tipo || 'error'}">${esc(texto)}</div>` : ''; }
+function ocupado(btnId, on, texto) { const b = $(btnId); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = texto || 'Un momento…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = on; }
+function enter(fn) { return `onkeydown="if(event.key==='Enter'){${fn}}"`; }
+function pintarCuenta(html) { $('cuenta-contenido').innerHTML = html; }
+function waLink(texto) { return DATA.whatsappNumero ? `https://wa.me/${DATA.whatsappNumero}?text=${encodeURIComponent(texto)}` : ''; }
+
+// ── Navegación a la cuenta ──
+function irACuenta() {
+  if (CUENTA.token) pantMiCuenta(); else pantEntrar();
+  mostrarVista('cuenta'); window.scrollTo(0, 0);
+}
+function finDeLogin() {
+  const d = destinoLogin; destinoLogin = null;
+  if (d && d.tipo === 'pedido') {
+    if (estado.perfume && d.paso === 3) { mostrarPedido(3); return; }
+    if (estado.perfumeVisto) { iniciarPedido(true); return; }
+  }
+  pantMiCuenta();
+}
+
+// ── Pantalla: entrar ──
+function pantEntrar(aviso, tipoAviso) {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>👤 Mi cuenta</h2>
+    <p>Entra para ver tus compras, tus puntos y dejar tu opinión. Si prefieres, puedes seguir pidiendo sin cuenta.</p>
+    <div id="cuenta-msg">${aviso ? `<div class="msg ${tipoAviso || 'info'}">${esc(aviso)}</div>` : ''}</div>
+    <div class="campo"><label for="ce-email">Correo</label><input id="ce-email" ${ATTR_EMAIL} placeholder="tucorreo@ejemplo.com"></div>
+    <div class="campo"><label for="ce-pin">PIN de 4 números</label><input id="ce-pin" class="pin-in" ${ATTR_PIN} autocomplete="current-password" placeholder="••••" ${enter('cuentaEntrar()')}></div>
+    <label class="chk"><input type="checkbox" id="ce-mantener" checked> Mantener sesión en este dispositivo</label>
+    <button id="btn-entrar" class="btn" style="width:100%" onclick="cuentaEntrar()">Entrar</button>
+    <div class="links-cuenta">
+      <button class="btn-link" onclick="pantCrear1()">Crear cuenta</button>
+      <button class="btn-link" onclick="pantOlvidePin1()">Olvidé mi PIN</button>
+      <button class="btn-link" onclick="pantOlvideCorreo()">Olvidé mi correo</button>
+    </div>
+    <hr class="sep">
+    <div style="font-weight:700;margin-bottom:6px;">¿No tienes cuenta?</div>
+    <button class="btn btn-outline" style="width:100%" onclick="pantPuntosTel()">🎁 Consultar mis puntos con mi teléfono</button>
+    <small style="color:var(--muted);display:block;margin-top:6px;">Solo para clientes sin cuenta. Funciona si ya hiciste una compra con ese número.</small>
+  </div>`);
+}
+async function cuentaEntrar() {
+  const email = $('ce-email').value.trim(), pin = $('ce-pin').value, mantener = $('ce-mantener').checked;
+  if (!emailOk(email)) { msg('Escribe tu correo completo.'); return; }
+  if (!/^\d{4}$/.test(pin)) { msg('Tu PIN tiene 4 números.'); return; }
+  msg(''); ocupado('btn-entrar', true, 'Entrando…');
+  try {
+    const r = await api('cuentaLogin', { email, pin, mantener });
+    if (r.ok) { guardarSesion(r.token, r.perfil, mantener); finDeLogin(); return; }
+    msg(r.error || 'No pudimos entrar.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-entrar', false);
+}
+
+// ── Crear cuenta: 1) correo → 2) código → 3) PIN, teléfono y nombre ──
+function pantCrear1(emailPrevio) {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>✨ Crear mi cuenta</h2>
+    <p>Primero confirmamos que el correo es tuyo: te enviamos un código de 6 números (revisa también la carpeta de spam).</p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="cc-email">Tu correo</label><input id="cc-email" ${ATTR_EMAIL} placeholder="tucorreo@ejemplo.com" value="${esc(emailPrevio || '')}" ${enter('cuentaEnviarCodigo()')}></div>
+    <button id="btn-cod" class="btn" style="width:100%" onclick="cuentaEnviarCodigo()">Enviarme el código</button>
+    <div class="links-cuenta"><button class="btn-link" onclick="pantEntrar()">← Ya tengo cuenta</button></div>
+  </div>`);
+}
+async function cuentaEnviarCodigo() {
+  const email = $('cc-email').value.trim();
+  if (!emailOk(email)) { msg('Escribe un correo válido.'); return; }
+  msg(''); ocupado('btn-cod', true, 'Enviando…');
+  try {
+    const r = await api('cuentaCrear', { email });
+    if (r.ok) { pantCrear2(email); return; }
+    msg(r.error || 'No pudimos enviar el código.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-cod', false);
+}
+function pantCrear2(email, aviso) {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>📬 Revisa tu correo</h2>
+    <p>Enviamos un código a <b>${esc(email)}</b>. Dura 10 minutos y sirve una sola vez.</p>
+    <div id="cuenta-msg">${aviso ? `<div class="msg ok">${esc(aviso)}</div>` : ''}</div>
+    <div class="campo"><label for="cc-cod">Código de 6 números</label><input id="cc-cod" class="cod-in" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" oninput="this.value=this.value.replace(/\\D/g,'')" ${enter(`cuentaVerificarCodigo('${esc(email)}')`)}></div>
+    <button id="btn-ver" class="btn" style="width:100%" onclick="cuentaVerificarCodigo('${esc(email)}')">Verificar</button>
+    <div class="links-cuenta">
+      <button class="btn-link" onclick="reenviarCodigoCrear('${esc(email)}')">Reenviar código</button>
+      <button class="btn-link" onclick="pantCrear1('${esc(email)}')">Cambiar correo</button>
+    </div>
+  </div>`);
+}
+async function reenviarCodigoCrear(email) {
+  try {
+    const r = await api('cuentaCrear', { email });
+    if (r.ok) msg('Te enviamos otro código.', 'ok'); else msg(r.error || 'No pudimos enviarlo.');
+  } catch (e) { msg(ERR_RED); }
+}
+async function cuentaVerificarCodigo(email) {
+  const codigo = $('cc-cod').value;
+  if (codigo.length !== 6) { msg('El código tiene 6 números.'); return; }
+  msg(''); ocupado('btn-ver', true, 'Verificando…');
+  try {
+    const r = await api('cuentaVerificar', { email, codigo });
+    if (r.ok) { PERMISO = r.permiso; pantCrear3(email); return; }
+    msg(r.error || 'Código incorrecto.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-ver', false);
+}
+function pantCrear3(email) {
+  const nombrePrevio = ($('c-nombre') && $('c-nombre').value.trim()) || '';
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>🔐 Elige tu PIN</h2>
+    <p>✔ Correo confirmado: <b>${esc(email)}</b></p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="cr-nombre">Primer nombre y primer apellido</label><input id="cr-nombre" placeholder="Ej.: María López" autocomplete="name" value="${esc(nombrePrevio)}"></div>
+    <div class="campo"><label for="cr-pin">PIN de 4 números</label><input id="cr-pin" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
+    <div class="campo"><label for="cr-pin2">Repite tu PIN</label><input id="cr-pin2" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
+    <div class="campo"><label for="cr-tel">Teléfono o WhatsApp</label><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000"><small>Lo usamos para ayudarte a recuperar tu cuenta si olvidas tu correo.</small></div>
+    <label class="chk"><input type="checkbox" id="cr-mantener" checked> Mantener sesión en este dispositivo</label>
+    <div class="msg info" style="font-size:13px;">🔒 Guardamos tu correo, tu teléfono y tus compras para mostrarte tu historial y tus puntos. Tu PIN nadie lo puede ver. Puedes eliminar tu cuenta cuando quieras desde “Mi cuenta”.</div>
+    <button id="btn-reg" class="btn" style="width:100%" onclick="cuentaRegistrarFinal('${esc(email)}')">Crear mi cuenta</button>
+  </div>`);
+}
+async function cuentaRegistrarFinal(email) {
+  const nombre = $('cr-nombre').value.trim(), pin = $('cr-pin').value, pin2 = $('cr-pin2').value, tel = $('cr-tel').value.trim(), mantener = $('cr-mantener').checked;
+  if (nombre.split(/\s+/).filter(Boolean).length < 2) { msg('Escribe tu primer nombre y tu primer apellido.'); return; }
+  if (!/^\d{4}$/.test(pin)) { msg('Tu PIN debe tener exactamente 4 números.'); return; }
+  if (pin !== pin2) { msg('Los dos PIN no coinciden.'); return; }
+  if (soloDig(tel).length < 8) { msg('Escribe un teléfono o WhatsApp válido.'); return; }
+  msg(''); ocupado('btn-reg', true, 'Creando…');
+  try {
+    const r = await api('cuentaRegistrar', { email, permiso: PERMISO, pin, telefono: tel, nombre, mantener });
+    if (r.ok) { PERMISO = ''; guardarSesion(r.token, r.perfil, mantener); finDeLogin(); return; }
+    if (r.reiniciar) { pantCrear1(email); setTimeout(() => msg(r.error), 0); return; }
+    msg(r.error || 'No pudimos crear la cuenta.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-reg', false);
+}
+
+// ── Olvidé mi PIN ──
+function pantOlvidePin1(emailPrevio) {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>🔑 Olvidé mi PIN</h2>
+    <p>Escribe el correo de tu cuenta y te enviamos un código para crear un PIN nuevo.</p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="op-email">Tu correo</label><input id="op-email" ${ATTR_EMAIL} placeholder="tucorreo@ejemplo.com" value="${esc(emailPrevio || '')}" ${enter('pinEnviarCodigo()')}></div>
+    <button id="btn-opc" class="btn" style="width:100%" onclick="pinEnviarCodigo()">Enviarme el código</button>
+    <div class="links-cuenta"><button class="btn-link" onclick="pantEntrar()">← Volver</button><button class="btn-link" onclick="pantOlvideCorreo()">Olvidé mi correo</button></div>
+  </div>`);
+}
+async function pinEnviarCodigo() {
+  const email = $('op-email').value.trim();
+  if (!emailOk(email)) { msg('Escribe un correo válido.'); return; }
+  msg(''); ocupado('btn-opc', true, 'Enviando…');
+  try {
+    const r = await api('cuentaOlvidePin', { email });
+    if (r.ok) { pantOlvidePin2(email); return; }
+    msg(r.error || 'No pudimos enviar el código.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-opc', false);
+}
+function pantOlvidePin2(email) {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>📬 Código y PIN nuevo</h2>
+    <p>Si <b>${esc(email)}</b> tiene cuenta, ya le enviamos un código de 6 números (dura 10 minutos).</p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="op-cod">Código</label><input id="op-cod" class="cod-in" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+    <div class="campo"><label for="op-pin">PIN nuevo (4 números)</label><input id="op-pin" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
+    <div class="campo"><label for="op-pin2">Repite el PIN nuevo</label><input id="op-pin2" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
+    <button id="btn-cp" class="btn" style="width:100%" onclick="pinCambiar('${esc(email)}')">Guardar PIN nuevo</button>
+    <div class="links-cuenta"><button class="btn-link" onclick="pantOlvidePin1('${esc(email)}')">Pedir otro código</button></div>
+  </div>`);
+}
+async function pinCambiar(email) {
+  const codigo = $('op-cod').value, pin = $('op-pin').value, pin2 = $('op-pin2').value;
+  if (codigo.length !== 6) { msg('El código tiene 6 números.'); return; }
+  if (!/^\d{4}$/.test(pin)) { msg('El PIN debe tener exactamente 4 números.'); return; }
+  if (pin !== pin2) { msg('Los dos PIN no coinciden.'); return; }
+  msg(''); ocupado('btn-cp', true, 'Guardando…');
+  try {
+    const r = await api('cuentaCambiarPin', { email, codigo, pinNuevo: pin });
+    if (r.ok) { pantEntrar('Listo, tu PIN fue cambiado. Ya puedes entrar.', 'ok'); setTimeout(() => { const e = $('ce-email'); if (e) e.value = email; }, 0); return; }
+    msg(r.error || 'No pudimos cambiar el PIN.');
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-cp', false);
+}
+
+// ── Olvidé mi correo (con el teléfono dado al crear la cuenta) ──
+function pantOlvideCorreo() {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>📧 Olvidé mi correo</h2>
+    <p>Escribe el teléfono o WhatsApp que diste al crear tu cuenta y te mostramos una pista de tu correo.</p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="oc-tel">Teléfono o WhatsApp</label><input id="oc-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000" ${enter('buscarPistaCorreo()')}></div>
+    <button id="btn-pista" class="btn" style="width:100%" onclick="buscarPistaCorreo()">Buscar mi correo</button>
+    <div id="pista-res"></div>
+    <div class="links-cuenta"><button class="btn-link" onclick="pantEntrar()">← Volver</button></div>
+  </div>`);
+}
+async function buscarPistaCorreo() {
+  const tel = $('oc-tel').value.trim();
+  if (soloDig(tel).length < 8) { msg('Escribe un teléfono válido.'); return; }
+  msg(''); ocupado('btn-pista', true, 'Buscando…');
+  try {
+    const r = await api('cuentaPistaCorreo', { telefono: tel });
+    if (r.error) msg(r.error);
+    else if (r.pistas && r.pistas.length) {
+      $('pista-res').innerHTML = `<div class="msg ok" style="margin-top:14px;">Tu cuenta usa: ${r.pistas.map(p => `<b>${esc(p)}</b>`).join(' · ')}</div>
+        <button class="btn btn-outline" style="width:100%" onclick="pantOlvidePin1()">Ya sé cuál es: olvidé mi PIN</button>
+        <button class="btn-link" onclick="pantEntrar()">Ya me acordé: entrar</button>`;
+    } else {
+      const wa = waLink('Hola, no recuerdo el correo de mi cuenta de My Parfum SV. Mi teléfono es ' + tel + '.');
+      $('pista-res').innerHTML = `<div class="msg error" style="margin-top:14px;">No encontramos una cuenta con ese teléfono.</div>${wa ? `<a class="btn btn-wa" style="width:100%" target="_blank" rel="noopener" href="${wa}">💬 Escríbele a Kike por WhatsApp</a>` : ''}`;
+    }
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-pista', false);
+}
+
+// ── Consultar puntos SIN cuenta (solo teléfono) ──
+function pantPuntosTel() {
+  pintarCuenta(`<div class="cuenta-card">
+    <h2>🎁 Mis puntos con mi teléfono</h2>
+    <p>Para clientes sin cuenta. Escribe el teléfono o WhatsApp con el que hiciste tus compras.</p>
+    <div id="cuenta-msg"></div>
+    <div class="campo"><label for="pt-tel">Teléfono o WhatsApp</label><input id="pt-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000" ${enter('consultarPuntosTel()')}></div>
+    <button id="btn-pt" class="btn" style="width:100%" onclick="consultarPuntosTel()">Consultar</button>
+    <div id="pt-res"></div>
+    <div class="links-cuenta"><button class="btn-link" onclick="pantEntrar()">← Volver</button><button class="btn-link" onclick="pantCrear1()">Crear cuenta</button></div>
+  </div>`);
+}
+async function consultarPuntosTel() {
+  const tel = $('pt-tel').value.trim();
+  if (soloDig(tel).length < 8) { msg('Escribe un teléfono válido.'); return; }
+  msg(''); $('pt-res').innerHTML = ''; ocupado('btn-pt', true, 'Consultando…');
+  try {
+    const r = await api('lealtadTelefono', { telefono: tel }, { intentos: 2 });
+    if (r.error) msg(r.error);
+    else if (!r.encontrado) $('pt-res').innerHTML = `<div class="msg info" style="margin-top:14px;">${esc(r.mensaje || 'Aún no has registrado una compra bajo este número.')}</div>`;
+    else if (r.tieneCuenta) $('pt-res').innerHTML = `<div class="msg info" style="margin-top:14px;">🔐 ${esc(r.mensaje)}</div>
+      <button class="btn" style="width:100%" onclick="pantEntrar()">Iniciar sesión</button>
+      <div class="links-cuenta"><button class="btn-link" onclick="pantOlvidePin1()">Olvidé mi PIN</button><button class="btn-link" onclick="pantOlvideCorreo()">Olvidé mi correo</button></div>`;
+    else {
+      let h = `<div class="resultado"><b>${esc(r.saldoCiclo)} puntos</b> vigentes · ciclo #${esc(r.ciclo)}`;
+      if (r.proximoPremio) h += `<br>Próximo premio: ${esc(r.proximoPremio.nombre)} (${esc(r.proximoPremio.umbral)} pts)`;
+      if (r.primerVencimiento) h += `<br>⏳ Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, compra del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.`;
+      if (r.premiosPendientes && r.premiosPendientes.length) h += `<br><br>🎁 ¡Ya calificas para: ${r.premiosPendientes.map(x => esc(x.nombre)).join(', ')}! Te lo entregaremos pronto.`;
+      h += '</div><div class="msg info" style="margin-top:10px;font-size:13px;">Con una cuenta verás también tu historial de compras y la barra de premios.</div>';
+      $('pt-res').innerHTML = h;
+    }
+  } catch (e) { msg(ERR_RED); }
+  ocupado('btn-pt', false);
+}
+
+// ── Mi cuenta: puntos + compras ──
+async function pantMiCuenta() {
+  const p = CUENTA.perfil || {};
+  pintarCuenta(`<div class="cuenta-card ancha">
+    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div>
+      <button class="btn btn-outline btn-mini" onclick="cerrarSesion()">Cerrar sesión</button></div>
+    <div id="cuenta-msg"></div>
+    <div class="cargando-pantalla" style="padding:30px 0;"><div class="spinner"></div><div>Cargando tu cuenta…</div></div></div>`);
+  let pts, his;
+  try { [pts, his] = await Promise.all([api('cuentaPuntos', { token: CUENTA.token }, { intentos: 2 }), api('cuentaHistorial', { token: CUENTA.token }, { intentos: 2 })]); }
+  catch (e) { const sp = $('cuenta-contenido').querySelector('.cargando-pantalla'); if (sp) sp.innerHTML = ERR_RED + '<br><button class="btn-link" onclick="pantMiCuenta()">Reintentar</button>'; return; }
+  if ((pts && pts.sesionVencida) || (his && his.sesionVencida)) { borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return; }
+  COMPRAS = (his && his.compras) || [];
+  let html = `<div class="cuenta-card ancha">
+    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div>
+      <button class="btn btn-outline btn-mini" onclick="cerrarSesion()">Cerrar sesión</button></div>`;
+  if (!pts.vinculado) {
+    const wa = waLink('Hola, ya tengo cuenta en My Parfum SV con el correo ' + (p.email || '') + ' y quiero vincular mis compras anteriores. Mi nombre es ' + (p.nombre || '') + '.');
+    html += `<div class="msg info">Todavía no tenemos compras ligadas a tu correo. Cuando hagas tu primer pedido con tu cuenta, aparecerá aquí. Si ya compraste antes con tu teléfono, pídele a Kike que vincule tus compras.</div>${wa ? `<a class="btn btn-wa btn-mini" target="_blank" rel="noopener" href="${wa}">💬 Vincular mis compras por WhatsApp</a>` : ''}`;
+  } else html += htmlPuntos(pts);
+  html += '</div>';
+  if (pts.vinculado) html += `<div class="cuenta-card ancha"><h2>🛍️ Mis compras</h2>${COMPRAS.length ? COMPRAS.map((c, i) => htmlCompra(c, i)).join('') : '<p>Aún no tienes compras registradas.</p>'}</div>`;
+  html += `<div class="cuenta-card ancha"><h3>🔒 Tu privacidad</h3><p style="font-size:14px;">Guardamos tu correo, tu teléfono y tus compras solo para mostrarte tu historial y tus puntos. No mostramos tus datos a otros clientes.</p>
+    <button class="btn-link" style="color:#B4324F" onclick="pedirEliminarCuenta()">Eliminar mi cuenta</button></div>`;
+  pintarCuenta(html);
+}
+function htmlPuntos(r) {
+  const pct = Math.max(0, Math.min(100, (r.saldoCiclo / 150) * 100));
+  const bub = Math.max(4, Math.min(96, pct));
+  const marcas = (r.umbrales || []).map(u => {
+    const b = (u.umbral / 150) * 100;
+    return `<div class="pts-linea" style="bottom:calc(${b}% - 1.5px)"></div>`;
+  }).join('');
+  const etiquetas = (r.umbrales || []).map(u => `<div class="pts-marca ${u.alcanzado ? 'logrado' : ''}" style="bottom:${(u.umbral / 150) * 100}%"><b>${u.alcanzado ? '✅ ' : '🎁 '}${u.umbral} pts</b><span class="sub">${esc(u.nombre)}</span></div>`).join('');
+  let h = `<h2>🎁 Mis puntos</h2><p style="margin-bottom:0">Ciclo #${esc(r.ciclo)} · 1 punto por cada $1 de compra (los regalos no suman). Los puntos duran 2 años.</p>
+  <div class="pts-layout">
+    <div class="pts-izq"><div class="pts-actual" style="bottom:${bub}%">${esc(r.saldoCiclo)} pts</div></div>
+    <div class="pts-barra" role="img" aria-label="${esc(r.saldoCiclo)} puntos de 150"><div class="pts-relleno" style="height:${pct}%"></div>${marcas}</div>
+    <div class="pts-der">${etiquetas}<div class="pts-cero">0</div></div>
+  </div>`;
+  if (r.proximoPremio) h += `<p>Te faltan <b>${esc(r.proximoPremio.umbral - r.saldoCiclo > 0 ? r.proximoPremio.umbral - r.saldoCiclo : 0)}</b> puntos para: ${esc(r.proximoPremio.nombre)}.</p>`;
+  if (r.primerVencimiento) h += `<div class="msg info">⏳ Cada compra vence a los 2 años de su fecha, empezando por la más antigua. Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, compra del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.</div>`;
+  if ((r.vencimientos || []).length > 1) h += `<details style="margin:0 0 12px;"><summary style="cursor:pointer;color:var(--blue);font-weight:600;">Ver cuándo vence cada compra</summary>${r.vencimientos.map(v => `<div class="res-fila"><span>Compra del ${esc(fechaBonita(v.fechaCompra))} · ${esc(v.puntos)} pts</span><b>vence ${esc(fechaBonita(v.vence))}</b></div>`).join('')}</details>`;
+  h += '<div class="bloque-t">Premios</div>';
+  if ((r.premios || []).length) h += r.premios.map(x => `<div class="premio-fila ${x.entregado ? '' : 'pend'}"><span class="ico">${x.entregado ? '🎁' : '⏳'}</span><div><b>${esc(x.nombre)}</b> <span style="color:var(--muted)">(${esc(x.umbral)} pts · ciclo #${esc(x.ciclo)})</span><br>Alcanzado el ${esc(fechaBonita(x.alcanzadoEl))} · ${x.entregado ? 'entregado' + (x.entregadoEl ? ' el ' + esc(fechaBonita(x.entregadoEl)) : '') : '<b>pendiente de entrega</b>'}</div></div>`).join('');
+  else h += '<p style="font-size:14px;">Todavía no alcanzas tu primer premio (30 pts). ¡Vas bien!</p>';
+  return h;
+}
+function htmlCompra(c, i) {
+  const foto = c.envaseId != null ? imgTag('envases', c.envaseId, '', c.envaseNombre) : '🧴';
+  const dis = c.disenador ? ` · ${esc(c.disenador)}` : '';
+  const vol = c.presentacion ? esc(c.presentacion) : (c.volumen ? c.volumen + ' ml' : '');
+  const precio = c.esRegalo ? '🎁 Regalo (no suma puntos)' : fmt(c.precio);
+  const acc = [];
+  if (c.catalogoId != null) acc.push(`<button class="btn btn-mini" onclick="volverAPedir(${i})">🔁 Volver a pedir este perfume</button>`);
+  if (c.puedeComentar) acc.push(`<button class="btn btn-outline btn-mini" onclick="abrirComentar(${i})">${c.comentario ? '✏️ Editar mi opinión' : '⭐ Opinar'}</button>`);
+  return `<div class="compra"><div class="compra-foto">${foto}</div><div class="compra-info">
+    <div class="n">${esc(c.esencia)}<span style="font-weight:400;color:var(--muted)">${dis}</span></div>
+    <div class="d">${vol}${c.envaseNombre ? ' · Envase: ' + esc(c.envaseNombre) : ''}</div>
+    <div class="d">${esc(fechaBonita(c.fecha))}${c.hora ? ' · ' + esc(c.hora) : ''}</div>
+    <div class="p">${precio}</div>
+    ${c.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(c.comentario.estrellas)}</div>` : ''}
+    ${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div></div>`;
+}
+function volverAPedir(i) {
+  const c = COMPRAS[i]; const p = c && buscarPerfume(c.catalogoId);
+  if (!p) { alert('Este perfume ya no está disponible en el catálogo.'); return; }
+  estado = nuevoEstado();   // pedido nuevo: vuelve a elegir si trae su envase o escoge uno del catálogo
+  estado.perfumeVisto = p;
+  iniciarPedido(true);
+}
+async function cerrarSesion() {
+  const t = CUENTA.token; borrarSesionLocal();
+  pantEntrar('Cerraste sesión.', 'info');
+  try { await api('cuentaCerrar', { token: t }); } catch (e) {}
+}
+
+// ── Eliminar cuenta ──
+function pedirEliminarCuenta() {
+  abrirModalGen(`<h2>Eliminar mi cuenta</h2><p>Se borran tu cuenta, tu sesión y tus opiniones. Tus compras pasadas quedan en el registro de Kike, pero ya no tendrás acceso en línea. Esto no se puede deshacer.</p>
+    <div id="modal-msg"></div>
+    <div class="campo"><label for="el-pin">Escribe tu PIN para confirmar</label><input id="el-pin" class="pin-in" ${ATTR_PIN} placeholder="••••"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-el" class="btn btn-mini" style="background:#D6455F" onclick="confirmarEliminarCuenta()">Eliminar</button></div>`);
+}
+async function confirmarEliminarCuenta() {
+  const pin = $('el-pin').value;
+  if (!/^\d{4}$/.test(pin)) { $('modal-msg').innerHTML = '<div class="msg error">Escribe tu PIN de 4 números.</div>'; return; }
+  ocupado('btn-el', true, 'Eliminando…');
+  try {
+    const r = await api('cuentaEliminar', { token: CUENTA.token, pin });
+    if (r.ok) { cerrarModalGen(); borrarSesionLocal(); pantEntrar('Tu cuenta fue eliminada.', 'ok'); return; }
+    if (r.sesionVencida) { cerrarModalGen(); borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return; }
+    $('modal-msg').innerHTML = `<div class="msg error">${esc(r.error || 'No pudimos eliminarla.')}</div>`;
+  } catch (e) { $('modal-msg').innerHTML = `<div class="msg error">${ERR_RED}</div>`; }
+  ocupado('btn-el', false);
+}
+
+// ── Modal general ──
+function abrirModalGen(html) { $('modal-gen-in').innerHTML = html; $('modal-gen').classList.add('open'); }
+function cerrarModalGen() { $('modal-gen').classList.remove('open'); }
+
+// ── Invitación a iniciar sesión al empezar un pedido ──
+function abrirInvitacion(paso) {
+  abrirModalGen(`<h2>👤 ¿Quieres iniciar sesión?</h2>
+    <p>Con tu cuenta guardamos tus compras y tus puntos, y tus datos se llenan solos. Si prefieres, puedes pedir sin cuenta.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn" onclick="invitacionEntrar(${paso || 1})">Entrar o crear cuenta</button>
+      <button class="btn btn-outline" onclick="invitacionSeguir()">Seguir sin cuenta</button>
+    </div>
+    <small style="color:var(--muted);display:block;margin-top:10px;">Sin cuenta, Kike llevará tus puntos a mano con tu nombre y teléfono.</small>`);
+}
+function invitacionEntrar(paso) { cerrarModalGen(); destinoLogin = { tipo: 'pedido', paso }; irACuenta(); }
+function invitacionSeguir() { cerrarModalGen(); iniciarPedido(true); }
+
+// ── Pedido: datos rellenos con sesión y aviso sin sesión ──
+function prepararPaso3() {
+  const p = CUENTA.perfil, box = $('aviso-cuenta-pedido'), em = $('c-email');
+  if (CUENTA.token && p) {
+    if (!$('c-nombre').value.trim() && p.nombre) $('c-nombre').value = p.nombre;
+    if (!$('c-contacto').value.trim() && p.telefono) { $('c-tipo').value = 'WhatsApp'; $('c-contacto').value = p.telefono; ajustarCampoContacto(); }
+    em.value = p.email || ''; em.readOnly = true;
+    box.className = 'banda-cuenta ok';
+    box.innerHTML = `<span>✔ Pides con tu cuenta (${esc(p.email)}). Tu compra y tus puntos quedarán guardados.</span>`;
+  } else {
+    em.readOnly = false;
+    box.className = 'banda-cuenta';
+    box.innerHTML = `<span>💡 Si tienes cuenta, inicia sesión para guardar tus puntos y tu historial.</span><button class="btn btn-mini" onclick="destinoLogin={tipo:'pedido',paso:3};irACuenta()">Iniciar sesión</button>`;
+  }
+}
+function ajustarCampoContacto() {
+  const t = $('c-tipo').value, c = $('c-contacto');
+  if (t === 'Email') { c.placeholder = 'tucorreo@ejemplo.com'; c.type = 'email'; c.autocomplete = 'email'; c.setAttribute('autocapitalize', 'off'); c.spellcheck = false; c.inputMode = 'email'; }
+  else { c.placeholder = '7000-0000'; c.type = 'tel'; c.autocomplete = 'tel'; c.inputMode = 'tel'; }
+}
+
+// ── Opiniones ──
+async function cargarResumenComentarios() {
+  try {
+    const r = await pedirJson(APPS_SCRIPT_URL + '?action=comentarios', null, { intentos: 1, validar: x => x && x.resumen });
+    COMENT_RESUMEN = r.resumen || {};
+  } catch (e) { COMENT_RESUMEN = null; }
+}
+function opinionesHtml(p) {
+  if (COMENT_RESUMEN === null) return '';
+  const r = COMENT_RESUMEN[String(p.id)];
+  if (!r || !r.n) return `<div class="bloque-t">Opiniones de clientes</div><p style="font-size:14px;">Todavía no hay opiniones de este perfume.</p>`;
+  return `<div class="bloque-t">Opiniones de clientes</div>
+    <div>${estrellasHtml(r.promedio)} <b>${esc(r.promedio)}</b> de 5 · ${esc(r.n)} ${r.n === 1 ? 'opinión' : 'opiniones'}</div>
+    <button id="btn-ver-op" class="btn btn-outline btn-mini" style="margin-top:8px;" onclick="verComentarios('${esc(p.id)}')">💬 Ver comentarios de clientes</button>
+    <div id="op-lista"></div>`;
+}
+async function verComentarios(id) {
+  const box = $('op-lista'), btn = $('btn-ver-op');
+  if (box.dataset.abierto === '1') { box.innerHTML = ''; box.dataset.abierto = ''; btn.textContent = '💬 Ver comentarios de clientes'; return; }
+  box.innerHTML = '<p style="font-size:14px;">Cargando…</p>';
+  try {
+    const r = await pedirJson(APPS_SCRIPT_URL + '?action=comentarios&catalogoId=' + encodeURIComponent(id), null, { intentos: 2, validar: x => x && Array.isArray(x.comentarios) });
+    box.innerHTML = r.comentarios.map(c => `<div class="op-item"><span class="quien">${esc(c.nombre)}</span> ${estrellasHtml(c.estrellas)}<small>${esc(fechaBonita(c.fecha))}</small>${c.texto ? `<p>${esc(c.texto)}</p>` : ''}</div>`).join('') || '<p style="font-size:14px;">Todavía no hay comentarios.</p>';
+    box.dataset.abierto = '1'; btn.textContent = '🙈 Ocultar comentarios';
+  } catch (e) { box.innerHTML = '<p style="font-size:14px;">No pudimos cargar los comentarios ahora.</p>'; }
+}
+function abrirComentar(i) {
+  const c = COMPRAS[i]; if (!c) return;
+  ESTRELLAS = c.comentario ? c.comentario.estrellas : null;
+  abrirModalGen(`<h2>⭐ Tu opinión</h2><p><b>${esc(c.esencia)}</b></p>
+    <div class="campo"><label>¿Cómo calificas este perfume? <small>(0 = muy malo · 5 = excelente)</small></label><div class="est-sel" id="est-sel"></div><div id="est-txt" style="font-size:13px;color:var(--muted)"></div></div>
+    <div class="campo"><label for="com-texto">Tu comentario (opcional)</label><textarea id="com-texto" rows="4" maxlength="500" placeholder="¿Cómo te fue con el aroma, la duración, el envase…?">${esc(c.comentario ? c.comentario.texto : '')}</textarea><small>Máximo 500 caracteres.</small></div>
+    <label class="chk"><input type="checkbox" id="com-anonimo" ${c.comentario && c.comentario.anonimo ? 'checked' : ''}> Comentar de forma anónima</label>
+    <small style="color:var(--muted);display:block;margin:-6px 0 12px;">Si no es anónimo, solo se muestra tu primer nombre. Kike podría retirar comentarios ofensivos o fuera de contexto.</small>
+    <div id="modal-msg"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+      ${c.comentario ? `<button class="btn btn-outline btn-mini" style="color:#B4324F" onclick="borrarMiComentario(${i})">Borrar</button>` : ''}
+      <button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button>
+      <button id="btn-com" class="btn btn-mini" onclick="guardarComentario(${i})">Guardar</button></div>`);
+  pintarEstrellas();
+}
+function pintarEstrellas() {
+  const el = $('est-sel'); if (!el) return;
+  let h = `<button type="button" class="est-cero ${ESTRELLAS === 0 ? 'on' : ''}" onclick="elegirEstrellas(0)">0 · Muy malo</button>`;
+  for (let n = 1; n <= 5; n++) h += `<button type="button" class="est-btn ${ESTRELLAS != null && n <= ESTRELLAS ? 'on' : ''}" aria-label="${n} estrellas" onclick="elegirEstrellas(${n})">★</button>`;
+  el.innerHTML = h;
+  $('est-txt').textContent = ESTRELLAS == null ? 'Toca las estrellas para calificar.' : `Elegiste ${ESTRELLAS} de 5${ESTRELLAS === 5 ? ' · ¡Excelente!' : ''}`;
+}
+function elegirEstrellas(n) { ESTRELLAS = n; pintarEstrellas(); }
+async function guardarComentario(i) {
+  const c = COMPRAS[i];
+  if (ESTRELLAS == null) { $('modal-msg').innerHTML = '<div class="msg error">Elige de 0 a 5 estrellas.</div>'; return; }
+  ocupado('btn-com', true, 'Guardando…');
+  try {
+    const r = await api('cuentaComentar', { token: CUENTA.token, catalogoId: c.catalogoIdComentario, estrellas: ESTRELLAS, texto: $('com-texto').value, anonimo: $('com-anonimo').checked });
+    if (r.ok) { cerrarModalGen(); cargarResumenComentarios(); pantMiCuenta(); return; }
+    if (r.sesionVencida) { cerrarModalGen(); borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return; }
+    $('modal-msg').innerHTML = `<div class="msg error">${esc(r.error || 'No pudimos guardarla.')}</div>`;
+  } catch (e) { $('modal-msg').innerHTML = `<div class="msg error">${ERR_RED}</div>`; }
+  ocupado('btn-com', false);
+}
+async function borrarMiComentario(i) {
+  const c = COMPRAS[i];
+  try {
+    const r = await api('cuentaBorrarComentario', { token: CUENTA.token, catalogoId: c.catalogoIdComentario });
+    if (r.ok) { cerrarModalGen(); cargarResumenComentarios(); pantMiCuenta(); }
+  } catch (e) { $('modal-msg').innerHTML = `<div class="msg error">${ERR_RED}</div>`; }
+}
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarModalGen(); });
 cargarDatos();
 </script>
 </body>

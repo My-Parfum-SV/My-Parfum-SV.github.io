@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V125 -->
+<!-- Admin V127 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -769,6 +769,11 @@
 #fin-mensual-tbody td:first-child, #fin-mensual-tfoot td:first-child { white-space: nowrap; }
 #fin-compras-tbody select { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: #4ADE80; font-family: 'Inter', sans-serif; font-size: 12px; padding: 6px 10px; outline: none; }
 #fin-compras-tbody select option { background: #0A0A0A; color: #4ADE80; }
+
+.p27-sug { position:absolute; left:0; right:0; top:100%; z-index:60; max-height:260px; overflow:auto; background:#16161a; border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,0.55); }
+.p27-sug div { padding:8px 11px; cursor:pointer; font-size:13px; }
+.p27-sug div:hover, .p27-sug div.sel { background:rgba(201,168,76,0.2); }
+.p27-sug small { opacity:0.6; margin-left:6px; }
 </style>
 </head>
 <body class="app-locked">
@@ -1082,8 +1087,16 @@
         <div class="section-title">👤 Clientes</div>
         <div class="section-sub">Perfil por cliente: contacto actual, lugar de entrega e historial completo de sus pedidos</div>
       </div>
-      <button class="btn btn-primary" onclick="abrirNuevoCliente()">+ Nuevo Cliente</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="configurarClaveAdmin()" title="Misma clave que CLAVE_ADMIN en el Apps Script">🔐 Clave de administrador</button>
+        <button class="btn btn-primary" onclick="abrirNuevoCliente()">+ Nuevo Cliente</button>
+      </div>
     </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button id="cli-tabbtn-clientes" class="btn btn-primary btn-sm" onclick="cliTab('clientes')">👤 Clientes</button>
+      <button id="cli-tabbtn-comentarios" class="btn btn-outline btn-sm" onclick="cliTab('comentarios')">💬 Comentarios</button>
+    </div>
+    <div id="cli-tab-clientes">
     <div class="filter-bar">
       <div class="field">
         <label>Buscar cliente</label>
@@ -1091,6 +1104,12 @@
       </div>
     </div>
     <div class="grid-2" id="lista-clientes"></div>
+    </div>
+    <div id="cli-tab-comentarios" style="display:none;">
+      <div style="font-size:12px;opacity:0.7;margin-bottom:10px;">Opiniones que los clientes dejan en la Vitrina (solo de perfumes que ya compraron). Puedes ocultar o eliminar las ofensivas o fuera de contexto; el cliente no se entera. Aquí ves quién escribió cada una aunque la haya dejado anónima.</div>
+      <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="cargarComentariosAdmin()">↻ Actualizar</button>
+      <div id="lista-comentarios"></div>
+    </div>
   </div>
 
   <!-- CATÁLOGO (VITRINA) -->
@@ -1939,10 +1958,10 @@
       </div>
     </div>
     <div class="grid-2">
-      <div class="field">
+      <div class="field" style="position:relative;">
         <label>Esencia solicitada</label>
-        <input id="ped-esencia" list="lista-nombres-esencia-pedido" placeholder="ej. Coco Mademoiselle" autocomplete="off" oninput="actualizarSugerenciasEsenciaDisenadorPedido('esencia')">
-        <datalist id="lista-nombres-esencia-pedido"></datalist>
+        <input id="ped-esencia" placeholder="ej. Coco Mademoiselle" autocomplete="off" oninput="pedEsenciaSugerir();actualizarSugerenciasEsenciaDisenadorPedido('esencia')" onblur="setTimeout(pedEsenciaCerrar,180)" onkeydown="pedEsenciaTecla(event)">
+        <div id="ped-esencia-sug" class="p27-sug" style="display:none;"></div>
       </div>
       <div class="field">
         <label>Diseñador</label>
@@ -2846,7 +2865,7 @@
         <input id="v-cliente" list="lista-clientes-venta" placeholder="ej. María López" autocomplete="off">
         <datalist id="lista-clientes-venta"></datalist>
       </div>
-      <div class="field"><label>Fecha de entrega</label><input id="v-fecha" type="date"></div>
+      <div class="field"><label>Fecha y hora de entrega</label><div style="display:flex;gap:8px;"><input id="v-fecha" type="date" style="flex:1;min-width:0;"><input id="v-hora" type="time" style="width:130px;"></div></div>
     </div>
     <div class="field">
       <label>Envase vendido</label>
@@ -2972,6 +2991,8 @@
       </div>
       <div class="field"><label>Contacto</label><input id="cli-perfil-contacto-valor" placeholder="ej. 7000-0000 o correo@ejemplo.com"></div>
     </div>
+    <div class="field"><label>Correo electrónico (opcional)</label><input id="cli-perfil-email" type="email" autocapitalize="off" spellcheck="false" placeholder="correo@ejemplo.com"><div style="font-size:11px;opacity:0.6;margin-top:3px;">Con este correo el cliente puede crear su cuenta en la Vitrina y ver sus compras y puntos. Escríbelo exactamente como te lo mande.</div></div>
+    <div id="cli-perfil-cuenta"></div>
     <div class="field"><label>Lugar de entrega habitual</label><input id="cli-perfil-lugar-entrega" placeholder="ej. Colonia Escalón, San Salvador"></div>
     <div class="field"><label>Notas</label><textarea id="cli-perfil-notas" rows="2" placeholder="Preferencias, alergias, referencias, etc."></textarea></div>
     <div class="modal-actions" style="margin-bottom:20px;">
@@ -3345,6 +3366,7 @@
         <option value="Otro">Otro</option>
       </select>
     </div>
+    <div class="field"><label>Volumen aproximado obtenido (ml)</label><input id="fil-volumen" type="number" min="0" step="1" placeholder="ej. 118 (el frasco receptor marca de 50 en 50 hasta 250 ml)"><div style="font-size:11px;color:#56CCF2;opacity:0.85;margin-top:4px;">Opcional. Sirve para saber cuánto sobra antes de envasar y se ve en el lote como «Volumen real de este lote».</div></div>
     <div id="fil-msg" style="font-size:12px;color:#FF6B6B;min-height:16px;"></div>
     <div class="modal-actions"><button class="btn btn-outline" id="fil-quitar" onclick="quitarFiltrado()">Quitar filtrado</button><button class="btn btn-primary" onclick="guardarFiltrado()">Guardar filtrado</button></div>
   </div>
@@ -9615,6 +9637,37 @@ function poblarSelectLotesPedido() {   // V122: solo lotes sin dueño, de la mis
 // diseñador para esa esencia, solo se sugiere ese; si hay varios, se sugieren esos varios — y
 // viceversa). Además, si el nombre (y diseñador, si aplica) coincide EXACTO con una esencia ya
 // registrada que tenga Familia Olfativa definida (uno de los 6 estándares), la autocompleta.
+// ═══════════════ V126: sugerencias de esencia en el pedido manual (esencias registradas + Catálogo) ═══════════════
+let _pedSug = [], _pedSugSel = -1;
+function p27Norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function pedEsenciaCandidatos(q) {
+  const t = p27Norm(q); if (!t) return [];
+  const vistos = new Set(), out = [];
+  const add = (nombre, disenador, origen) => { const k = p27Norm(nombre) + '|' + p27Norm(disenador); if (!nombre || vistos.has(k)) return; vistos.add(k); out.push({ nombre, disenador: disenador || '', origen }); };
+  (db.esencias || []).forEach(e => add(e.nombre, e.disenador, 'registrada'));
+  (db.catalogoVitrina || []).forEach(c => add(c.nombre, c.disenador, 'catálogo'));
+  return out.filter(c => { const n = p27Norm(c.nombre); return n.startsWith(t) || n.split(/[\s\-']+/).some(p => p.startsWith(t)); }).sort((a, b) => ((p27Norm(a.nombre).startsWith(t) ? 0 : 1) - (p27Norm(b.nombre).startsWith(t) ? 0 : 1)) || a.nombre.localeCompare(b.nombre)).slice(0, 12);
+}
+function pedEsenciaSugerir() {   // solo aparece al escribir, nunca al hacer clic
+  const box = document.getElementById('ped-esencia-sug'); if (!box) return;
+  _pedSug = pedEsenciaCandidatos(document.getElementById('ped-esencia').value); _pedSugSel = -1;
+  if (!_pedSug.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.innerHTML = _pedSug.map((c, i) => `<div data-i="${i}" onmousedown="event.preventDefault();pedEsenciaElegir(${i})">${_p27Esc(c.nombre)}${c.disenador ? ' <small>— ' + _p27Esc(c.disenador) + '</small>' : ''}<small>${c.origen === 'catálogo' ? '📖 catálogo' : '🌸 registrada'}</small></div>`).join('');
+  box.style.display = 'block';
+}
+function pedEsenciaCerrar() { const box = document.getElementById('ped-esencia-sug'); if (box) { box.style.display = 'none'; _pedSugSel = -1; } }
+function pedEsenciaElegir(i) {
+  const c = _pedSug[i]; if (!c) return;
+  document.getElementById('ped-esencia').value = c.nombre;
+  if (c.disenador) document.getElementById('ped-disenador').value = c.disenador;
+  pedEsenciaCerrar(); actualizarSugerenciasEsenciaDisenadorPedido('disenador'); poblarSelectLotesPedido();
+}
+function pedEsenciaTecla(e) {
+  const box = document.getElementById('ped-esencia-sug'); if (!box || box.style.display === 'none') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); _pedSugSel = (_pedSugSel + (e.key === 'ArrowDown' ? 1 : -1) + _pedSug.length) % _pedSug.length; [...box.children].forEach((d, i) => d.classList.toggle('sel', i === _pedSugSel)); }
+  else if (e.key === 'Enter' && _pedSugSel >= 0) { e.preventDefault(); pedEsenciaElegir(_pedSugSel); }
+  else if (e.key === 'Escape') pedEsenciaCerrar();
+}
 function actualizarSugerenciasEsenciaDisenadorPedido(origen) {
   const nombreVal = document.getElementById('ped-esencia').value.trim().toLowerCase();
   const disenadorVal = document.getElementById('ped-disenador').value.trim().toLowerCase();
@@ -9635,15 +9688,14 @@ function actualizarSugerenciasEsenciaDisenadorPedido(origen) {
     if (disenadorVal) paraEsencias = paraEsencias.filter(e => (e.disenador||'').toLowerCase() === disenadorVal);
     let nombresUnicos = [...new Set(paraEsencias.map(e => e.nombre))].sort();
     if (!nombresUnicos.length) nombresUnicos = [...new Set(db.esencias.map(e => e.nombre))].sort();
-    document.getElementById('lista-nombres-esencia-pedido').innerHTML = nombresUnicos.map(n => `<option value="${n}">`).join('');
+    // V126: el nombre ahora usa pedEsenciaSugerir (lista propia)
   }
 
   const notaFamilia = document.getElementById('ped-familia-auto-nota');
   if (!nombreVal) { if (notaFamilia) notaFamilia.style.display = 'none'; return; }
-  let match = db.esencias.find(e => e.nombre.toLowerCase() === nombreVal && (!disenadorVal || (e.disenador||'').toLowerCase() === disenadorVal));
-  if (!match) match = db.esencias.find(e => e.nombre.toLowerCase() === nombreVal);
-  if (match && match.familia && mapaFamilias()[match.familia]) {
-    document.getElementById('ped-familia').value = match.familia;
+  const _fam = p27FamiliaParaPedido(document.getElementById('ped-esencia').value, document.getElementById('ped-disenador').value);   // V126: esencia registrada o Catálogo
+  if (_fam) {
+    document.getElementById('ped-familia').value = _fam;
     if (notaFamilia) notaFamilia.style.display = 'block';
     onPedidoFechasChange();
   } else if (notaFamilia) {
@@ -9963,8 +10015,9 @@ function renderClientes() {
     const entregadosLealtad = c.lealtadEntregados || [];
     const tienePremioPendiente = estadoLealtad.historial.some(h => !entregadosLealtad.some(e => e.ciclo === h.ciclo && e.umbral === h.umbral));
     return `<div class="card">
-      <div class="card-title">${c.nombre}${tienePremioPendiente ? ' 🎁' : ''}</div>
+      <div class="card-title">${c.nombre}${tienePremioPendiente ? ' 🎁' : ''}${p27CuentaDeCliente(c) ? ' <span style="font-size:11px;font-weight:600;color:#4ADE80;border:1px solid #4ADE80;border-radius:10px;padding:1px 8px;vertical-align:middle;">🔐 Tiene cuenta</span>' : ''}</div>
       <div style="font-size:12px;opacity:0.6;margin-top:2px;">${contactoIcono} ${c.contactoValor || 'Sin contacto registrado'}</div>
+      ${c.email ? `<div style="font-size:12px;opacity:0.6;margin-top:2px;">✉️ ${p27Esc(c.email)}</div>` : ''}
       ${c.lugarEntrega ? `<div style="font-size:12px;opacity:0.5;margin-top:2px;">📍 ${c.lugarEntrega}</div>` : ''}
       <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;opacity:0.75;">
         <span>${pedidosCliente.length} pedido(s) · ${ventasCliente.length} venta(s)</span>
@@ -9976,6 +10029,7 @@ function renderClientes() {
       </div>
     </div>`;
   }).join('');
+  p27CuentasAsegurar();   // V127: carga en silencio quiénes tienen cuenta
 }
 
 function abrirNuevoCliente() {
@@ -9985,6 +10039,8 @@ function abrirNuevoCliente() {
   document.getElementById('cli-perfil-nombre').disabled = false;
   document.getElementById('cli-perfil-contacto-tipo').value = 'WhatsApp';
   document.getElementById('cli-perfil-contacto-valor').value = '';
+  document.getElementById('cli-perfil-email').value = '';
+  renderCuentaCliente(null);
   document.getElementById('cli-perfil-lugar-entrega').value = '';
   document.getElementById('cli-perfil-notas').value = '';
   document.getElementById('btn-cli-guardar').textContent = 'Guardar Cliente';
@@ -10194,7 +10250,7 @@ async function importarSolicitudesVitrina() {
   try {
     let data;
     try {
-      data = await vitrinaPedirJson(url + '?action=solicitudesPendientes', null, (d) => d && Array.isArray(d.solicitudes));
+      data = await vitrinaPedirJson(url + '?action=solicitudesPendientes' + (p27Clave() ? '&clave=' + encodeURIComponent(p27Clave()) : ''), null, (d) => d && Array.isArray(d.solicitudes));
     } catch (e) {
       alert('No se pudo conectar con la Vitrina después de varios intentos. Revisa tu conexión e inténtalo de nuevo. No se importó nada, así que no hay riesgo de duplicados.');
       return;
@@ -10217,10 +10273,18 @@ async function importarSolicitudesVitrina() {
       }
       vistas.push({ huella, id: s.id });
 
-      let cliente = db.clientes.find(c => (c.contactoValor || '').replace(/\D/g,'') === (s.contactoValor || '').replace(/\D/g,'') && (s.contactoValor||'').replace(/\D/g,''));
+      // V127: 1) por correo VERIFICADO (pidió con sesión iniciada); 2) por teléfono, como siempre.
+      const _emailVerif = p27NormEmail(s.cuentaEmail), _emailSuelto = p27NormEmail(s.correoCliente) || (s.contactoTipo === 'Email' ? p27NormEmail(s.contactoValor) : '');
+      let cliente = _emailVerif ? db.clientes.find(c => p27EmailDeCliente(c) === _emailVerif) : null;
+      if (!cliente) cliente = db.clientes.find(c => (c.contactoValor || '').replace(/\D/g,'') === (s.contactoValor || '').replace(/\D/g,'') && (s.contactoValor||'').replace(/\D/g,''));
       if (!cliente) {
-        cliente = { id: Date.now() + Math.random(), nombre: s.clienteNombre || 'Cliente Vitrina', contactoTipo: s.contactoTipo || 'WhatsApp', contactoValor: s.contactoValor || '', lugarEntrega: s.lugarEntrega || '', notas: '', fechaAlta: hoyISO(), lealtadEntregados: [] };
+        cliente = { id: Date.now() + Math.random(), nombre: s.clienteNombre || 'Cliente Vitrina', contactoTipo: s.contactoTipo || 'WhatsApp', contactoValor: s.contactoValor || '', email: '', lugarEntrega: s.lugarEntrega || '', notas: '', fechaAlta: hoyISO(), lealtadEntregados: [] };
         db.clientes.push(cliente);
+      }
+      // V127: el correo verificado manda; uno escrito a mano solo se guarda si el cliente aún no tiene correo y nadie más lo usa.
+      if (!cliente.email && !(cliente.contactoTipo === 'Email' && cliente.contactoValor)) {
+        const _quiere = s.cuentaEmail ? String(s.cuentaEmail).replace(/\s+/g, '') : (s.correoCliente ? String(s.correoCliente).replace(/\s+/g, '') : '');
+        if (_quiere && !db.clientes.some(c2 => c2 !== cliente && p27EmailDeCliente(c2) === p27NormEmail(_quiere))) cliente.email = _quiere;
       }
       const _env = p27EnvaseDeSolicitud(s);   // V122
       db.pedidos.push({
@@ -10248,6 +10312,7 @@ async function importarSolicitudesVitrina() {
         loteId: null,
         nota: `Solicitud recibida vía Vitrina.${_env.envaseNombre ? ' Envase: ' + _env.envaseNombre + '.' : (_env.envasePropio ? ' Envase propio del cliente.' : '')}${s.extras && s.extras.length ? ' Extras: ' + s.extras.join(', ') + '.' : ''}${s.notas ? ' Notas del cliente: ' + s.notas : ''}`,
         origenVitrina: true,
+        cuentaVitrina: !!s.cuentaEmail,   // V127: el cliente pidió con su cuenta (correo verificado)
         vitrinaId: s.id,   // V92: de qué solicitud viene, para no importarla dos veces nunca
       });
       paraMarcar.push(s.id);
@@ -10270,7 +10335,7 @@ async function importarSolicitudesVitrina() {
     let sinMarcar = 0;
     for (const id of paraMarcar) {
       try {
-        await vitrinaPedirJson(url + '?action=marcarImportada', { method: 'POST', body: JSON.stringify({ id }) }, (d) => d && d.ok === true);
+        await vitrinaPedirJson(url + '?action=marcarImportada', { method: 'POST', body: JSON.stringify({ id, clave: p27Clave() }) }, (d) => d && d.ok === true);
       } catch (e) { sinMarcar++; }
     }
     renderAll();
@@ -10294,6 +10359,9 @@ function abrirPerfilCliente(id) {
   document.getElementById('cli-perfil-nombre').disabled = true;
   document.getElementById('cli-perfil-contacto-tipo').value = c.contactoTipo || 'WhatsApp';
   document.getElementById('cli-perfil-contacto-valor').value = c.contactoValor || '';
+  document.getElementById('cli-perfil-email').value = c.email || '';
+  renderCuentaCliente(c);
+  p27CuentasAsegurar();
   document.getElementById('cli-perfil-lugar-entrega').value = c.lugarEntrega || '';
   document.getElementById('cli-perfil-notas').value = c.notas || '';
   document.getElementById('btn-cli-guardar').textContent = 'Guardar Cambios de Contacto';
@@ -10342,6 +10410,10 @@ function guardarPerfilCliente() {
   const contactoValor = document.getElementById('cli-perfil-contacto-valor').value.trim();
   const lugarEntrega = document.getElementById('cli-perfil-lugar-entrega').value.trim();
   const notas = document.getElementById('cli-perfil-notas').value.trim();
+  const email = document.getElementById('cli-perfil-email').value.replace(/\s+/g, '');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { alert('El correo parece incompleto. Revísalo.'); return; }
+  const _otroConEmail = email && db.clientes.find(x => String(x.id) !== String(idRaw ? parseFloat(idRaw) : '') && p27EmailDeCliente(x) === p27NormEmail(email));
+  if (_otroConEmail) { alert('Ese correo ya lo tiene otro cliente (' + _otroConEmail.nombre + '). Cada correo debe ser de un solo cliente.'); return; }
 
   if (!idRaw) {
     // Creación manual de un cliente nuevo desde el módulo de Clientes.
@@ -10351,12 +10423,13 @@ function guardarPerfilCliente() {
       alert('Ya existe un cliente con ese nombre. Búscalo en la lista y usa "Ver Perfil" para editarlo.');
       return;
     }
-    db.clientes.push({ id: Date.now() + Math.random(), nombre, contactoTipo, contactoValor, lugarEntrega, notas, fechaAlta: hoyISO(), lealtadEntregados: [] });
+    db.clientes.push({ id: Date.now() + Math.random(), nombre, contactoTipo, contactoValor, email, lugarEntrega, notas, fechaAlta: hoyISO(), lealtadEntregados: [] });
   } else {
     const c = db.clientes.find(x => x.id === parseFloat(idRaw));
     if (!c) return;
     c.contactoTipo = contactoTipo;
     c.contactoValor = contactoValor;
+    c.email = email;
     c.lugarEntrega = lugarEntrega;
     c.notas = notas;
   }
@@ -15339,7 +15412,7 @@ function p27EdadMaceracionTxt(lote) {   // la maceración total sigue contando (
 function p27TxtFiltrado(f) {
   if (!f || !f.confirmado) return '';
   const a = p27MomentoMs(f.fechaInicio, f.horaInicio);
-  return `${fmtFechaHoraMs(a)} · ${f.minutos} min · ${f.papel || 'papel sin indicar'}`;
+  return `${fmtFechaHoraMs(a)} · ${f.minutos} min · ${f.papel || 'papel sin indicar'}${f.volumenReal ? ' · ~' + f.volumenReal + ' ml obtenidos' : ''}`;
 }
 function abrirModalFiltrado(loteId) {
   const lote = db.lotes.find(l => l.id === loteId); if (!lote) return;
@@ -15354,6 +15427,7 @@ function abrirModalFiltrado(loteId) {
   document.getElementById('fil-fin-fecha').value = (f && f.confirmado) ? f.fechaFinReal : hoyISO();
   document.getElementById('fil-fin-hora').value = (f && f.confirmado) ? f.horaFinReal : horaActualHHMM();
   document.getElementById('fil-papel').value = (f && f.confirmado && f.papel) ? f.papel : 'Papel de café ×1';
+  document.getElementById('fil-volumen').value = (f && f.confirmado && f.volumenReal) ? f.volumenReal : '';
   document.getElementById('fil-quitar').style.display = (f && f.confirmado) ? '' : 'none';
   document.getElementById('fil-msg').textContent = '';
   filCalc(); openModal('modal-filtrado');
@@ -15372,7 +15446,7 @@ function guardarFiltrado() {
   if (!lote || !r) { msg.textContent = 'Revisa las fechas (AAAA-MM-DD) y las horas.'; return; }
   if (r.b < r.a) { msg.textContent = 'El fin no puede ser antes del inicio.'; return; }
   const g = (id) => document.getElementById(id).value.trim();
-  lote.estados.filtrado = { confirmado: true, fechaInicio: g('fil-ini-fecha'), horaInicio: g('fil-ini-hora'), fechaFinReal: g('fil-fin-fecha'), horaFinReal: g('fil-fin-hora'), minutos: Math.round((r.b - r.a) / 60000), papel: document.getElementById('fil-papel').value };
+  lote.estados.filtrado = { confirmado: true, fechaInicio: g('fil-ini-fecha'), horaInicio: g('fil-ini-hora'), fechaFinReal: g('fil-fin-fecha'), horaFinReal: g('fil-fin-hora'), minutos: Math.round((r.b - r.a) / 60000), papel: document.getElementById('fil-papel').value, volumenReal: parseFloat(document.getElementById('fil-volumen').value) || null };
   saveToDrive(); closeModal('modal-filtrado'); renderAll();
 }
 function quitarFiltrado(loteId) {
@@ -16297,6 +16371,7 @@ function construirHistorialLoteHtml(lote) {
     ${fila('Propilenglicol', `${(formula.pg||0).toFixed(2)}g${detalleInsumo(iu.pg) ? ' · ' + detalleInsumo(iu.pg) : ''}`)}
     ${fila('Volumen real del batch (referencia)', `~${(formula.volumenMl||0).toFixed(2)}ml`)}
     ${fila('Volumen nominal (base para repartir costo)', `${(formula.volumenNominal||formula.volumenMl||0).toFixed(0)}ml`)}
+${(lote.estados.filtrado && lote.estados.filtrado.confirmado && lote.estados.filtrado.volumenReal) ? fila('Volumen real de este lote (medido al filtrar)', '~' + lote.estados.filtrado.volumenReal + 'ml') : ''}
     ${fila('Alcohol restante por agregar al Recipiente B al terminar la predilución', `<strong style="color:var(--gold);">${alcoholRestanteLote(lote).toFixed(2)}g</strong> (Recipiente B ya lleva ${alcoholALote(lote).toFixed(2)}g${alcoholPendienteDescontar(lote) ? ' · aún sin descontar del stock' : ''})`)}
   </div>`;
 
@@ -16394,6 +16469,12 @@ function ordenarLotesPorAvance(lista, activos) {
     .sort((a, b) => (a.p.g - b.p.g) || (a.p.h - b.p.h) || (a.i - b.i))
     .map(x => x.l);
 }
+function p27FmtListaPara(ms, conHora) {   // ej. Lunes 30/11/2026 9:21pm
+  const d = new Date(ms), dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], p = (n) => String(n).padStart(2, '0');
+  let t = `${dias[d.getDay()]} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+  if (conHora) { let hh = d.getHours(); const ap = hh >= 12 ? 'pm' : 'am'; hh = hh % 12 || 12; t += ` ${hh}:${p(d.getMinutes())}${ap}`; }
+  return t;
+}
 function htmlTiempoLote(lote, est) {
   const actual = lote.estadoActual || 'prediluccion';
   if (actual === 'enfrascado' || actual === 'venta') return '';
@@ -16404,9 +16485,13 @@ function htmlTiempoLote(lote, est) {
   const cumplido = h !== null && h <= 0;
   const rest = h === null ? '—' : (est.esHoras ? Math.max(0, Math.ceil(h)) : Math.max(0, Math.round(h / 24)));
   const lblR = est.esHoras ? 'Horas Restantes' : 'Días Restantes';
+  const _info = (lote.estados || {})[actual] || {};   // V126: cuándo estará lista la etapa
+  let _finMs = null, _conHora = true;
+  if (h !== null && !cumplido) { if (est.esHoras) _finMs = Date.now() + h * 3600000; else if (est.fechaFinSugerida) { _conHora = !!_info.horaInicio; _finMs = p27MomentoMs(est.fechaFinSugerida, _info.horaInicio || '12:00'); } }
+  const listaPara = _finMs ? ` <span style="font-size:12px;color:#FFD60A;">· Lista: ${p27FmtListaPara(_finMs, _conHora)}</span>` : '';
   return `<div style="text-align:right;line-height:1.6;">
     <div style="font-size:12px;color:#56CCF2;">${lblT} en ${nombre}: <strong style="color:var(--gold);font-size:20px;">${transc}</strong></div>
-    <div style="font-size:12px;color:#56CCF2;">${lblR} para finalizar: <strong style="color:${cumplido ? '#4ADE80' : 'var(--gold)'};font-size:20px;">${rest}</strong>${cumplido ? ' <span style="color:#4ADE80;" title="El tiempo del proceso ya se cumplió">✓</span>' : ''}</div>
+    <div style="font-size:12px;color:#56CCF2;">${lblR} para finalizar: <strong style="color:${cumplido ? '#4ADE80' : 'var(--gold)'};font-size:20px;">${rest}</strong>${listaPara}${cumplido ? ' <span style="color:#4ADE80;" title="El tiempo del proceso ya se cumplió">✓</span>' : ''}</div>
   </div>`;
 }
 function htmlBarraLote(lote, est) {
@@ -16562,7 +16647,7 @@ function renderLotes() {
             ${!vendido ? `<span style="font-size:11px;color:var(--gold-light);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" onclick="editarPedidoVinculadoLote(${lote.id})" title="Cambiar a qué pedido está vinculado este lote">✏️ cambiar</span>` : ''}
             ${desprendidoHtml}
         </div>
-          <div style="margin-top:4px;font-size:12px;color:#56CCF2;">${lote.codigo ? `<span style="font-family:monospace;">${lote.codigo}</span> · ` : ''}Volumen del batch: <strong>${volumenLote}</strong></div>
+          <div style="margin-top:4px;font-size:12px;color:#56CCF2;">${lote.codigo ? `<span style="font-family:monospace;">${lote.codigo}</span> · ` : ''}Volumen del batch: <strong>${volumenLote}</strong>${(lote.estados.filtrado && lote.estados.filtrado.confirmado && lote.estados.filtrado.volumenReal) ? ` · Volumen real de este lote: <strong style="color:#4ADE80;">~${lote.estados.filtrado.volumenReal}ml</strong>` : ''}</div>
           <div style="margin-top:3px;font-size:12px;color:var(--gold-light);">${lote.familia || '—'}${macTxt ? ` · Maceración sugerida: ${macTxt}` : ''}</div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
             <span class="badge ${est.badge}">${est.label}</span>
@@ -17318,6 +17403,7 @@ function abrirModalVentaDesdeLote(loteId) {
   document.getElementById('venta-info-lote').textContent = `Lote ${codigoMostrar} · ${lote.esenciaNombre}${(ventaEnfrascadoActual.clienteNombre || lote.clienteNombre) ? ' · Reservado para: ' + (ventaEnfrascadoActual.clienteNombre || lote.clienteNombre) : ''}`;
   document.getElementById('v-cliente').value = ventaEnfrascadoActual.clienteNombre || lote.clienteNombre || '';
   document.getElementById('v-fecha').value = hoyISO();
+  document.getElementById('v-hora').value = new Date().toTimeString().slice(0, 5);   // V127: hora de entrega
   document.getElementById('v-precio').value = '';
   document.getElementById('v-costo').value = '';
   document.getElementById('v-notas').value = '';
@@ -17486,6 +17572,8 @@ function guardarVenta() {
     loteId: ventaLoteActual.id,
     loteCodigo: codigoVenta,
     fecha: document.getElementById('v-fecha').value,
+    hora: (document.getElementById('v-hora').value || '').slice(0, 5),   // V127
+    envaseId: frasco.envaseId != null ? frasco.envaseId : null,          // V127: para mostrar la foto del envase en "Mi cuenta"
     fragancia: ventaLoteActual.esenciaNombre,
     cliente,
     clienteId: clienteMadreVenta ? clienteMadreVenta.id : null,
@@ -18812,6 +18900,112 @@ renderAll();
 const _p27RefrescarLotes = () => { try { const pl = document.getElementById('page-lotes'); if (pl && pl.classList.contains('active')) renderLotes(); } catch (e) {} };
 setInterval(_p27RefrescarLotes, 3600000);   // V123: cada hora (antes cada 5 min)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _p27RefrescarLotes(); });
+
+// ═══════════════ V127: CUENTAS DE CLIENTES DE LA VITRINA (clave, vínculo por correo, moderación) ═══════════════
+// La clave de administrador debe ser IDÉNTICA a la propiedad CLAVE_ADMIN del Apps Script. Se guarda solo en este
+// dispositivo (no se sube a Drive ni a GitHub).
+var P27_CLAVE_KEY = 'p27_clave_admin_vitrina';
+function p27Clave() { try { return localStorage.getItem(P27_CLAVE_KEY) || ''; } catch (e) { return ''; } }
+function p27Esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function p27NormEmail(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+function p27EmailDeCliente(c) { return p27NormEmail(c.email) || (c.contactoTipo === 'Email' ? p27NormEmail(c.contactoValor) : ''); }
+
+function configurarClaveAdmin() {
+  const actual = p27Clave();
+  const v = prompt('Clave de administrador de la Vitrina.\n\nEscribe la MISMA clave que pondrás (o ya pusiste) en la propiedad CLAVE_ADMIN del Apps Script. Se guarda solo en este dispositivo.\n\nDéjala vacía y acepta para borrarla de este dispositivo.', actual);
+  if (v === null) return;
+  try { if (v.trim()) localStorage.setItem(P27_CLAVE_KEY, v.trim()); else localStorage.removeItem(P27_CLAVE_KEY); } catch (e) { alert('Este navegador no permite guardar la clave.'); return; }
+  _cuentasVitrina = null; _cuentasCargando = false;
+  alert(v.trim() ? 'Clave guardada en este dispositivo.' : 'Clave borrada de este dispositivo.');
+  renderClientes();
+}
+
+// Llamada del admin a acciones protegidas (POST: la clave viaja en el cuerpo, nunca en la dirección web).
+async function vitrinaAdmin(action, datos) {
+  const url = db.vitrinaAppsScriptUrl;
+  if (!url) throw new Error('Primero configura la URL de tu Apps Script en "⚙️ Config. Vitrina".');
+  if (!p27Clave()) throw new Error('Primero guarda tu clave con el botón "🔐 Clave de administrador" en Clientes.');
+  const r = await vitrinaPedirJson(url + '?action=' + action, { method: 'POST', body: JSON.stringify(Object.assign({ clave: p27Clave() }, datos || {})) }, (d) => d && typeof d === 'object', 2);
+  if (r.error) throw new Error(r.error);
+  return r;
+}
+
+// Lista de cuentas (correos) para la insignia "Tiene cuenta". Se pide una sola vez por sesión y en silencio.
+var _cuentasVitrina = null, _cuentasCargando = false;
+function p27CuentasAsegurar() {
+  if (_cuentasVitrina || _cuentasCargando || !p27Clave() || !db.vitrinaAppsScriptUrl) return;
+  _cuentasCargando = true;
+  vitrinaAdmin('admCuentas').then(r => { _cuentasVitrina = r.cuentas || []; _cuentasCargando = false; renderClientes(); })
+    .catch(() => { _cuentasCargando = false; _cuentasVitrina = null; });
+}
+function p27CuentaDeCliente(c) {
+  const e = p27EmailDeCliente(c);
+  return (e && _cuentasVitrina) ? _cuentasVitrina.find(x => x.emailNorm === e) || null : null;
+}
+
+function renderCuentaCliente(c) {
+  const el = document.getElementById('cli-perfil-cuenta');
+  if (!el) return;
+  if (!c) { el.innerHTML = ''; return; }
+  const e = p27EmailDeCliente(c);
+  let h = '<div class="card" style="margin-bottom:14px;"><div class="card-title" style="font-size:14px;">🔐 Cuenta de la Vitrina</div>';
+  if (!e) h += '<div style="font-size:12px;opacity:0.7;margin-top:6px;">Este cliente no tiene correo registrado. Si te lo manda por WhatsApp, escríbelo arriba en “Correo electrónico”: así podrá crear su cuenta y ver aquí sus compras en línea.</div>';
+  else if (!p27Clave()) h += '<div style="font-size:12px;opacity:0.7;margin-top:6px;">Para ver si tiene cuenta, guarda tu clave con el botón “🔐 Clave de administrador” (arriba, en Clientes).</div>';
+  else if (_cuentasVitrina === null) h += '<div style="font-size:12px;opacity:0.7;margin-top:6px;">Consultando…</div>';
+  else {
+    const cu = p27CuentaDeCliente(c);
+    if (!cu) h += '<div style="font-size:12px;opacity:0.7;margin-top:6px;">No tiene cuenta todavía.</div>';
+    else h += `<div style="font-size:13px;margin-top:6px;">✅ Tiene cuenta (${p27Esc(cu.email)}) desde ${p27Esc(cu.creada || '')}${cu.sinPin ? ' · <b>PIN restablecido</b> (debe crear uno nuevo con “Olvidé mi PIN”)' : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-outline btn-sm" onclick="admRestablecerPin('${p27Esc(cu.emailNorm)}')">Restablecer PIN</button>
+        <button class="btn btn-danger btn-sm" onclick="admEliminarCuenta('${p27Esc(cu.emailNorm)}')">Eliminar cuenta</button></div>`;
+  }
+  el.innerHTML = h + '</div>';
+}
+async function admRestablecerPin(email) {
+  if (!confirm('¿Restablecer el PIN de esta cuenta?\n\nSe cierran sus sesiones y el cliente debe usar “Olvidé mi PIN” (le llega un código a su correo) para crear uno nuevo.')) return;
+  try { await vitrinaAdmin('admRestablecerPin', { email }); _cuentasVitrina = null; alert('Listo. Avísale al cliente que use “Olvidé mi PIN”.'); p27CuentasAsegurar(); }
+  catch (e) { alert('No se pudo: ' + e.message); }
+}
+async function admEliminarCuenta(email) {
+  if (!confirm('¿ELIMINAR la cuenta de la Vitrina de este cliente?\n\nSe borran su cuenta y sus opiniones. El cliente y sus compras en tu registro NO se tocan. No se puede deshacer.')) return;
+  try { await vitrinaAdmin('admEliminarCuenta', { email }); _cuentasVitrina = null; alert('Cuenta eliminada.'); p27CuentasAsegurar(); }
+  catch (e) { alert('No se pudo: ' + e.message); }
+}
+
+// ── Pestañas de Clientes ──
+function cliTab(t) {
+  document.getElementById('cli-tab-clientes').style.display = t === 'clientes' ? '' : 'none';
+  document.getElementById('cli-tab-comentarios').style.display = t === 'comentarios' ? '' : 'none';
+  document.getElementById('cli-tabbtn-clientes').classList.toggle('btn-primary', t === 'clientes');
+  document.getElementById('cli-tabbtn-clientes').classList.toggle('btn-outline', t !== 'clientes');
+  document.getElementById('cli-tabbtn-comentarios').classList.toggle('btn-primary', t === 'comentarios');
+  document.getElementById('cli-tabbtn-comentarios').classList.toggle('btn-outline', t !== 'comentarios');
+  if (t === 'comentarios') cargarComentariosAdmin();
+}
+async function cargarComentariosAdmin() {
+  const el = document.getElementById('lista-comentarios');
+  el.innerHTML = '<div style="opacity:0.7;">Cargando…</div>';
+  try {
+    const r = await vitrinaAdmin('admComentarios');
+    const lista = r.comentarios || [];
+    if (!lista.length) { el.innerHTML = '<div class="empty-state"><div class="es-icon">💬</div><p>Todavía no hay comentarios de clientes.</p></div>'; return; }
+    el.innerHTML = lista.map(c => `<div class="card" style="margin-bottom:10px;${c.oculto ? 'opacity:0.55;' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div class="card-title" style="font-size:14px;">${p27Esc(c.esencia)} · ${'★'.repeat(c.estrellas)}${'☆'.repeat(5 - c.estrellas)} (${c.estrellas}/5)</div>
+        <div style="font-size:12px;opacity:0.7;">${p27Esc(c.fecha || '')}${c.oculto ? ' · 🙈 OCULTO' : ' · 👁 visible'}</div></div>
+      <div style="font-size:13px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;">${p27Esc(c.texto) || '<i style="opacity:0.6">(solo estrellas)</i>'}</div>
+      <div style="font-size:12px;opacity:0.75;">Se muestra como: <b>${p27Esc(c.nombreMostrado)}</b>${c.anonimo ? ' (anónimo)' : ''} · Autor real (solo tú lo ves): ${p27Esc(c.autorReal || '')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        ${c.oculto ? `<button class="btn btn-outline btn-sm" onclick="admModerar('${p27Esc(c.id)}','mostrar')">Mostrar</button>` : `<button class="btn btn-outline btn-sm" onclick="admModerar('${p27Esc(c.id)}','ocultar')">Ocultar</button>`}
+        <button class="btn btn-danger btn-sm" onclick="admModerar('${p27Esc(c.id)}','eliminar')">Eliminar</button></div></div>`).join('');
+  } catch (e) { el.innerHTML = `<div class="aviso" style="color:#FF6B6B;">No se pudieron cargar: ${p27Esc(e.message)}</div>`; }
+}
+async function admModerar(id, accion) {
+  if (accion === 'eliminar' && !confirm('¿Eliminar este comentario para siempre?')) return;
+  try { await vitrinaAdmin('admComentario', { id, accion }); cargarComentariosAdmin(); }
+  catch (e) { alert('No se pudo: ' + e.message); }
+}
 </script>
 
 <div id="p27-sesion-banner">
