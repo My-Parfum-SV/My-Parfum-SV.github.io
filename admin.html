@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V127 -->
+<!-- Admin V128 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -9933,6 +9933,7 @@ function renderPedidos() {
   }
 
   const PRIORIDAD_ORDEN = { 'Urgente': 0, 'Alta': 1, 'Media': 2, 'Baja': 3 };
+  const _cubEnv = p27CoberturaEnvases();   // V128
   el.innerHTML = filtrados.slice().reverse().sort((a,b) => (PRIORIDAD_ORDEN[a.prioridad] ?? 2) - (PRIORIDAD_ORDEN[b.prioridad] ?? 2)).map(p => {
     const lote = p.loteId ? db.lotes.find(l => l.id === p.loteId) : null;
     const contactoIcono = { 'WhatsApp': '💬', 'Teléfono': '📞', 'Email': '✉️' }[p.contactoTipo] || '📇';
@@ -9972,6 +9973,7 @@ function renderPedidos() {
         </div>`;
       })()}
       ${lote ? `<div style="font-size:12px;margin-top:8px;color:var(--gold-light);">⚗️ Vinculado al lote ${lote.codigo}</div>` : ''}
+      ${p27EnvasePedidoHtml(p, _cubEnv)}
       ${(() => {
         if (!p.grupoOrdenId) return '';
         const grupo = db.pedidos.filter(x => x.grupoOrdenId === p.grupoOrdenId);
@@ -10248,6 +10250,7 @@ async function importarSolicitudesVitrina() {
   if (!url) { alert('Primero configura la URL de tu Apps Script en "⚙️ Config. Vitrina".'); return; }
   _importandoVitrina = true;
   try {
+    await p27ImportarCambiosEnvase();   // V128: cambios de envase elegidos por clientes
     let data;
     try {
       data = await vitrinaPedirJson(url + '?action=solicitudesPendientes' + (p27Clave() ? '&clave=' + encodeURIComponent(p27Clave()) : ''), null, (d) => d && Array.isArray(d.solicitudes));
@@ -19005,6 +19008,72 @@ async function admModerar(id, accion) {
   if (accion === 'eliminar' && !confirm('¿Eliminar este comentario para siempre?')) return;
   try { await vitrinaAdmin('admComentario', { id, accion }); cargarComentariosAdmin(); }
   catch (e) { alert('No se pudo: ' + e.message); }
+}
+
+// ═══════════════ V128: ENVASES APARTADOS POR ORDEN, PERMISO DE CAMBIO Y CAMBIOS DE ENVASE DE LA VITRINA ═══════════════
+// Cada pedido pendiente (Pendiente de Aprobación, Aprobado, En producción) aparta 1 envase del stock, por orden de llegada.
+// Si el stock no alcanza, el pedido queda "por confirmar". En "Listo" el envase ya se descontó, así que ya no aparta.
+var ESTADOS_RESERVAN_ADM = ['Pendiente de Aprobación', 'Aprobado', 'En producción'];
+function p27CoberturaEnvases() {
+  const por = {}, cubierto = {};
+  (db.pedidos || []).forEach(p => {
+    if (ESTADOS_RESERVAN_ADM.indexOf(p.estado) >= 0 && !p.envasePropio && p.envaseId != null) (por[String(p.envaseId)] = por[String(p.envaseId)] || []).push(p);
+  });
+  (db.envases || []).forEach(ev => {
+    (por[String(ev.id)] || []).sort((a, b) => (a.id || 0) - (b.id || 0)).forEach((p, i) => { cubierto[String(p.id)] = i < (ev.stock || 0); });
+  });
+  return cubierto;
+}
+function p27EnvasePedidoHtml(p, cub) {
+  const reserva = ESTADOS_RESERVAN_ADM.indexOf(p.estado) >= 0 && !p.envasePropio && p.envaseId != null;
+  if (!reserva) return '';
+  let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">';
+  if (cub[String(p.id)] === false) h += '<span title="No hay stock libre de este envase: los pedidos anteriores ya lo apartaron" style="font-size:12px;font-weight:600;color:#F9CA6B;border:1px solid #F9CA6B;border-radius:8px;padding:4px 8px;">⚠️ Envase por confirmar (sin stock libre)</span>';
+  h += `<button class="btn btn-outline btn-sm" onclick="togglePermitirCambioEnvase(${p.id})">${p.permitirCambioEnvase ? '✅ Cambio de envase permitido — quitar' : '🔄 Permitir que el cliente elija otro envase'}</button></div>`;
+  return h;
+}
+function togglePermitirCambioEnvase(id) {
+  const p = db.pedidos.find(x => x.id === id);
+  if (!p) return;
+  if (!p.permitirCambioEnvase) {
+    if (!confirm('¿Permitir que este cliente elija otro envase para este pedido?\n\nLo verá en "Mi cuenta" de la Vitrina (solo si tiene cuenta), podrá cambiarlo UNA vez y el número de orden no cambia. Su elección te llega al importar solicitudes de la Vitrina.')) return;
+    p.permitirCambioEnvase = true;
+  } else p.permitirCambioEnvase = false;
+  saveToDrive();
+  renderPedidos();
+}
+
+// Aplica los cambios de envase que los clientes eligieron en la Vitrina. Se llama al importar solicitudes.
+async function p27ImportarCambiosEnvase() {
+  if (!p27Clave()) return;
+  let r;
+  try { r = await vitrinaAdmin('admCambiosEnvase'); } catch (e) { return; }
+  const lista = (r && r.cambios) || [];
+  if (!lista.length) return;
+  const hechos = [], lineas = [];
+  for (const c of lista) {
+    const p = db.pedidos.find(x => String(x.id) === String(c.pedidoId));
+    if (!p) { hechos.push(c.id); continue; }
+    const antes = p.envasePropio ? 'envase propio' : (p.envaseNombre || 'sin envase');
+    if (c.envasePropio) { p.envaseId = null; p.envaseNombre = ''; p.envasePropio = true; }
+    else {
+      const ev = (db.envases || []).find(e => String(e.id) === String(c.envaseId));
+      if (!ev) { hechos.push(c.id); continue; }
+      p.envaseId = ev.id; p.envaseNombre = ev.nombre; p.envasePropio = false;
+    }
+    (db.lotes || []).forEach(l => (l.reservas || []).forEach(rv => { if (String(rv.pedidoId) === String(p.id)) rv.envaseId = p.envaseId; }));
+    p.permitirCambioEnvase = false;   // el permiso se usa una sola vez
+    const despues = c.envasePropio ? 'envase propio' : p.envaseNombre;
+    p.nota = (p.nota ? p.nota + '\n' : '') + `Cambio de envase pedido por el cliente (${c.fecha || hoyISO()}): ${antes} → ${despues}. Precio sugerido con ese envase: $${(c.precioNuevo || 0).toFixed(2)} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)}).`;
+    lineas.push(`${p.codigo || 'Pedido'}: ${antes} → ${despues} · precio sugerido $${(c.precioNuevo || 0).toFixed(2)} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)})`);
+    hechos.push(c.id);
+  }
+  if (lineas.length) p27RegistrarEspecial(`🔄 ${lineas.length} cambio(s) de envase pedido(s) por clientes en la Vitrina`, 'Pedidos');
+  renderAll();
+  await saveToDrive();
+  if (guardadoPendiente) { alert('Drive aún no confirmó el guardado de los cambios de envase. Se volverán a ofrecer la próxima vez.'); return; }
+  try { await vitrinaAdmin('admMarcarCambioEnvase', { ids: hechos }); } catch (e) { /* si no se marcan, se vuelven a ofrecer y no pasa nada: el pedido ya tiene ese envase */ }
+  if (lineas.length) alert('Cambios de envase aplicados:\n\n' + lineas.join('\n') + '\n\nRevisa el precio del pedido si cambió.');
 }
 </script>
 
