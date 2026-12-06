@@ -601,6 +601,8 @@
 @media (prefers-reduced-motion: reduce) { .lote-bar-fill { animation: none; } }
 .lote-det-toggle { display: inline-block; margin-top: 8px; padding: 4px 12px; font-size: 12px; color: var(--gold-light); cursor: pointer; border: 1px solid var(--border); border-radius: 14px; user-select: none; }
 .lote-det-toggle:hover { background: rgba(255,255,255,0.05); }
+.det-bar { text-align: center; margin-top: 12px; padding: 8px 0 2px; border-top: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--gold-light); cursor: pointer; user-select: none; }
+.det-bar:hover { background: rgba(255,255,255,0.05); }
 
   .days-counter { font-size: 22px; font-weight: 600; color: var(--gold); font-family: 'Inter', sans-serif; }
 
@@ -8598,6 +8600,8 @@ function eliminarEnvase(id) {
 // (Los datos no cambian: cada color/género sigue siendo su propio conjunto, así que ventas, pedidos y stock funcionan igual.)
 let envaseGruposKeys = [];
 let envaseGruposAbiertos = {};
+let envaseDetAbiertos = {};
+function toggleDetalleEnvase(gi) { const k = envaseGruposKeys[gi]; if (k === undefined) return; const det = document.getElementById('env-det-' + gi), btn = document.getElementById('env-det-btn-' + gi); if (!det) return; const abrir = det.style.display === 'none'; det.style.display = abrir ? 'block' : 'none'; if (btn) btn.textContent = abrir ? '▾ Ocultar detalles del envase' : '▸ Ver detalles del envase'; envaseDetAbiertos[k] = abrir; }
 // Las dimensiones y el volumen real son del envase físico: todas las variantes (colores) heredan los del registro padre.
 function envaseAplicarDimsPadre(nombre, categoria) {
   const mismos = db.envases.filter(ev => ev.nombre === nombre && ev.categoria === categoria);
@@ -8644,34 +8648,17 @@ function renderEnvases() {
   envaseGruposKeys = grupos.map(g => g.key);
   el.innerHTML = grupos.map((g, gi) => {
     const datos = g.conjuntos.map(c => { const items = registrosActivosConjuntoEnvase(c); return { c, items, stock: items.reduce((s, ev) => s + (ev.stock || 0), 0), rep: items.length ? items[items.length - 1] : null }; });
-    if (g.conjuntos.length === 1) {
-      const { c, items, stock: stockTotal, rep } = datos[0];
-      const sinStock = !items.length, warn = !sinStock && stockTotal < 5;
-      const proveedores = [...new Set(items.map(ev => nombreCortoProveedor(ev.proveedor)).filter(Boolean))];
-      const costos = [...new Set(items.map(ev => +(ev.costoUnitario || 0).toFixed(2)))];
-      return `<div class="card"${sinStock ? ' style="opacity:0.45;"' : ''}>
-      ${rep && rep.foto ? `<img src="${rep.foto}" class="thumb-square" onclick="openLightbox('${rep.foto}')">` : ''}
-      <div class="card-title">${iconosCat[c.categoria] || '🍶'} ${c.nombre}</div>
-      <div style="font-size:11px;opacity:0.5;margin-bottom:8px;">${labelCategoriaEnvase(c.categoria)}${c.color ? ' · ' + c.color : ''} · ${c.genero}${items.length > 1 ? ` · ${items.length} registros` : ''}</div>
-      ${sinStock ? '<div style="font-size:12px;opacity:0.6;margin-bottom:8px;">Sin stock activo</div>' : `
-      <div class="stock-num" style="color:${warn ? '#FF2D2D' : 'var(--gold)'};margin-bottom:4px;">
-        ${stockTotal}<span class="unit">unidades</span>
-      </div>
-      ${warn ? '<div class="alert alert-warn" style="font-size:11px;padding:6px 10px;margin-bottom:8px;">⚠️ Stock bajo</div>' : ''}
-      <div style="font-size:12px;opacity:0.7;margin-top:8px;">Costo unitario: ${costos.length > 1 ? costos.map(x => '$' + x.toFixed(2)).join(' / ') : '$' + (costos[0] || 0).toFixed(2)}</div>
-      ${proveedores.length ? `<div style="font-size:11px;opacity:0.5;margin-top:2px;">${proveedores.join(', ')}</div>` : ''}`}
-      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="abrirAgregarAlConjuntoEnvase(${c.id})">Agregar al Conjunto</button>
-        ${!sinStock ? `<button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirEditarConjuntoEnvase(${c.id})">Editar Conjunto</button>` : ''}
-        <button class="btn btn-outline btn-sm" style="flex:1;" title="El mismo envase en otro color o género" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button>
-        ${sinStock ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="eliminarConjuntoEnvase(${c.id})">Eliminar Conjunto</button>` : ''}
-      </div>
-    </div>`;
-    }
-    // Varias variantes (colores / géneros) del mismo envase: una tarjeta principal que se abre
     const stockTotal = datos.reduce((s, x) => s + x.stock, 0), sinStock = datos.every(x => !x.items.length);
-    const warn = !sinStock && stockTotal < 5, abierto = !!envaseGruposAbiertos[g.key];
+    const warn = !sinStock && stockTotal < 5, abierto = !!envaseDetAbiertos[g.key];
     const repG = datos.map(x => x.rep).filter(r => r && r.foto).pop();
+    const generos = [...new Set(datos.map(x => x.c.genero).filter(Boolean))], nVers = g.conjuntos.length;
+    const padre = db.envases.find(ev => ev.nombre === g.nombre && ev.categoria === g.categoria && (ev.alto || ev.largo || ev.ancho || ev.volumenRealMl));
+    const medidas = padre ? [padre.alto, padre.largo, padre.ancho].filter(Boolean).join(' × ') : '';
+    const todos = datos.flatMap(x => x.items);
+    const costos = [...new Set(todos.map(ev => +(ev.costoUnitario || 0).toFixed(2)))];
+    const proveedores = [...new Set(todos.map(ev => nombreCortoProveedor(ev.proveedor)).filter(Boolean))];
+    const colores = datos.map(x => `${x.c.color || 'Sin color'} (${x.stock})`).join(' · ');
+    const c = datos[0].c, sinStock1 = sinStock;
     const filas = datos.map(({ c, items, stock, rep }) => {
       const sin = !items.length;
       const costos = [...new Set(items.map(ev => +(ev.costoUnitario || 0).toFixed(2)))];
@@ -8687,19 +8674,30 @@ function renderEnvases() {
         </div>
       </div>`;
     }).join('');
-    const resumen = datos.map(x => `${x.c.color || 'Sin color'} (${x.stock})`).join(' · ');
+    const botones = nVers === 1 ? `
+      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="abrirAgregarAlConjuntoEnvase(${c.id})">Agregar al Conjunto</button>
+        ${!sinStock ? `<button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirEditarConjuntoEnvase(${c.id})">Editar Conjunto</button>` : ''}
+        <button class="btn btn-outline btn-sm" style="flex:1;" title="El mismo envase en otro color o género" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button>
+        ${sinStock ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="eliminarConjuntoEnvase(${c.id})">Eliminar Conjunto</button>` : ''}
+      </div>
+      </div>` : `<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button></div>`;
     return `<div class="card"${sinStock ? ' style="opacity:0.55;"' : ''}>
       ${repG ? `<img src="${repG.foto}" class="thumb-square" onclick="openLightbox('${repG.foto}')">` : ''}
       <div class="card-title">${iconosCat[g.categoria] || '🍶'} ${g.nombre}</div>
-      <div style="font-size:11px;opacity:0.5;margin-bottom:8px;">${labelCategoriaEnvase(g.categoria)} · ${g.conjuntos.length} variantes</div>
-      <div class="stock-num" style="color:${warn ? '#FF2D2D' : 'var(--gold)'};margin-bottom:4px;">${stockTotal}<span class="unit">unidades</span></div>
-      ${warn ? '<div class="alert alert-warn" style="font-size:11px;padding:6px 10px;margin-bottom:8px;">⚠️ Stock bajo</div>' : ''}
-      <div style="font-size:11px;opacity:0.6;margin-top:6px;">${resumen}</div>
-      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="toggleGrupoEnvase(${gi})">${abierto ? 'Ocultar variantes ▴' : 'Ver variantes ▾'}</button>
-        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button>
+      <div style="font-size:12px;opacity:0.7;">${generos.join(' / ') || '—'} · ${mlDeCategoria(g.categoria)} ml · ${cierreDeCategoria(g.categoria) === 'sellado' ? 'Sellado' : 'Rosca'} · ${nVers} ${nVers === 1 ? 'versión' : 'versiones'} (color)</div>
+      ${sinStock ? '<div style="font-size:12px;opacity:0.6;margin-top:4px;">Sin stock activo</div>' : (warn ? '<div class="alert alert-warn" style="font-size:11px;padding:6px 10px;margin-top:6px;">⚠️ Stock bajo</div>' : '')}
+      <div id="env-det-${gi}" style="display:${abierto ? 'block' : 'none'};margin-top:10px;">
+        <div class="stock-num" style="color:${warn ? '#FF2D2D' : 'var(--gold)'};margin-bottom:4px;">${stockTotal}<span class="unit">unidades</span></div>
+        <div style="font-size:12px;opacity:0.8;margin-top:6px;">Medidas (alto × largo × ancho, cm): ${medidas || '—'}</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px;">Volumen real: ${padre && padre.volumenRealMl ? padre.volumenRealMl + ' ml' : '—'}</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px;">Colores disponibles: ${colores}</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px;">Precio (costo unitario): ${costos.length ? costos.map(x => '$' + x.toFixed(2)).join(' / ') : '—'}</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px;">Distribuidor: ${proveedores.length ? proveedores.join(', ') : '—'}</div>
+        ${nVers > 1 ? `<div style="margin-top:10px;">${filas}</div>` : ''}
+        ${botones}
       </div>
-      ${abierto ? `<div style="margin-top:12px;">${filas}</div>` : ''}
+      <div class="det-bar" id="env-det-btn-${gi}" onclick="toggleDetalleEnvase(${gi})">${abierto ? '▾ Ocultar detalles del envase' : '▸ Ver detalles del envase'}</div>
     </div>`;
   }).join('');
 }
@@ -13291,6 +13289,18 @@ function limpiarTodosFiltrosCatalogo() {
   renderCatalogoVitrina();
 }
 
+let catDetallesAbiertos = new Set();
+function toggleDetalleCatalogo(id) {
+  const det = document.getElementById('cat-det-' + id), btn = document.getElementById('cat-det-btn-' + id); if (!det) return;
+  const abrir = det.style.display === 'none'; det.style.display = abrir ? 'block' : 'none';
+  if (btn) btn.textContent = abrir ? '▾ Ocultar detalles de la esencia' : '▸ Ver detalles de la esencia';
+  if (abrir) catDetallesAbiertos.add(id); else catDetallesAbiertos.delete(id);
+}
+// V131: el check "Activo (visible en la vitrina)" de la tarjeta escribe el MISMO campo e.activo que lee el Code.gs y que usa el formulario Editar.
+function toggleActivoCatalogo(id, valor) {
+  const e = db.catalogoVitrina.find(x => x.id === id); if (!e) return;
+  e.activo = !!valor; saveToDrive(); renderCatalogoVitrina();
+}
 function renderCatalogoVitrina() {
   _claveFija = null; _claveFija = p27ClaveCatalogo();
   try { return renderCatalogoVitrinaInterno(); } finally { _claveFija = null; }
@@ -13383,17 +13393,23 @@ function renderCatalogoVitrinaInterno() {
         ${e.imagen ? `<img src="${e.imagen}" class="thumb" style="height:76px;width:auto;max-width:64px;object-fit:contain;background:#fff;border-radius:8px;flex-shrink:0;" onclick="openLightbox('${e.imagen}', 'Uso estrictamente ilustrativo para guía de aromas.')">` : `<div style="width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,0.15);border-radius:8px;">🌸</div>`}
         <div style="flex:1;min-width:0;">
           <div class="card-title" style="font-size:16px;">${e.nombre}</div>
-          <div style="font-size:12px;opacity:0.6;">${e.disenador || '—'} · ${e.genero}${e.familiaOlfativa ? ` · ${e.familiaOlfativa}` : ''}</div>
+          <div style="font-size:12px;opacity:0.6;">${e.disenador || '—'}</div>
+          ${e.familiaOlfativa ? `<div style="font-size:12px;opacity:0.8;margin-top:2px;">🏷️ ${e.familiaOlfativa}</div>` : ''}
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px;cursor:pointer;"><input type="checkbox" ${e.activo !== false ? 'checked' : ''} onchange="toggleActivoCatalogo(${e.id}, this.checked)" style="width:auto;"> Activo (visible en la vitrina)</label>
+        </div>
+      </div>
+      <div id="cat-det-${e.id}" style="display:${catDetallesAbiertos.has(e.id) ? 'block' : 'none'};margin-top:10px;">
+        <div style="font-size:12px;opacity:0.6;">${e.genero}</div>
           ${e.familiaEdwards ? `<div style="font-size:11px;opacity:0.5;margin-top:2px;">🎡 ${e.familiaEdwards}${e.edwardsOrigen === 'sugerido' ? ' · sugerido' : ''}</div>` : ''}
           ${p27LineaFormulaCatalogo(e)}
           ${p27LineaUsoCatalogo(e)}
-        </div>
-      </div>
       <div style="margin-top:10px;">${acordesHtml}</div>
       ${e.activo === false ? '<span class="badge badge-warn" style="margin-top:6px;display:inline-block;">Inactivo — no se muestra en la vitrina</span>' : ''}
       <div style="margin-top:10px;">
         <button class="btn btn-outline btn-sm" onclick="editarEsenciaCatalogo(${e.id})">Editar</button>
       </div>
+      </div>
+      <div class="det-bar" id="cat-det-btn-${e.id}" onclick="toggleDetalleCatalogo(${e.id})">${catDetallesAbiertos.has(e.id) ? '▾ Ocultar detalles de la esencia' : '▸ Ver detalles de la esencia'}</div>
     </div>`;
   }).join('');
 }
@@ -16656,7 +16672,6 @@ function renderLotes() {
       </div>
       ${barraHtml}
       <div class="timeline">${pasosHtml}</div>
-      <div class="lote-det-toggle" id="lote-det-btn-${lote.id}" onclick="toggleDetalleLote(${lote.id})">${detAbierto ? '▾ Ocultar detalles del lote' : '▸ Ver detalles del lote'}</div>
       <div id="lote-det-${lote.id}" style="display:${detAbierto ? 'block' : 'none'};margin-top:6px;">
         <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
             ${pedidoCodigoHtml}${reservasHtml}
@@ -16686,6 +16701,7 @@ function renderLotes() {
         <button class="btn btn-danger btn-sm" onclick="eliminarLote(${lote.id})">✕</button>
       </div>
       </div>
+      <div class="det-bar" id="lote-det-btn-${lote.id}" onclick="toggleDetalleLote(${lote.id})">${detAbierto ? '▾ Ocultar detalles del lote' : '▸ Ver detalles del lote'}</div>
     </div>`;
   }).join('');
   }
