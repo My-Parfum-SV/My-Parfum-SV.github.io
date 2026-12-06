@@ -14142,6 +14142,12 @@ function onVolumenNominalLoteChange() {
   lVolumenNominalTocadoManual = true;
   try { actualizarCostoLotePreview(); } catch (e) {}
 }
+const FRASCO_BORDE_ML = 250, FRASCO_ROSCA_ML = 242, DENSIDAD_LOTE_REAL = 0.8835; // medidos por Kike (Acqua Di Gio LOT-0012)
+function nominalSugeridoPorBotes(esencia, volumenMl) {
+  const bs = (lBotesSeleccionados || []).map(id => ((esencia && esencia.botes) || []).find(b => b.id === id)).filter(Boolean);
+  if (!bs.length) return sugerirVolumenNominal(volumenMl);
+  return bs.reduce((s, b) => s + (b.presentacion === '0.5oz' ? 50 : 100), 0);
+}
 function sugerirVolumenNominal(volumenMl) {
   if (!volumenMl || volumenMl <= 0) return 0;
   return Math.max(50, Math.round(volumenMl / 50) * 50);
@@ -14466,9 +14472,11 @@ function actualizarCostoLotePreview() {
   document.getElementById('fp-cimalide-a').textContent = formula.cimalide.toFixed(2) + 'g';
   document.getElementById('fp-esencia-b').textContent = formula.esencia.toFixed(2) + 'g';
   document.getElementById('fp-pg-b').textContent = formula.pg.toFixed(2) + 'g';
-  document.getElementById('fp-volumen').textContent = '~' + formula.volumenMl.toFixed(2) + 'ml';
+  { const volReal = (formula.volumenMl / 117.57 * 100) / DENSIDAD_LOTE_REAL, elV = document.getElementById('fp-volumen');
+    elV.textContent = '~' + formula.volumenMl.toFixed(2) + 'ml (≈' + volReal.toFixed(0) + ' ml según tu medición real) · tu frasco: rosca ' + FRASCO_ROSCA_ML + ' ml, borde ' + FRASCO_BORDE_ML + ' ml' + (volReal > FRASCO_ROSCA_ML ? ' ⚠️ llega a la rosca' : '');
+    elV.style.color = volReal > FRASCO_BORDE_ML ? 'var(--red, #FF2D2D)' : (volReal > FRASCO_ROSCA_ML ? 'var(--yellow, #FFD60A)' : ''); }
   if (!lVolumenNominalTocadoManual) {
-    document.getElementById('l-volumen-nominal').value = sugerirVolumenNominal(formula.volumenMl);
+    document.getElementById('l-volumen-nominal').value = nominalSugeridoPorBotes(esencia, formula.volumenMl);
   }
   const nomA = parseFloat(document.getElementById('l-volumen-nominal').value) || sugerirVolumenNominal(formula.volumenMl);
   const alcA = alcoholRecipienteA(nomA, formula.alcohol);
@@ -15227,7 +15235,7 @@ function psRender() {
       ${paso('alcA', 'Alcohol 95° → Recipiente B (primera parte)', 'alcA', 0)}
       ${paso('frascoAlc', 'Vierte ese alcohol en el frasco (Recipiente B) y pesa el frasco con IPADEO, Cimalide y la primera parte del alcohol', 'frascoAlc', 0, true)}</div>
     <div class="ps-bloque"><div class="ps-bt">④ Al terminar la predilución (a las 48 h) — no hace falta para iniciar</div>
-      ${paso('alcR', 'Alcohol restante: se agrega al frasco (Recipiente B). Si no cabe en la taza, pésalo por tandas y escribe el total en "Peso agregado desde 0"', 'alcR', 0)}
+      ${paso('alcR', 'Alcohol restante: se agrega al frasco (Recipiente B). Si no cabe en la taza, pésalo por tandas y escribe el total en "Peso agregado desde 0". Mejor: pon el frasco en la báscula y agrega alcohol hasta ver el peso en conjunto objetivo (si la báscula se apaga, el peso en conjunto no se pierde)', 'alcR', 0)}
       ${paso('frascoFinal', 'Frasco con toda la fórmula unida: Recipiente B + alcohol restante + Recipiente A (esencia + PG)', 'frascoFinal', 0, true)}
       <div style="font-size:11px;opacity:0.65;margin-top:6px;">Puede faltar una pequeña cantidad de esencia o PG que queda pegada en las paredes del bote (Recipiente A): revisa la diferencia antes de preocuparte.</div></div>
     <div class="ps-bloque"><div class="ps-bt">⑤ Resumen: fórmula vs real</div><div id="ps-resumen"></div></div>`;
@@ -15235,6 +15243,7 @@ function psRender() {
 function psRenderFrasco() {
   const lote = psLote, p = lote.pesaje, f = lote.formula || {};
   const ecMode = !!p.esenciaCalc;
+  const nBotesB = ecMode ? Object.keys((p.esenciaCalc && p.esenciaCalc.botes) || {}).length : 1;
   const optsTara = (tipo, sel) => '<option value="">— escribir el peso a mano —</option>' + psRecipientes(tipo).map(r => `<option value="${r.id}" ${String(r.id) === String(sel) ? 'selected' : ''}>${r.nombre} · ${r.tara.toFixed(2)} g</option>`).join('');
   const val = (k, i, fld) => { const v = psReg(k, i)[fld]; return (v === null || v === undefined) ? '' : v; };
   const inp = (k, i, fld, ph) => `<input class="ps-in" type="number" step="0.01" inputmode="decimal" placeholder="${ph || 'g'}" data-k="${k}" data-i="${i}" data-f="${fld}" value="${val(k, i, fld)}" oninput="psInput(this)">`;
@@ -15265,7 +15274,8 @@ function psRenderFrasco() {
       ${paso('pg0', 'Propilenglicol: pésalo solo (báscula en 0) y luego pesa el frasco con la esencia y el PG', 'pg', 0)}</div>`;
   const bloqueB = ecMode
     ? `<div class="ps-bloque"><div class="ps-bt">② Recipiente B — el bote donde venía la esencia (ya vacío): IPADEO y Cimalide 50</div>
-      <div class="ps-fila"><span>Peso del bote vacío, sin tapón (g)</span>${inp('boteB', 0, 'vacio')}</div>
+      ${nBotesB > 1 ? `<div class="alert" style="margin:6px 0;"><div>Tienes ${nBotesB} botes de esencia: usa los ${nBotesB} como Recipiente B y pésalos <strong>juntos</strong> en la báscula. Reparte en cada bote: <strong>${(lote.formula.ipadeo / nBotesB).toFixed(2)} g</strong> de IPADEO, <strong>${(lote.formula.cimalide / nBotesB).toFixed(2)} g</strong> de Cimalide y <strong>${(alcoholALote(lote) / nBotesB).toFixed(2)} g</strong> de alcohol. Los pesos de abajo son la suma de los ${nBotesB} botes.</div></div>` : ''}
+      <div class="ps-fila"><span>${nBotesB > 1 ? 'Peso de los ' + nBotesB + ' botes vacíos juntos, sin tapón (g)' : 'Peso del bote vacío, sin tapón (g)'}</span>${inp('boteB', 0, 'vacio')}</div>
       ${paso('ipadeo', 'IPADEO', 'ipadeo', 0)}${paso('cimalide', 'Cimalide 50', 'cimalide', 0)}</div>`
     : `<div class="ps-bloque"><div class="ps-bt">② Recipiente B — el bote donde venía la esencia (ya vacío): IPADEO y Cimalide 50</div>
       ${tareRow('boteB', 0, 'bote', 'Bote vacío: peso de la tabla')}
@@ -15283,7 +15293,7 @@ function psRenderFrasco() {
       ${paso('alcA', 'Alcohol 95° → Recipiente B (primera parte)', 'alcA', 0)}
       ${paso('frascoAlc', 'Vierte ese alcohol en el bote (Recipiente B) y pésalo con IPADEO, Cimalide y la primera parte del alcohol', 'frascoAlc', 0, 'conjunto')}</div>
     <div class="ps-bloque"><div class="ps-bt">④ Al terminar la predilución (a las 48 h) — no hace falta para iniciar</div>
-      ${paso('alcR', 'Alcohol restante: se agrega al frasco. Si no cabe en la taza, pésalo por tandas y escribe el total en "Peso agregado desde 0"', 'alcR', 0)}
+      ${paso('alcR', 'Alcohol restante: se agrega al frasco. Si no cabe en la taza, pésalo por tandas y escribe el total en "Peso agregado desde 0". Mejor: pon el frasco en la báscula y agrega alcohol hasta ver el peso en conjunto objetivo (si la báscula se apaga, el peso en conjunto no se pierde)', 'alcR', 0)}
       ${paso('frascoFinal', 'Frasco con toda la fórmula unida: Recipiente A (esencia + PG) + Recipiente B + alcohol restante', 'frascoFinal', 0, 'conjunto')}
       <div style="font-size:11px;opacity:0.65;margin-top:6px;">Puede faltar una pequeña cantidad de IPADEO, Cimalide o alcohol que queda pegada en las paredes del bote (Recipiente B): revisa la diferencia antes de preocuparte.</div></div>
     <div class="ps-bloque"><div class="ps-bt">⑤ Resumen: fórmula vs real</div><div id="ps-resumen"></div></div>`;
@@ -16378,7 +16388,7 @@ function construirHistorialLoteHtml(lote) {
     ${fila('Volumen real del batch (referencia)', `~${(formula.volumenMl||0).toFixed(2)}ml`)}
     ${fila('Volumen nominal (base para repartir costo)', `${(formula.volumenNominal||formula.volumenMl||0).toFixed(0)}ml`)}
 ${(lote.estados.filtrado && lote.estados.filtrado.confirmado && lote.estados.filtrado.volumenReal) ? fila('Volumen real de este lote (medido al filtrar)', '~' + lote.estados.filtrado.volumenReal + 'ml') : ''}
-    ${fila('Alcohol restante por agregar al Recipiente B al terminar la predilución', `<strong style="color:var(--gold);">${alcoholRestanteLote(lote).toFixed(2)}g</strong> (Recipiente B ya lleva ${alcoholALote(lote).toFixed(2)}g${alcoholPendienteDescontar(lote) ? ' · aún sin descontar del stock' : ''})`)}
+    ${fila((lote.pesaje && lote.pesaje.modo === 'frasco') ? 'Alcohol restante por agregar al frasco al terminar la predilución' : 'Alcohol restante por agregar al Recipiente B al terminar la predilución', `<strong style="color:var(--gold);">${alcoholRestanteLote(lote).toFixed(2)}g</strong> (${(lote.pesaje && lote.pesaje.modo === 'frasco') ? 'el bote B ya lleva' : 'Recipiente B ya lleva'} ${alcoholALote(lote).toFixed(2)}g${alcoholPendienteDescontar(lote) ? ' · aún sin descontar del stock' : ''})`)}
   </div>`;
 
   if (lote.pesaje && psTieneDatos(lote)) html += psHtmlResumenHistorial(lote);
