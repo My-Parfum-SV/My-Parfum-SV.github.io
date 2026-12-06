@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
-<!-- Catalogo_V8 -->
+<!-- Catalogo_V9 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -199,6 +199,11 @@
   /* ── Barra de precio ── */
   .price-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 3px solid var(--teal); padding: 12px 16px; transform: translateY(110%); transition: transform .35s ease; box-shadow: 0 -8px 24px rgba(27,43,75,.1); }
   .price-bar.visible { transform: none; }
+  .price-top { display: none; background: linear-gradient(90deg, #E6FAF6, #E9F1FF); border-top: 1px solid var(--line); padding: 6px 16px; }
+  .price-top.visible { display: block; }
+  .price-top-in { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .price-top .price-total { font-size: 22px; line-height: 1.1; }
+  .aviso + .aviso { margin-top: 8px; }
   .price-in { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .price-label { font-size: 13px; color: var(--muted); }
   .price-total { font-size: 28px; font-weight: 900; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.1; }
@@ -330,6 +335,7 @@
       <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()">👤 Mi cuenta</button>
     </nav>
   </div>
+  <div id="price-top" class="price-top"><div class="price-top-in"><span class="price-label">Precio de tu pedido</span><span id="price-total" class="price-total">—</span></div></div>
 </header>
 
 <main class="wrap">
@@ -350,16 +356,18 @@
 
     <h2 class="titulo-seccion">¿Cómo funciona?</h2>
     <div class="pasos-grid">
-      <div class="paso-card"><div class="paso-ico">🌸</div><h3>1. Elige tu esencia</h3><p>Explora el catálogo, busca por nombre o diseñador y conoce sus acordes y cuándo usarla.</p></div>
-      <div class="paso-card"><div class="paso-ico">🧴</div><h3>2. Escoge tu envase</h3><p>Rellenamos el envase que traigas o eliges uno de nuestro catálogo, siempre con su precio.</p></div>
-      <div class="paso-card"><div class="paso-ico">🎁</div><h3>3. Personaliza</h3><p>Si quieres, agrega una caja negra de presentación y los extras. El precio se actualiza solo.</p></div>
+      <div class="paso-card"><div class="paso-ico">🌸</div><h3>1. Elige tu esencia</h3><p>Explora el catálogo, busca por nombre o filtra por género, diseñador, tipo de aroma o familia olfativa, y conoce más detalles de tu perfume favorito.</p></div>
+      <div class="paso-card"><div class="paso-ico">🧴</div><h3>2. Escoge tu envase</h3><p>Puedes traer tu envase vacío para que lo rellenemos, o elegir uno de nuestro catálogo. Los envases del catálogo ya muestran el precio final, con el perfume que elegiste incluido.</p></div>
+      <div class="paso-card"><div class="paso-ico">🎁</div><h3>3. Personaliza</h3><p>Si lo deseas, agrega una caja de presentación y algunos extras, cada uno con un precio adicional.</p></div>
       <div class="paso-card"><div class="paso-ico">📲</div><h3>4. Confirma y listo</h3><p>Déjanos tus datos y te contactamos para coordinar la entrega.</p></div>
     </div>
 
     <h2 class="titulo-seccion">Bueno saber</h2>
     <div class="dos-col">
-      <div class="info-card"><h3>🔩 Rosca o sellado</h3><p><b>Rosca:</b> se abre y se cierra, y lo puedes reutilizar: si traes tu envase, solo pagas el perfume. <b>Sellado:</b> queda cerrado de fábrica y lo trabajamos sellándolo para ti.</p></div>
-      <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. Calculamos entre <b>20 y 35 días</b> desde que confirmamos tu pedido.</p></div>
+      <div class="info-card"><h3>🔩 Rosca o sellado <small>(ambos con atomizador)</small></h3><p><b>Rosca:</b> se abre y se cierra fácilmente con su tapa de rosca, y puedes reutilizarlo para rellenarlo: ahorras el costo del envase y ayudas al ambiente con el reciclaje. Si traes tu envase de rosca, solo pagas el perfume.</p><p><b>Sellado:</b> viene cerrado de fábrica y lo trabajamos sellándolo para ti, lo que evita derrames al transportarlo. También puedes traerlo para rellenarlo, con un costo adicional por el trabajo de apertura y cierre del envase.</p></div>
+      <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. En promedio, pasa alrededor de un mes entre tu solicitud y la entrega. Este tiempo varía según la disponibilidad del perfume en stock y el tiempo de maceración que cada uno requiere.</p><p>Si te registras, verás la fecha estimada de entrega actualizada en cada uno de tus pedidos.</p></div>
+      <div class="info-card"><h3>💳 Formas de pago</h3><p>Aceptamos <b>efectivo</b>, <b>transferencia bancaria</b> y <b>Chivo Wallet</b>. El pago se realiza contra entrega. En compras mayores a $75 podríamos solicitar un anticipo de $20, sujeto a confirmación del administrador.</p></div>
+      <div class="info-card"><h3>🙋 Cambios y cancelaciones</h3><p>Si necesitas cancelar tu pedido, avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p></div>
     </div>
     <div class="lealtad-banda">
       <div><h3>🎁 Tus compras suman puntos</h3><p>Crea tu cuenta para ver tus puntos, tu historial y volver a pedir tus perfumes favoritos.</p></div>
@@ -462,11 +470,10 @@
         <div><label for="c-tipo">Contacto</label><select id="c-tipo" onchange="ajustarCampoContacto()"><option>WhatsApp</option><option>Teléfono</option><option>Email</option></select></div>
         <div><label for="c-contacto">Número o correo</label><input id="c-contacto" placeholder="7000-0000" autocomplete="tel" type="tel" inputmode="tel"></div>
       </div>
-      <div class="campo"><label for="c-email">Correo (opcional)</label><input id="c-email" type="email" autocapitalize="off" autocomplete="email" spellcheck="false" inputmode="email" placeholder="tucorreo@ejemplo.com"><small>Te sirve para recuperar tu cuenta y recibir avisos.</small></div>
       <div class="campo"><label for="c-lugar">¿Dónde prefieres recibirlo?</label><input id="c-lugar" placeholder="Colonia, zona o punto de encuentro"><small>Coordinaremos el lugar y la hora contigo.</small></div>
       <div class="campo"><label for="c-notas">Notas (opcional)</label><textarea id="c-notas" rows="2" placeholder="¿Algo que quieras que sepamos?"></textarea></div>
       <div id="aviso-pedido" class="aviso error" style="display:none;"></div>
-      <div class="aviso">⏳ Tiempo estimado: entre 20 y 35 días. El precio es una estimación; lo confirmamos contigo antes de preparar tu perfume.</div>
+      <div id="aviso-info-pedido"></div>
       <div class="actions" style="flex-direction:column; align-items:stretch;">
         <button id="btn-enviar" class="btn" onclick="enviarSolicitud()">✅ Enviar mi solicitud</button>
         <button class="btn btn-outline" onclick="irAPaso(2)">← Atrás</button>
@@ -500,8 +507,7 @@
 
 <div id="price-bar" class="price-bar">
   <div class="price-in">
-    <div><div class="price-label">Precio estimado de tu pedido</div><div id="price-total" class="price-total">—</div></div>
-    <button id="btn-price-sig" class="btn" onclick="siguienteDesdeBarra()" disabled>Siguiente →</button>
+    <button id="btn-price-sig" class="btn" style="width:100%" onclick="siguienteDesdeBarra()" disabled>Siguiente →</button>
   </div>
 </div>
 
@@ -574,7 +580,7 @@ function mostrarVista(v, extra, push) {
   VISTAS.forEach(x => $('v-' + x).classList.toggle('activa', x === v));
   const navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
   document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
-  $('price-bar').classList.toggle('visible', v === 'pedido');
+  $('price-bar').classList.toggle('visible', v === 'pedido'); $('price-top').classList.toggle('visible', v === 'pedido');
   if (push !== false) { try { history.pushState(Object.assign({ v }, extra || {}), ''); } catch (e) {} }
 }
 function irA(v) {
@@ -828,7 +834,7 @@ function mostrarPedido(paso, push) {
   $('pedido-recordatorio').innerHTML = `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
   if (paso === 1) mostrarSubEnvase();
   if (paso === 2) { renderCajas(); renderExtras(); }
-  if (paso === 3) { renderResumen(); prepararPaso3(); }
+  if (paso === 3) { renderResumen(); prepararPaso3(); pintarInfoPedido(); }
   actualizarBotonesPrecio();
   mostrarVista('pedido', { paso }, push);
   actualizarBarraVisible();
@@ -925,7 +931,8 @@ function mostrarSubEnvase() {
 // La barra de precio aparece cuando ya hay una opción de envase elegida (no en la pantalla de las dos opciones).
 function actualizarBarraVisible() {
   const enPedido = $('v-pedido').classList.contains('activa');
-  $('price-bar').classList.toggle('visible', enPedido && !(estado.paso === 1 && !estado.modoEnvase));
+  const _ver = enPedido && !(estado.paso === 1 && !estado.modoEnvase);
+  $('price-bar').classList.toggle('visible', _ver); $('price-top').classList.toggle('visible', _ver);
 }
 
 // ── Cajas y extras ──
@@ -971,6 +978,7 @@ function pintarPrecio(bump) {
   el.textContent = hay ? (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal) : '—';
   el.classList.remove('cargando');
   if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  if ($('paso-3') && $('paso-3').style.display !== 'none') pintarInfoPedido();
 }
 async function actualizarPrecio() {
   const hay = estado.envaseId != null || !!estado.propio;
@@ -1000,13 +1008,13 @@ function renderResumen() {
   const f = (a, b) => `<div class="res-fila"><span>${a}</span><b>${b}</b></div>`;
   const tarjeta = (foto, titulo, nombre, nota) => `<div class="res-obj"><div class="res-foto">${foto}</div><div><div class="res-obj-t">${titulo}</div><div class="res-obj-n">${nombre}</div>${nota ? `<small>${nota}</small>` : ''}</div></div>`;
   const envase = e
-    ? tarjeta(imgTag('envases', e.id, e.foto, e.nombre), 'Tu envase', esc(e.nombre) + ` · ${estado.volumen} ml · ${esc(estado.cierre)}`, (_sinStock(e) ? '⚠️ Este envase está agotado por ahora: tu pedido queda sujeto a confirmación. Si no lo conseguimos, te avisaremos para que elijas otro. No es el frasco del perfume original que inspira la esencia.' : 'Este es el envase que recibirás. No es el frasco del perfume original que inspira la esencia.'))
+    ? tarjeta(imgTag('envases', e.id, e.foto, e.nombre), 'Tu envase', esc(e.nombre) + ` · ${estado.volumen} ml · ${esc(estado.cierre)}`, (_sinStock(e) ? '⚠️ Este envase está agotado por ahora: tu pedido queda sujeto a confirmación. Si no lo conseguimos, te avisaremos para que elijas otro.' : ''))
     : tarjeta('<div class="res-emoji">📦</div>', 'Tu envase', `Tu propio envase · ${estado.volumen} ml · ${esc(estado.cierre)}`, 'Rellenaremos el envase que tú nos traes.');
   const cajaHtml = caja ? tarjeta(imgTag('cajas', caja.id, caja.foto, caja.nombre), 'Caja negra de presentación', esc(caja.nombre), '') : '';
   $('resumen-pedido').innerHTML = envase + cajaHtml
     + f('Perfume inspirado en', esc(p.nombre)) + f('Tamaño y cierre', `${estado.volumen} ml · ${estado.cierre}`)
     + (estado.extras.length ? f('Extras', esc(nombresExtras().join(', '))) : '')
-    + f('Total estimado', (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal));
+    + f('Total', (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal));
 }
 function textoPedido(saludo) {
   const p = estado.perfume, caja = cajaElegida();
@@ -1017,7 +1025,7 @@ function textoPedido(saludo) {
   msg += `- Envase: ${nombreEnvaseTexto()}\n`;
   if (caja) msg += `- Caja negra de presentación: ${caja.nombre}\n`;
   if (estado.extras.length) msg += `- Extras: ${nombresExtras().join(', ')}\n`;
-  msg += `- Total estimado: ${fmt(estado.precioTotal)}\n`;
+  msg += `- Total: ${fmt(estado.precioTotal)}\n`;
   if (nombre) msg += `- Mi nombre: ${nombre}\n`;
   if (lugar) msg += `- Lugar de entrega preferido: ${lugar}\n`;
   return msg;
@@ -1036,12 +1044,11 @@ function mostrarAvisoPedido(t) { const a = $('aviso-pedido'); a.style.display = 
 async function enviarSolicitud() {
   if (enviando) return;
   const nombre = $('c-nombre').value.trim(), contacto = $('c-contacto').value.trim(), lugar = $('c-lugar').value.trim();
-  const email = $('c-email').value.trim(), tipoC = $('c-tipo').value;
+  const tipoC = $('c-tipo').value;
   if (nombre.split(/\s+/).filter(Boolean).length < 2) { mostrarAvisoPedido('Escribe tu primer nombre y tu primer apellido.'); return; }
   if (!contacto) { mostrarAvisoPedido('Necesitamos un teléfono, WhatsApp o correo para contactarte.'); return; }
   if (tipoC === 'Email' ? !emailOk(contacto) : soloDig(contacto).length < 8) { mostrarAvisoPedido(tipoC === 'Email' ? 'Revisa tu correo: parece incompleto.' : 'Revisa tu número: parece incompleto.'); return; }
   if (!lugar) { mostrarAvisoPedido('Cuéntanos dónde prefieres recibirlo.'); return; }
-  if (email && !emailOk(email)) { mostrarAvisoPedido('Revisa el correo opcional: parece incompleto.'); return; }
   mostrarAvisoPedido('');
   enviando = true;
   const btn = $('btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
@@ -1053,9 +1060,8 @@ async function enviarSolicitud() {
     envaseId: e ? e.id : null, envaseNombre: nombreEnvaseTexto(), envasePropio: estado.propio ? estado.propio.cierre : '',
     incluyeCaja: !!caja, cajaId: caja ? caja.id : null, cajaNombre: caja ? caja.nombre : '',
     extras: estado.extras, precioTotal: estado.precioTotal, notas: $('c-notas').value.trim(),
-    email: email,
   };
-  if (CUENTA.token) payload.token = CUENTA.token;   // el servidor lo valida; nunca se guarda ni se manda a Kike
+  if (CUENTA.token) payload.token = CUENTA.token;   // el servidor lo valida; nunca se guarda ni se manda a el administrador
   // Misma clave en cada reintento mientras el contenido no cambie → el servidor nunca guarda dos veces lo mismo.
   payload.claveSolicitud = sesionEnvioId + '-' + huellaTexto(JSON.stringify(payload));
   try {
@@ -1354,7 +1360,7 @@ async function buscarPistaCorreo() {
         <button class="btn-link" onclick="pantEntrar()">Ya me acordé: entrar</button>`;
     } else {
       const wa = waLink('Hola, no recuerdo el correo de mi cuenta de My Parfum SV. Mi teléfono es ' + tel + '.');
-      $('pista-res').innerHTML = `<div class="msg error" style="margin-top:14px;">No encontramos una cuenta con ese teléfono.</div>${wa ? `<a class="btn btn-wa" style="width:100%" target="_blank" rel="noopener" href="${wa}">💬 Escríbele a Kike por WhatsApp</a>` : ''}`;
+      $('pista-res').innerHTML = `<div class="msg error" style="margin-top:14px;">No encontramos una cuenta con ese teléfono.</div>${wa ? `<a class="btn btn-wa" style="width:100%" target="_blank" rel="noopener" href="${wa}">💬 Escríbele al administrador por WhatsApp</a>` : ''}`;
     }
   } catch (e) { msg(ERR_RED); }
   ocupado('btn-pista', false);
@@ -1414,7 +1420,7 @@ async function pantMiCuenta() {
       <button class="btn btn-outline btn-mini" onclick="cerrarSesion()">Cerrar sesión</button></div>`;
   if (!pts.vinculado) {
     const wa = waLink('Hola, ya tengo cuenta en My Parfum SV con el correo ' + (p.email || '') + ' y quiero vincular mis compras anteriores. Mi nombre es ' + (p.nombre || '') + '.');
-    html += `<div class="msg info">Todavía no tenemos compras ligadas a tu correo. Cuando hagas tu primer pedido con tu cuenta, aparecerá aquí. Si ya compraste antes con tu teléfono, pídele a Kike que vincule tus compras.</div>${wa ? `<a class="btn btn-wa btn-mini" target="_blank" rel="noopener" href="${wa}">💬 Vincular mis compras por WhatsApp</a>` : ''}`;
+    html += `<div class="msg info">Todavía no tenemos compras ligadas a tu correo. Cuando hagas tu primer pedido con tu cuenta, aparecerá aquí. Si ya compraste antes con tu teléfono, pídele al administrador que vincule tus compras.</div>${wa ? `<a class="btn btn-wa btn-mini" target="_blank" rel="noopener" href="${wa}">💬 Vincular mis compras por WhatsApp</a>` : ''}`;
   } else html += htmlPuntos(pts);
   html += '</div>';
   if (PEDIDOS.length || EN_REVISION.length) html += `<div class="cuenta-card ancha"><h2>📦 Mis pedidos</h2><p style="font-size:14px;margin-top:0">Aquí ves en qué paso va cada uno.</p>${EN_REVISION.map(p => htmlPedido(p, -1)).join('')}${PEDIDOS.map((p, i) => htmlPedido(p, i)).join('')}</div>`;
@@ -1483,10 +1489,13 @@ function htmlPedido(p, i) {
   const titulo = p.sinNumero ? 'Solicitud de pedido (sin número aún)' : 'Solicitud de pedido ' + esc(p.codigo || '');
   const detalle = [p.volumen ? p.volumen + ' ml' : '', p.envasePropio ? 'Tu propio envase' : (p.envaseNombre ? 'Envase: ' + esc(p.envaseNombre) : '')].filter(Boolean).join(' · ');
   let avisos = '', acc = [];
-  if (p.sinNumero) avisos += '<div class="msg info">Recibimos tu solicitud. Kike la revisará y le asignará su número de orden.</div>';
+  if (p.sinNumero) avisos += '<div class="msg info">Recibimos tu solicitud. El administrador la revisará y le asignará su número de orden.</div>';
   if (p.envaseEstado === 'porConfirmar') avisos += '<div class="msg info">⚠️ Tu envase está <b>sujeto a confirmación</b>: lo estamos consiguiendo. Si no se logra, te avisaremos y podrás elegir otro.</div>';
-  if (p.cambioPendiente) avisos += `<div class="msg ok">Elegiste <b>${esc(p.cambioPendiente.envaseNombre)}</b> como nuevo envase. Kike lo confirmará pronto.</div>`;
-  if (p.puedeCambiarEnvase) { avisos += '<div class="msg info">Kike te habilitó para elegir otro envase. Solo puedes cambiarlo una vez.</div>'; acc.push(`<button class="btn btn-mini" onclick="abrirCambioEnvase(${i})">🔄 Elegir otro envase</button>`); }
+  if (p.cambioPendiente) avisos += `<div class="msg ok">Elegiste <b>${esc(p.cambioPendiente.envaseNombre)}</b> como nuevo envase. El administrador lo confirmará pronto.</div>`;
+  if (p.puedeCambiarEnvase) { avisos += '<div class="msg info">El administrador te habilitó para elegir otro envase. Solo puedes cambiarlo una vez.</div>'; acc.push(`<button class="btn btn-mini" onclick="abrirCambioEnvase(${i})">🔄 Elegir otro envase</button>`); }
+  if (p.estado === 'Cancelado') avisos += '<div class="msg info">Este pedido fue cancelado. Si tienes dudas, escríbele al administrador.</div>';
+  else if (p.estado === 'Listo') avisos += '<div class="msg ok">¡Tu perfume está listo! El administrador te contactará para coordinar la entrega.</div>';
+  else if (p.estado !== 'Entregado') avisos += '<div class="msg info" style="font-size:13px;">Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</div>';
   if (p.puedeComentar) acc.push(`<button class="btn btn-outline btn-mini" onclick="abrirComentarPedido(${i})">${p.comentario ? '✏️ Editar mi opinión' : '⭐ Opinar sobre este perfume'}</button>`);
   return `<div class="pedido-card"><div class="compra-top"><div class="compra-foto">${foto}</div><div class="compra-info">
     <div class="d"><b>${titulo}</b></div>
@@ -1494,16 +1503,17 @@ function htmlPedido(p, i) {
     <div class="d">${detalle}</div>
     <div class="p">${fmt(p.precio)}</div>
     ${p.fechaPedido ? `<div class="d">Pedido: ${esc(fechaBonita(p.fechaPedido))}</div>` : ''}
+    ${p.entrega ? `<div class="d"><b>📅 ${p.entrega.vencida ? 'Tu pedido está por terminar: el administrador te contactará para coordinar la entrega.' : 'Entrega estimada: del ' + esc(fechaBonita(p.entrega.desde)) + ' al ' + esc(fechaBonita(p.entrega.hasta))}</b></div>` : ''}
     ${p.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(p.comentario.estrellas)}</div>` : ''}
-  </div></div>${htmlEtapas(p.estado)}<div class="d" style="text-align:center;margin-bottom:8px;">Estado: <b>${esc(p.estado === 'Pendiente de Aprobación' ? 'Pendiente de aprobación' : p.estado)}</b></div>${avisos}${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div>`;
+  </div></div>${p.estado === 'Cancelado' ? '' : htmlEtapas(p.estado)}<div class="d" style="text-align:center;margin-bottom:8px;">Estado: <b>${esc(p.estado === 'Pendiente de Aprobación' ? 'Pendiente de aprobación' : p.estado)}</b></div>${avisos}${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div>`;
 }
 
-// ── V8: elegir otro envase (solo si Kike lo habilitó en ese pedido) ──
+// ── V8: elegir otro envase (solo si el administrador lo habilitó en ese pedido) ──
 function abrirCambioEnvase(i) {
   const p = PEDIDOS[i]; if (!p) return;
   CAMBIO = { i, sel: null };
   abrirModalGen(`<h2>🔄 Elegir otro envase</h2>
-    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Solo puedes cambiarlo una vez y Kike lo confirma; tu número de orden no cambia.</p>
+    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Solo puedes cambiarlo una vez y el administrador lo confirma; tu número de orden no cambia.</p>
     <div id="cambio-lista" class="cambio-grid"></div>
     <div id="modal-msg"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-cambio" class="btn btn-mini" onclick="confirmarCambioEnvase()" disabled>Confirmar cambio</button></div>`);
@@ -1538,7 +1548,7 @@ async function cerrarSesion() {
 
 // ── Eliminar cuenta ──
 function pedirEliminarCuenta() {
-  abrirModalGen(`<h2>Eliminar mi cuenta</h2><p>Se borran tu cuenta, tu sesión y tus opiniones. Tus compras pasadas quedan en el registro de Kike, pero ya no tendrás acceso en línea. Esto no se puede deshacer.</p>
+  abrirModalGen(`<h2>Eliminar mi cuenta</h2><p>Se borran tu cuenta, tu sesión y tus opiniones. Tus compras pasadas quedan en el registro de My Parfum SV, pero ya no tendrás acceso en línea. Esto no se puede deshacer.</p>
     <div id="modal-msg"></div>
     <div class="campo"><label for="el-pin">Escribe tu PIN para confirmar</label><input id="el-pin" class="pin-in" ${ATTR_PIN} placeholder="••••"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-el" class="btn btn-mini" style="background:#D6455F" onclick="confirmarEliminarCuenta()">Eliminar</button></div>`);
@@ -1568,25 +1578,34 @@ function abrirInvitacion(paso) {
       <button class="btn" onclick="invitacionEntrar(${paso || 1})">Entrar o crear cuenta</button>
       <button class="btn btn-outline" onclick="invitacionSeguir()">Seguir sin cuenta</button>
     </div>
-    <small style="color:var(--muted);display:block;margin-top:10px;">Sin cuenta, Kike llevará tus puntos a mano con tu nombre y teléfono.</small>`);
+    <small style="color:var(--muted);display:block;margin-top:10px;">Sin cuenta, el administrador llevará tus puntos a mano con tu nombre y teléfono.</small>`);
 }
 function invitacionEntrar(paso) { cerrarModalGen(); destinoLogin = { tipo: 'pedido', paso }; irACuenta(); }
 function invitacionSeguir() { cerrarModalGen(); iniciarPedido(true); }
 
 // ── Pedido: datos rellenos con sesión y aviso sin sesión ──
 function prepararPaso3() {
-  const p = CUENTA.perfil, box = $('aviso-cuenta-pedido'), em = $('c-email');
+  const p = CUENTA.perfil, box = $('aviso-cuenta-pedido');
   if (CUENTA.token && p) {
     if (!$('c-nombre').value.trim() && p.nombre) $('c-nombre').value = p.nombre;
     if (!$('c-contacto').value.trim() && p.telefono) { $('c-tipo').value = 'WhatsApp'; $('c-contacto').value = p.telefono; ajustarCampoContacto(); }
-    em.value = p.email || ''; em.readOnly = true;
     box.className = 'banda-cuenta ok';
     box.innerHTML = `<span>✔ Pides con tu cuenta (${esc(p.email)}). Tu compra y tus puntos quedarán guardados.</span>`;
   } else {
-    em.readOnly = false;
     box.className = 'banda-cuenta';
     box.innerHTML = `<span>💡 Si tienes cuenta, inicia sesión para guardar tus puntos y tu historial.</span><button class="btn btn-mini" onclick="destinoLogin={tipo:'pedido',paso:3};irACuenta()">Iniciar sesión</button>`;
   }
+}
+// Tiempo estimado, pagos y cancelación: se muestran al confirmar la solicitud.
+function pintarInfoPedido() {
+  const box = $('aviso-info-pedido'); if (!box) return;
+  const p = estado.perfume || estado.perfumeVisto;
+  let min = 20, max = 35;   // general: perfumes sin familia definida
+  if (p && p.macMin) { min = p.macMin + 3; max = p.macMax + 10; }   // maceración de su familia + 3 a 10 días
+  const total = estado.precioTotal || 0;
+  box.innerHTML = `<div class="aviso">⏳ <b>Tiempo estimado de entrega:</b> entre ${min} y ${max} días desde tu solicitud. Nos contactaremos contigo cuando tu perfume esté listo para envasar, para confirmar los detalles de la entrega.</div>
+    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 75 ? ' Por el monto de tu compra, podríamos solicitarte un anticipo de $20, sujeto a confirmación del administrador.' : ''}</div>
+    <div class="aviso">🙋 Si necesitas cancelar, avísale al administrador antes de que confirme el envasado.</div>`;
 }
 function ajustarCampoContacto() {
   const t = $('c-tipo').value, c = $('c-contacto');
@@ -1630,7 +1649,7 @@ function abrirComentarObj(c) {
     <div class="campo"><label>¿Cómo calificas este perfume? <small>(0 = muy malo · 5 = excelente)</small></label><div class="est-sel" id="est-sel"></div><div id="est-txt" style="font-size:13px;color:var(--muted)"></div></div>
     <div class="campo"><label for="com-texto">Tu comentario (opcional)</label><textarea id="com-texto" rows="4" maxlength="500" placeholder="¿Cómo te fue con el aroma, la duración, el envase…?">${esc(c.comentario ? c.comentario.texto : '')}</textarea><small>Máximo 500 caracteres.</small></div>
     <label class="chk"><input type="checkbox" id="com-anonimo" ${c.comentario && c.comentario.anonimo ? 'checked' : ''}> Comentar de forma anónima</label>
-    <small style="color:var(--muted);display:block;margin:-6px 0 12px;">Si no es anónimo, solo se muestra tu primer nombre. Kike podría retirar comentarios ofensivos o fuera de contexto.</small>
+    <small style="color:var(--muted);display:block;margin:-6px 0 12px;">Si no es anónimo, solo se muestra tu primer nombre. El administrador podría retirar comentarios ofensivos o fuera de contexto.</small>
     <div id="modal-msg"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
       ${c.comentario ? `<button class="btn btn-outline btn-mini" style="color:#B4324F" onclick="borrarMiComentario()">Borrar</button>` : ''}

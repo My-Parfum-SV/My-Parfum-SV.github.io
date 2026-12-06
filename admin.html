@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Admin V128 -->
+<!-- Admin V129 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -9325,7 +9325,7 @@ function eliminarCajaDesdeConjunto(id, conjuntoId) {
 // Pedidos de clientes — propios o recibidos vía la futura página pública "MyParfum" — siempre
 // ingresados manualmente por Kike, sin integración directa entre ambos sistemas. Un pedido puede
 // existir sin ningún lote asociado (aún no se ha producido) o vincularse a un lote ya en proceso.
-const PEDIDO_ESTADO_COLOR = { 'Pendiente de Aprobación': '#FF9F43', 'Aprobado': '#F9CA6B', 'En producción': '#85C1E9', 'Listo': '#6FCF97', 'Entregado': 'var(--gold)' };
+const PEDIDO_ESTADO_COLOR = { 'Pendiente de Aprobación': '#FF9F43', 'Aprobado': '#F9CA6B', 'En producción': '#85C1E9', 'Listo': '#6FCF97', 'Entregado': 'var(--gold)', 'Cancelado': '#8A8F98' };
 const PEDIDO_PRIORIDAD_COLOR = { 'Baja': '#8a8a8a', 'Media': '#85C1E9', 'Alta': '#F9CA6B', 'Urgente': '#E74C3C' };
 
 // Determina el estado que le corresponde a un pedido según el estado real del lote vinculado.
@@ -9886,6 +9886,7 @@ function eliminarPedido(id) {
 function cambiarEstadoPedido(id, nuevoEstado) {
   const p = db.pedidos.find(x => x.id === id);
   if (!p) return;
+  if (nuevoEstado === 'Cancelado') { cancelarPedido(id); renderPedidos(); return; }   // V129
   // Una vez vinculado a un lote, el estado se sigue automáticamente y no se puede forzar a mano.
   if (p.loteId) return;
   p.estado = nuevoEstado;
@@ -9905,7 +9906,7 @@ function renderPedidos() {
   const dp = document.getElementById('dashboard-pedidos');
 
   // Resumen en Dashboard: solo pedidos activos (no entregados), cliente + esencia + estado
-  const activos = db.pedidos.filter(p => p.estado !== 'Entregado');
+  const activos = db.pedidos.filter(p => p.estado !== 'Entregado' && p.estado !== 'Cancelado');   // V129: los cancelados no son pendientes
   if (dp) {
     if (!activos.length) {
       dp.innerHTML = '<div style="opacity:0.4;font-size:13px;padding:12px 0;">Sin pedidos pendientes</div>';
@@ -9946,7 +9947,7 @@ function renderPedidos() {
         ${lote
           ? `<span title="Se actualiza automáticamente según el estado del lote vinculado" style="font-size:12px;font-weight:600;color:${PEDIDO_ESTADO_COLOR[p.estado]||'var(--gold)'};background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:6px 10px;">🔒 ${p.estado}</span>`
           : `<select onchange="cambiarEstadoPedido(${p.id}, this.value)" style="width:auto;font-size:12px;font-weight:600;color:${PEDIDO_ESTADO_COLOR[p.estado]||'var(--gold)'};background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:6px 10px;">
-          ${['Pendiente de Aprobación','Aprobado','En producción','Listo','Entregado'].map(e => `<option value="${e}" ${p.estado===e?'selected':''}>${e}</option>`).join('')}
+          ${['Pendiente de Aprobación','Aprobado','En producción','Listo','Entregado','Cancelado'].map(e => `<option value="${e}" ${p.estado===e?'selected':''}>${e}</option>`).join('')}
         </select>`}
       </div>
       <div style="margin-top:12px;font-size:13px;">
@@ -9974,6 +9975,8 @@ function renderPedidos() {
       })()}
       ${lote ? `<div style="font-size:12px;margin-top:8px;color:var(--gold-light);">⚗️ Vinculado al lote ${lote.codigo}</div>` : ''}
       ${p27EnvasePedidoHtml(p, _cubEnv)}
+      ${p27CancelarHtml(p)}
+      ${p.estado === 'Cancelado' ? `<div style="font-size:12px;margin-top:8px;opacity:0.75;">🚫 Cancelado${p.canceladoEl ? ' el ' + formatFecha(p.canceladoEl) : ''}${p.motivoCancelacion ? ' — ' + p27Esc(p.motivoCancelacion) : ''}</div>` : ''}
       ${(() => {
         if (!p.grupoOrdenId) return '';
         const grupo = db.pedidos.filter(x => x.grupoOrdenId === p.grupoOrdenId);
@@ -19074,6 +19077,26 @@ async function p27ImportarCambiosEnvase() {
   if (guardadoPendiente) { alert('Drive aún no confirmó el guardado de los cambios de envase. Se volverán a ofrecer la próxima vez.'); return; }
   try { await vitrinaAdmin('admMarcarCambioEnvase', { ids: hechos }); } catch (e) { /* si no se marcan, se vuelven a ofrecer y no pasa nada: el pedido ya tiene ese envase */ }
   if (lineas.length) alert('Cambios de envase aplicados:\n\n' + lineas.join('\n') + '\n\nRevisa el precio del pedido si cambió.');
+}
+
+// ═══════════════ V129: CANCELAR PEDIDOS ═══════════════
+// El pedido NO se borra: queda como "Cancelado" (el cliente lo ve así en su cuenta), se libera su reserva en el lote
+// y deja de apartar envase del stock. Úsalo cuando el cliente ya no lo quiera, no pueda pagarlo o algo impida la compra.
+function p27CancelarHtml(p) {
+  if (p.estado === 'Entregado' || p.estado === 'Cancelado') return '';
+  return `<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="cancelarPedido(${p.id})">🚫 Cancelar pedido</button></div>`;
+}
+function cancelarPedido(id) {
+  const p = db.pedidos.find(x => x.id === id);
+  if (!p || p.estado === 'Cancelado') return;
+  const aviso = p.estado === 'Listo' ? '\n\n⚠️ Este pedido ya está en estado Listo (envasado): el producto quedará sin cliente.' : '';
+  const motivo = prompt('¿Cancelar este pedido?\n\nQueda guardado como "Cancelado" (no se borra), se libera su envase apartado y su reserva en el lote.' + aviso + '\n\nSi quieres, escribe el motivo (opcional) y acepta:', '');
+  if (motivo === null) return;
+  if (p.loteId) p27QuitarDeLote(p.id, p.loteId);
+  p.loteId = null;
+  p.estado = 'Cancelado'; p.canceladoEl = hoyISO(); p.motivoCancelacion = String(motivo).trim(); p.permitirCambioEnvase = false;
+  saveToDrive();
+  renderAll();
 }
 </script>
 
