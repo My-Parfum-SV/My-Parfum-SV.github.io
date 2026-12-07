@@ -8680,7 +8680,6 @@ function renderEnvases() {
         ${!sinStock ? `<button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirEditarConjuntoEnvase(${c.id})">Editar Conjunto</button>` : ''}
         <button class="btn btn-outline btn-sm" style="flex:1;" title="El mismo envase en otro color o género" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button>
         ${sinStock ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="eliminarConjuntoEnvase(${c.id})">Eliminar Conjunto</button>` : ''}
-      </div>
       </div>` : `<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="abrirNuevaVarianteEnvaseIdx(${gi})">+ Variante</button></div>`;
     return `<div class="card"${sinStock ? ' style="opacity:0.55;"' : ''}>
       ${repG ? `<img src="${repG.foto}" class="thumb-square" onclick="openLightbox('${repG.foto}')">` : ''}

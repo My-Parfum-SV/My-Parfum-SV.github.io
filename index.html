@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
-<!-- Catalogo_V9 -->
+<!-- Catalogo_V11 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -84,6 +84,8 @@
   .buscador:focus, .filtro:focus, .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(24,183,168,.15); }
   .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
   .filtro { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; color: var(--ink); width: 100%; min-height: 46px; }
+  .filtro-caja { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .filtro-etq { font-size: 12px; font-weight: 700; color: var(--muted); padding-left: 4px; }
   .barra-estado { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
   .abecedario { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px; position: sticky; top: 64px; z-index: 5; background: rgba(243,250,251,.95); padding: 6px 0; }
   .letra-btn { border: 0; background: #fff; color: var(--blue); font-weight: 700; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(27,43,75,.07); transition: transform .15s, background .2s, color .2s; }
@@ -202,7 +204,10 @@
   .price-top { display: none; background: linear-gradient(90deg, #E6FAF6, #E9F1FF); border-top: 1px solid var(--line); padding: 6px 16px; }
   .price-top.visible { display: block; }
   .price-top-in { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .price-top .price-total { font-size: 22px; line-height: 1.1; }
+  .price-top { border-bottom: 2px solid #E6C25A; }
+  .price-top .price-total { font-size: 30px; line-height: 1.1; background: none; -webkit-background-clip: initial; background-clip: initial; color: #A9740A; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .price-top .price-label { font-weight: 700; }
+  .price-top .price-total.por-confirmar { font-size: 22px; }
   .aviso + .aviso { margin-top: 8px; }
   .price-in { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .price-label { font-size: 13px; color: var(--muted); }
@@ -382,10 +387,10 @@
     <div class="barra-busqueda">
       <input id="f-buscar" class="buscador" type="search" placeholder="🔍 Busca esencia, diseñador o nota" oninput="renderCatalogo()" autocomplete="off">
       <div class="filtros">
-        <select id="f-genero" class="filtro" onchange="renderCatalogo()"><option value="">Género</option><option>Hombre</option><option>Mujer</option><option>Unisex</option></select>
-        <select id="f-disenador" class="filtro" onchange="renderCatalogo()"><option value="">Diseñador</option></select>
-        <select id="f-aroma" class="filtro" onchange="renderCatalogo()"><option value="">Tipo de aroma</option></select>
-        <select id="f-edwards" class="filtro" onchange="renderCatalogo()" style="display:none;"><option value="">Familia olfativa</option></select>
+        <div class="filtro-caja"><label class="filtro-etq" for="f-genero">Género</label><select id="f-genero" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option><option>Hombre</option><option>Mujer</option><option>Unisex</option></select></div>
+        <div class="filtro-caja"><label class="filtro-etq" for="f-disenador">Diseñador</label><select id="f-disenador" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option></select></div>
+        <div class="filtro-caja"><label class="filtro-etq" for="f-aroma">Tipo de aroma</label><select id="f-aroma" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option></select></div>
+        <div class="filtro-caja" id="w-edwards" style="display:none;"><label class="filtro-etq" for="f-edwards">Familia olfativa</label><select id="f-edwards" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option></select></div>
       </div>
       <div class="barra-estado"><span id="f-conteo"></span><button class="btn-link" onclick="limpiarFiltros()">Limpiar filtros</button></div>
     </div>
@@ -420,11 +425,13 @@
         <p>Cuéntanos cómo es tu envase y te damos el costo final.</p>
         <div id="propio-box" class="propio sel">
           <div class="propio-fila">
-            <div><label for="pe-cierre">Tipo de cierre</label><select id="pe-cierre" class="filtro" onchange="aplicarPropio()"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se vuelve a sellar)</option></select></div>
-            <div><label for="pe-vol">Tamaño</label><select id="pe-vol" class="filtro" onchange="aplicarPropio()"><option value="50">50 ml</option><option value="100" selected>100 ml</option></select></div>
+            <div><label for="pe-cierre">Tipo de cierre</label><select id="pe-cierre" class="filtro" onchange="aplicarPropio(true)"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se vuelve a sellar)</option></select></div>
+            <div><label for="pe-vol">Tamaño</label><select id="pe-vol" class="filtro" onchange="aplicarPropio()"><option value="50">50 ml</option><option value="100" selected>100 ml</option><option value="otro">Otro tamaño</option></select></div>
           </div>
+          <div id="pe-otro" style="display:none; margin-top:10px;"><label for="pe-ml" style="font-size:13px;color:var(--muted);display:block;margin-bottom:2px;">¿De cuántos ml es tu envase?</label><input id="pe-ml" class="filtro" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ej.: 30" oninput="aplicarPropio()" style="max-width:180px;"></div>
           <div id="propio-precio" style="margin-top:12px; font-weight:700;"></div>
           <p id="propio-nota" style="margin:4px 0 0; font-size:14px;"></p>
+          <div id="propio-aviso" class="aviso" style="display:none;">⚠️ <b>Ten en cuenta:</b> al abrir un envase sellado existe el riesgo de que se dañe, y el administrador no responde por ese daño. Si pasara, podrás elegir un envase sellado del catálogo sin costo de sellado.</div>
         </div>
         <p style="font-size:14px;">En el siguiente paso puedes agregar caja y extras si quieres.</p>
         <div class="actions"><button class="btn btn-outline" onclick="elegirModoEnvase('')">← Cambiar opción</button><button id="btn-p1b" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
@@ -434,10 +441,10 @@
         <h2>🛍️ Elige tu envase</h2>
         <p>El precio de tu perfume depende del envase. Elige el que más te guste o se ajuste a tu presupuesto.</p>
         <div class="filtros">
-          <select id="e-vol" class="filtro" onchange="renderEnvases()"><option value="">Tamaño</option></select>
-          <select id="e-cierre" class="filtro" onchange="renderEnvases()"><option value="">Cierre</option><option>Rosca</option><option>Sellado</option></select>
-          <select id="e-genero" class="filtro" onchange="renderEnvases()"><option value="">Género</option></select>
-          <select id="e-orden" class="filtro" onchange="renderEnvases()"><option value="precio">Precio: menor a mayor</option><option value="nombre">Nombre: A–Z</option></select>
+          <div class="filtro-caja"><label class="filtro-etq" for="e-vol">Tamaño</label><select id="e-vol" class="filtro" onchange="renderEnvases()"><option value="">Todos</option></select></div>
+          <div class="filtro-caja"><label class="filtro-etq" for="e-cierre">Cierre</label><select id="e-cierre" class="filtro" onchange="renderEnvases()"><option value="">Todos</option><option>Rosca</option><option>Sellado</option></select></div>
+          <div class="filtro-caja" id="w-e-genero"><label class="filtro-etq" for="e-genero">Género</label><select id="e-genero" class="filtro" onchange="renderEnvases()"><option value="">Todos</option></select></div>
+          <div class="filtro-caja"><label class="filtro-etq" for="e-orden">Ordenar por</label><select id="e-orden" class="filtro" onchange="renderEnvases()"><option value="precio">Precio: menor a mayor</option><option value="nombre">Nombre: A–Z</option></select></div>
         </div>
         <div id="grid-envases" class="grid-env"></div>
         <div class="actions"><button class="btn btn-outline" onclick="elegirModoEnvase('')">← Cambiar opción</button><button id="btn-p1" class="btn" onclick="irAPaso(2)" disabled>Siguiente →</button></div>
@@ -502,7 +509,7 @@
     </div>
   </section>
 
-  <p class="pie">Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas. Nuestros perfumes son fragancias inspiradas, elaboradas artesanalmente.</p>
+  <p class="pie">Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas. Nuestros perfumes son fragancias inspiradas, formuladas y maceradas cuidadosamente en lotes pequeños para garantizar una excelente fijación y acabado.</p>
 </main>
 
 <div id="price-bar" class="price-bar">
@@ -529,7 +536,7 @@ let DATA = { catalogo: [], envases: [], cajas: [], preciosExtras: {}, preciosEnv
 let IMAGENES = { catalogo: {}, envases: {}, cajas: {} };
 let estado = nuevoEstado();
 function nuevoEstado() {
-  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1, modoEnvase: null };
+  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1, modoEnvase: null, avisoSellado: false };
 }
 let scrollEsencias = 0;
 let consultaPrecio = 0;
@@ -696,12 +703,12 @@ function gruposDe(p) {
 function iconoGenero(g) { return g === 'Hombre' ? '♂️' : (g === 'Mujer' ? '♀️' : '⚥'); }
 function prepararFiltros() {
   const dis = [...new Set(DATA.catalogo.map(p => (p.disenador || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  $('f-disenador').innerHTML = '<option value="">Diseñador</option>' + dis.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  $('f-aroma').innerHTML = '<option value="">Tipo de aroma</option>' + AROMA_GRUPOS.map(g => `<option value="${g.id}">${g.label}</option>`).join('');
+  $('f-disenador').innerHTML = '<option value="">Todos</option>' + dis.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  $('f-aroma').innerHTML = '<option value="">Todos</option>' + AROMA_GRUPOS.map(g => `<option value="${g.id}">${g.label}</option>`).join('');
   const ed = [...new Set(DATA.catalogo.map(p => p.familiaEdwards).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   const sel = $('f-edwards');
-  if (ed.length) { sel.innerHTML = '<option value="">Familia olfativa</option>' + ed.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); sel.style.display = ''; }
-  else sel.style.display = 'none';
+  if (ed.length) { sel.innerHTML = '<option value="">Todos</option>' + ed.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); $('w-edwards').style.display = ''; }
+  else $('w-edwards').style.display = 'none';
 }
 function filtrarCatalogo() {
   const q = sinAcentos($('f-buscar').value.trim());
@@ -804,7 +811,7 @@ function iniciarPedido(omitirInvitacion) {
     estado = nuevoEstado();
     estado.perfume = p;
     estado.envaseId = previo.perfume ? previo.envaseId : null;   // se conserva el envase si solo cambió de esencia
-    if (previo.perfume) { estado.propio = previo.propio; estado.volumen = previo.volumen; estado.cierre = previo.cierre; estado.modoEnvase = previo.modoEnvase; }
+    if (previo.perfume) { estado.propio = previo.propio; estado.volumen = previo.volumen; estado.cierre = previo.cierre; estado.modoEnvase = previo.modoEnvase; estado.avisoSellado = previo.avisoSellado; }
   }
   prepararFiltrosEnvases();
   mostrarPedido(1);
@@ -814,13 +821,13 @@ function volverADetalle() { if (estado.perfume) abrirDetalle(estado.perfume.id);
 function prepararFiltrosEnvases() {
   const vols = [...new Set(DATA.envases.map(volEnvase).filter(Boolean))].sort((a, b) => a - b);
   const volSel = $('e-vol').value;
-  $('e-vol').innerHTML = '<option value="">Tamaño</option>' + vols.map(v => `<option value="${v}">${v} ml</option>`).join('');
+  $('e-vol').innerHTML = '<option value="">Todos</option>' + vols.map(v => `<option value="${v}">${v} ml</option>`).join('');
   $('e-vol').value = volSel;
   const gens = [...new Set(DATA.envases.map(e => e.genero).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   const gSel = $('e-genero').value;
-  $('e-genero').innerHTML = '<option value="">Género</option>' + gens.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  $('e-genero').innerHTML = '<option value="">Todos</option>' + gens.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
   $('e-genero').value = gSel;
-  $('e-genero').style.display = gens.length ? '' : 'none';
+  $('w-e-genero').style.display = gens.length ? '' : 'none';
 }
 function mostrarPedido(paso, push) {
   estado.paso = paso;
@@ -841,13 +848,14 @@ function mostrarPedido(paso, push) {
   window.scrollTo(0, 0);
 }
 function irAPaso(n) {
-  if (n >= 2 && estado.envaseId == null && !estado.propio) return;
+  if (n >= 2 && estado.envaseId == null && !propioListo()) return;
+  if (n >= 2 && estado.propio && estado.propio.cierre === 'Sellado' && !estado.avisoSellado) { avisarSelladoPropio(); return; }
   if (n === 3 && estado.incluyeCaja && estado.cajaId == null) { alert('Elige una caja negra o selecciona “Sin caja”.'); return; }
   mostrarPedido(n);
 }
 function siguienteDesdeBarra() { irAPaso(Math.min(3, estado.paso + 1)); }
 function actualizarBotonesPrecio() {
-  const listo = estado.envaseId != null || !!estado.propio;
+  const listo = estado.envaseId != null || propioListo();
   $('btn-p1').disabled = !listo;
   $('btn-p1b').disabled = !listo;
   const b = $('btn-price-sig');
@@ -892,25 +900,61 @@ function elegirEnvase(id) {
   renderEnvases(); actualizarPropioUI(); actualizarBotonesPrecio();
   precioInmediato(); actualizarPrecio();
 }
-function aplicarPropio() {
-  const cierre = $('pe-cierre').value, vol = parseInt($('pe-vol').value, 10);
-  estado.propio = { cierre, volumen: vol }; estado.envaseId = null; estado.modoEnvase = 'propio';
-  estado.volumen = vol; estado.cierre = cierre;
+// Tamaño del envase propio: 50 y 100 ml tienen precio; cualquier otro (escrito a mano) queda "por confirmar" con el administrador.
+function leerMl(txt) { const t = String(txt == null ? '' : txt).trim(); return /^\d{1,4}$/.test(t) && +t >= 1 && +t <= 1000 ? +t : NaN; }
+function volSinPrecio(ml) { return ml !== 50 && ml !== 100; }
+function propioListo() { return !!estado.propio && Number.isFinite(estado.propio.volumen); }
+function precioPorConfirmar() { return propioListo() && volSinPrecio(estado.propio.volumen); }
+function textoPrecio() { return precioPorConfirmar() ? 'Por confirmar' : (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal); }
+function aplicarPropio(desdeCierre) {
+  const cierre = $('pe-cierre').value, sel = $('pe-vol').value, otro = sel === 'otro';
+  const vol = otro ? leerMl($('pe-ml').value) : parseInt(sel, 10);
+  estado.propio = { cierre, volumen: vol, otro }; estado.envaseId = null; estado.modoEnvase = 'propio';
+  estado.volumen = Number.isFinite(vol) ? vol : null; estado.cierre = cierre;
+  if (cierre !== 'Sellado') estado.avisoSellado = false;
   actualizarPropioUI(); actualizarBotonesPrecio();
   precioInmediato(); actualizarPrecio();
+  if (desdeCierre && cierre === 'Sellado' && !estado.avisoSellado) avisarSelladoPropio();
+}
+// Aviso leve: abrir un envase sellado propio puede dañarlo. Si el cliente quiere seguir, queda anotado.
+function avisarSelladoPropio() {
+  abrirModalGen(`<h2>⚠️ Un aviso antes de continuar</h2>
+    <p>Para rellenar un envase sellado hay que abrirlo, y existe el riesgo de que se dañe en el proceso. El administrador no puede responder por ese daño.</p>
+    <p>Si decides continuar y el envase llegara a dañarse, como compensación puedes elegir un envase sellado del catálogo: <b>no se te cobra el sellado</b>, solo el envase y el perfume.</p>
+    <p><b>¿Deseas continuar con tu envase?</b></p>
+    <div class="actions"><button class="btn btn-outline" onclick="selladoPropioCatalogo()">Elegir uno del catálogo</button><button class="btn" onclick="selladoPropioContinuar()">Sí, deseo continuar</button></div>`);
+}
+function selladoPropioContinuar() { estado.avisoSellado = true; cerrarModalGen(); }
+function selladoPropioCatalogo() {
+  cerrarModalGen();
+  estado.avisoSellado = false;
+  $('pe-cierre').value = 'Rosca';
+  $('e-cierre').value = 'Sellado';
+  elegirModoEnvase('catalogo');
 }
 function actualizarPropioUI() {
-  if (estado.propio) { $('pe-cierre').value = estado.propio.cierre; $('pe-vol').value = String(estado.propio.volumen); }
-  const cierre = $('pe-cierre').value, vol = $('pe-vol').value;
-  const v = (DATA.preciosEnvasePropio || {})[cierre + '-' + vol];
-  $('propio-precio').innerHTML = v != null ? `Costo final con tu envase: <span class="pp">${fmt(v)}</span>` : 'Precio por confirmar';
+  if (estado.propio) {
+    $('pe-cierre').value = estado.propio.cierre;
+    $('pe-vol').value = estado.propio.otro ? 'otro' : String(estado.propio.volumen);
+    if (estado.propio.otro && document.activeElement !== $('pe-ml')) $('pe-ml').value = Number.isFinite(estado.propio.volumen) ? String(estado.propio.volumen) : '';
+  }
+  const cierre = $('pe-cierre').value, sel = $('pe-vol').value, otro = sel === 'otro';
+  $('pe-otro').style.display = otro ? 'block' : 'none';
+  const ml = otro ? leerMl($('pe-ml').value) : parseInt(sel, 10);
+  const sinPrecio = Number.isFinite(ml) && volSinPrecio(ml);
+  const v = Number.isFinite(ml) && !sinPrecio ? (DATA.preciosEnvasePropio || {})[cierre + '-' + ml] : null;
+  $('propio-precio').innerHTML = !Number.isFinite(ml)
+    ? '<span style="font-weight:400;font-size:14px;">Escribe los ml de tu envase (de 1 a 1000) para continuar.</span>'
+    : (sinPrecio ? 'Precio por confirmar<span style="font-weight:400;font-size:14px;display:block;">Como tu envase no es de 50 ni de 100 ml, el administrador te dará el precio directamente.</span>'
+      : (v != null ? `Costo final con tu envase: <span class="pp">${fmt(v)}</span>` : 'Precio por confirmar'));
   $('propio-nota').textContent = cierre === 'Sellado'
-    ? 'Abrimos tu envase y lo volvemos a sellar; ya está incluido en el costo.'
-    : 'Solo pagas el perfume que va dentro.';
+    ? (sinPrecio ? 'Abrimos tu envase y lo volvemos a sellar.' : 'Abrimos tu envase y lo volvemos a sellar; ya está incluido en el costo.')
+    : (sinPrecio ? '' : 'Solo pagas el perfume que va dentro.');
+  $('propio-aviso').style.display = cierre === 'Sellado' ? 'block' : 'none';
 }
 function elegirModoEnvase(m) {
   estado.modoEnvase = m;
-  if (m === 'propio') { aplicarPropio(); }
+  if (m === 'propio') { aplicarPropio(true); }
   else if (m === 'catalogo') {
     estado.propio = null;
     if (estado.envaseId != null) { precioInmediato(); actualizarPrecio(); } else { pintarPrecio(false); }
@@ -965,24 +1009,27 @@ function nombresExtras() { return EXTRAS.filter(([k]) => estado.extras.includes(
 
 // ── Precio ──
 function precioInmediato() {
+  if (precioPorConfirmar()) { estado.precioTotal = 0; estado.precioEstimado = false; pintarPrecio(true); return; }
   if (estado.incluyeCaja || estado.extras.length) return;
   let p = null;
   const e = envaseElegido();
   if (e && e.precio != null) { p = e.precio; estado.precioEstimado = !!e.estimado; }
-  else if (estado.propio) { const v = (DATA.preciosEnvasePropio || {})[estado.propio.cierre + '-' + estado.propio.volumen]; if (v != null) { p = v; estado.precioEstimado = false; } }
+  else if (propioListo()) { const v = (DATA.preciosEnvasePropio || {})[estado.propio.cierre + '-' + estado.propio.volumen]; if (v != null) { p = v; estado.precioEstimado = false; } }
   if (p != null) { estado.precioTotal = p; pintarPrecio(true); }
 }
 function pintarPrecio(bump) {
   const el = $('price-total');
-  const hay = estado.envaseId != null || !!estado.propio;
-  el.textContent = hay ? (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal) : '—';
+  const hay = estado.envaseId != null || propioListo();
+  el.textContent = hay ? textoPrecio() : '—';
+  el.classList.toggle('por-confirmar', hay && precioPorConfirmar());
   el.classList.remove('cargando');
   if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   if ($('paso-3') && $('paso-3').style.display !== 'none') pintarInfoPedido();
 }
 async function actualizarPrecio() {
-  const hay = estado.envaseId != null || !!estado.propio;
+  const hay = estado.envaseId != null || propioListo();
   if (!hay) { pintarPrecio(false); return; }
+  if (precioPorConfirmar()) { ++consultaPrecio; estado.precioTotal = 0; estado.precioEstimado = false; pintarPrecio(true); return; }
   const mi = ++consultaPrecio;
   $('price-total').classList.add('cargando');
   const q = new URLSearchParams({ action: 'precio', volumen: String(estado.volumen || ''), caja: estado.incluyeCaja ? '1' : '0', cajaId: estado.cajaId == null ? '' : String(estado.cajaId), extras: clavesExtras().join(',') });
@@ -1014,7 +1061,8 @@ function renderResumen() {
   $('resumen-pedido').innerHTML = envase + cajaHtml
     + f('Perfume inspirado en', esc(p.nombre)) + f('Tamaño y cierre', `${estado.volumen} ml · ${estado.cierre}`)
     + (estado.extras.length ? f('Extras', esc(nombresExtras().join(', '))) : '')
-    + f('Total', (estado.precioEstimado ? '≈ ' : '') + fmt(estado.precioTotal));
+    + f('Total', textoPrecio())
+    + (precioPorConfirmar() ? '<div class="aviso" style="margin-top:8px;">💬 Tu envase es de un tamaño especial, así que el administrador te dará el precio directamente.</div>' : '');
 }
 function textoPedido(saludo) {
   const p = estado.perfume, caja = cajaElegida();
@@ -1025,7 +1073,7 @@ function textoPedido(saludo) {
   msg += `- Envase: ${nombreEnvaseTexto()}\n`;
   if (caja) msg += `- Caja negra de presentación: ${caja.nombre}\n`;
   if (estado.extras.length) msg += `- Extras: ${nombresExtras().join(', ')}\n`;
-  msg += `- Total: ${fmt(estado.precioTotal)}\n`;
+  msg += `- Total: ${precioPorConfirmar() ? 'por confirmar con el administrador' : fmt(estado.precioTotal)}\n`;
   if (nombre) msg += `- Mi nombre: ${nombre}\n`;
   if (lugar) msg += `- Lugar de entrega preferido: ${lugar}\n`;
   return msg;
@@ -1041,6 +1089,11 @@ function huellaTexto(s) {
 }
 let sesionEnvioId = idSesionEnvio(), enviando = false;
 function mostrarAvisoPedido(t) { const a = $('aviso-pedido'); a.style.display = t ? 'block' : 'none'; a.textContent = t || ''; }
+function notasPedido() {
+  const n = $('c-notas').value.trim();
+  const aviso = (estado.propio && estado.propio.cierre === 'Sellado' && estado.avisoSellado) ? 'Aceptó el aviso de riesgo al abrir su envase sellado' : '';
+  return aviso && n ? aviso + ' · ' + n : (aviso || n);
+}
 async function enviarSolicitud() {
   if (enviando) return;
   const nombre = $('c-nombre').value.trim(), contacto = $('c-contacto').value.trim(), lugar = $('c-lugar').value.trim();
@@ -1059,7 +1112,7 @@ async function enviarSolicitud() {
     volumen: estado.volumen, cierre: estado.cierre,
     envaseId: e ? e.id : null, envaseNombre: nombreEnvaseTexto(), envasePropio: estado.propio ? estado.propio.cierre : '',
     incluyeCaja: !!caja, cajaId: caja ? caja.id : null, cajaNombre: caja ? caja.nombre : '',
-    extras: estado.extras, precioTotal: estado.precioTotal, notas: $('c-notas').value.trim(),
+    extras: estado.extras, precioTotal: estado.precioTotal, notas: notasPedido(),
   };
   if (CUENTA.token) payload.token = CUENTA.token;   // el servidor lo valida; nunca se guarda ni se manda a el administrador
   // Misma clave en cada reintento mientras el contenido no cambie → el servidor nunca guarda dos veces lo mismo.
@@ -1501,7 +1554,7 @@ function htmlPedido(p, i) {
     <div class="d"><b>${titulo}</b></div>
     <div class="n">${esc(p.esencia)}<span style="font-weight:400;color:var(--muted)">${dis}</span></div>
     <div class="d">${detalle}</div>
-    <div class="p">${fmt(p.precio)}</div>
+    <div class="p">${p.precioPorConfirmar || !p.precio ? 'Por confirmar' : fmt(p.precio)}</div>
     ${p.fechaPedido ? `<div class="d">Pedido: ${esc(fechaBonita(p.fechaPedido))}</div>` : ''}
     ${p.entrega ? `<div class="d"><b>📅 ${p.entrega.vencida ? 'Tu pedido está por terminar: el administrador te contactará para coordinar la entrega.' : 'Entrega estimada: del ' + esc(fechaBonita(p.entrega.desde)) + ' al ' + esc(fechaBonita(p.entrega.hasta))}</b></div>` : ''}
     ${p.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(p.comentario.estrellas)}</div>` : ''}
@@ -1512,9 +1565,21 @@ function htmlPedido(p, i) {
 function abrirCambioEnvase(i) {
   const p = PEDIDOS[i]; if (!p) return;
   CAMBIO = { i, sel: null };
+  const vol0 = parseInt(p.volumen, 10), volEsp = vol0 === 50 || vol0 === 100;
+  const volSel = volEsp ? String(vol0) : (vol0 > 0 ? 'otro' : '100');
   abrirModalGen(`<h2>🔄 Elegir otro envase</h2>
     <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Solo puedes cambiarlo una vez y el administrador lo confirma; tu número de orden no cambia.</p>
     <div id="cambio-lista" class="cambio-grid"></div>
+    <div id="cambio-propio" style="display:none;margin-top:12px;">
+      <div class="propio-fila">
+        <div><label for="cp-cierre">Tipo de cierre</label><select id="cp-cierre" class="filtro" onchange="validarCambio()"><option value="Rosca">Rosca</option><option value="Sellado">Sellado (se abre y se vuelve a sellar)</option></select></div>
+        <div><label for="cp-vol">Tamaño</label><select id="cp-vol" class="filtro" onchange="validarCambio()"><option value="50" ${volSel === '50' ? 'selected' : ''}>50 ml</option><option value="100" ${volSel === '100' ? 'selected' : ''}>100 ml</option><option value="otro" ${volSel === 'otro' ? 'selected' : ''}>Otro tamaño</option></select></div>
+      </div>
+      <div id="cp-otro" style="display:none;margin-top:10px;"><label for="cp-ml" style="font-size:13px;color:var(--muted);display:block;margin-bottom:2px;">¿De cuántos ml es tu envase?</label><input id="cp-ml" class="filtro" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ej.: 30" value="${volSel === 'otro' && vol0 > 0 ? vol0 : ''}" oninput="validarCambio()" style="max-width:180px;"></div>
+      <p id="cp-nota" style="font-size:13px;margin:8px 0 0;"></p>
+      <div id="cp-aviso" class="aviso" style="display:none;">⚠️ <b>Ten en cuenta:</b> al abrir un envase sellado existe el riesgo de que se dañe, y el administrador no responde por ese daño. Si pasara, podrás elegir un envase sellado del catálogo sin costo de sellado: solo pagas el envase y el perfume.
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:600;"><input type="checkbox" id="cp-ok" onchange="validarCambio()" style="margin-top:3px;"> Entiendo el riesgo y deseo continuar con mi envase</label></div>
+    </div>
     <div id="modal-msg"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-cambio" class="btn btn-mini" onclick="confirmarCambioEnvase()" disabled>Confirmar cambio</button></div>`);
   pintarCambio();
@@ -1525,15 +1590,33 @@ function pintarCambio() {
       <div class="img-wrap">${imgTag('envases', a.id, '', a.nombre)}</div><b>${esc(a.nombre)}</b><small>${esc(a.color || '')}</small>
       <div class="env-aviso ${a.disponible <= 0 ? 'agot' : ''}" style="${a.disponible <= 0 ? '' : 'background:#E4F7EC;color:#176B43;'}">${a.disponible <= 0 ? '⚠️ Agotado · sujeto a confirmación' : '✔ Disponible'}</div></div>`).join('')
     + `<div class="cambio-op ${CAMBIO.sel === 'propio' ? 'sel' : ''}" onclick="elegirCambio('propio')"><div class="img-wrap" style="font-size:44px">📦</div><b>Traeré mi propio envase</b><small>Rellenamos el tuyo</small></div>`;
-  $('btn-cambio').disabled = CAMBIO.sel == null;
+  validarCambio();
+}
+// Muestra u oculta lo del envase propio y decide si ya se puede confirmar.
+function validarCambio() {
+  const prop = CAMBIO.sel === 'propio';
+  $('cambio-propio').style.display = prop ? 'block' : 'none';
+  let ok = CAMBIO.sel != null;
+  if (prop) {
+    const sel = $('cp-vol').value, otro = sel === 'otro';
+    $('cp-otro').style.display = otro ? 'block' : 'none';
+    const ml = otro ? leerMl($('cp-ml').value) : parseInt(sel, 10);
+    const sellado = $('cp-cierre').value === 'Sellado';
+    if (!sellado) $('cp-ok').checked = false;
+    $('cp-aviso').style.display = sellado ? 'block' : 'none';
+    $('cp-nota').textContent = !Number.isFinite(ml) ? 'Escribe los ml de tu envase (de 1 a 1000).' : (volSinPrecio(ml) ? 'Como tu envase no es de 50 ni de 100 ml, el administrador te dará el precio directamente.' : '');
+    ok = Number.isFinite(ml) && (!sellado || $('cp-ok').checked);
+  }
+  $('btn-cambio').disabled = !ok;
 }
 function elegirCambio(id) { CAMBIO.sel = id; pintarCambio(); }
 async function confirmarCambioEnvase() {
   const p = PEDIDOS[CAMBIO.i]; if (!p || CAMBIO.sel == null) return;
   const propio = CAMBIO.sel === 'propio';
+  const extra = propio ? { propioCierre: $('cp-cierre').value, propioVolumen: $('cp-vol').value === 'otro' ? leerMl($('cp-ml').value) : parseInt($('cp-vol').value, 10) } : {};
   ocupado('btn-cambio', true, 'Enviando…');
   try {
-    const r = await api('cuentaCambiarEnvase', { token: CUENTA.token, pedidoId: p.id, envaseId: propio ? null : (p.alternativas.find(a => String(a.id) === String(CAMBIO.sel)) || {}).id, propio });
+    const r = await api('cuentaCambiarEnvase', Object.assign({ token: CUENTA.token, pedidoId: p.id, envaseId: propio ? null : (p.alternativas.find(a => String(a.id) === String(CAMBIO.sel)) || {}).id, propio }, extra));
     if (r.ok) { cerrarModalGen(); pantMiCuenta(); return; }
     if (r.sesionVencida) { cerrarModalGen(); borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return; }
     $('modal-msg').innerHTML = `<div class="msg error">${esc(r.error || 'No pudimos enviar el cambio.')}</div>`;
