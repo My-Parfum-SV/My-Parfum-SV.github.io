@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
-<!-- Catalogo_V11 -->
+<script>(function(){var t=null;try{t=localStorage.getItem('mpsv_tema');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-tema',t);})();</script>
+<!-- Catalogo_V12 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -28,10 +29,21 @@
   .topbar-in { max-width: 1000px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; border: 0; background: none; padding: 0; }
   .brand-name { font-size: 20px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 0.2px; }
-  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
-  .nav-btn { border: 0; background: transparent; color: var(--muted); padding: 10px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; min-height: 44px; transition: background .2s, color .2s, transform .15s; }
+  .nav { display: flex; gap: 4px; flex-wrap: nowrap; align-items: stretch; }
+  .nav-btn { border: 0; background: transparent; color: var(--muted); padding: 6px 4px; border-radius: 14px; font-weight: 600; cursor: pointer; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11.5px; line-height: 1.15; text-align: center; flex: 1 1 0; min-width: 0; transition: background .2s, color .2s, transform .15s; }
+  .nav-btn .ni { font-size: 19px; line-height: 1; transition: transform .2s; }
+  .nav-btn .nt { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .nav-btn:hover { background: var(--grad-soft); color: var(--ink); }
+  .nav-btn:active { transform: scale(.95); }
   .nav-btn.activo { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(58,141,255,.3); }
+  .nav-btn.activo .ni { transform: scale(1.12); }
+  .nav-tema { flex: 0 0 44px; }
+  :root { color-scheme: light; }
+  @media (min-width: 641px) {
+    .nav-btn { flex: 0 0 auto; flex-direction: row; gap: 6px; font-size: 15px; padding: 10px 14px; min-height: 44px; border-radius: 999px; }
+    .nav-btn .ni { font-size: 16px; }
+    .nav-tema { flex: 0 0 auto; }
+  }
 
   .wrap { max-width: 1000px; margin: 0 auto; padding: 22px 16px 140px; }
 
@@ -231,14 +243,56 @@
   .spinner { width: 46px; height: 46px; border: 5px solid #D9EEF0; border-top-color: var(--teal); border-radius: 50%; margin: 0 auto 14px; animation: gira 0.9s linear infinite; }
   @keyframes gira { to { transform: rotate(360deg); } }
   @media (max-width: 640px) {
-    .topbar { position: static; }
-    .topbar-in { padding: 8px 12px; }
+    /* Los botones quedan fijos al bajar; solo la fila del logo se esconde (46 px = su alto) */
+    .topbar { top: -46px; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .topbar-in { padding: 6px 10px 4px; gap: 2px; flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+    .brand { height: 38px; }
+    .brand-frasco { height: 38px; } .brand-logo { height: 30px; }
     .nav { width: 100%; }
-    .nav-btn { flex: 1; padding: 8px 6px; font-size: 14px; min-height: 40px; }
-    .abecedario { top: 0; }
+    .abecedario { top: 56px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .letra-btn { flex: 0 0 auto; width: 32px; height: 32px; }
     .hero { padding: 30px 20px; } .hero h1 { font-size: 27px; }
     .wrap { padding-left: 12px; padding-right: 12px; }
   }
+
+  /* ═════ Modo oscuro (se elige con el botón 🌙/☀️ de arriba y se recuerda en el navegador de cada persona) ═════ */
+  :root[data-tema="dark"] { color-scheme: dark; --bg: #0E1625; --card: #162033; --ink: #E6EDF7; --muted: #9DB0C9; --line: #2B3B55; --grad-soft: linear-gradient(135deg, #143A40 0%, #16335A 100%); --shadow: 0 6px 22px rgba(0,0,0,.4); --shadow-hover: 0 12px 30px rgba(24,183,168,.25); }
+  [data-tema="dark"] .topbar { background: rgba(14,22,37,.94); }
+  @media (max-width: 640px) { [data-tema="dark"] .topbar { background: #0E1625; } }
+  [data-tema="dark"] .price-bar { background: rgba(14,22,37,.97); }
+  [data-tema="dark"] .abecedario { background: rgba(14,22,37,.96); }
+  [data-tema="dark"] .btn-outline, [data-tema="dark"] .buscador, [data-tema="dark"] .filtro, [data-tema="dark"] .campo input, [data-tema="dark"] .campo select, [data-tema="dark"] .campo textarea,
+  [data-tema="dark"] .letra-btn, [data-tema="dark"] .opcion, [data-tema="dark"] .est-cero, [data-tema="dark"] .op-item, [data-tema="dark"] .compra, [data-tema="dark"] .pedido-card, [data-tema="dark"] .modal { background: #1A2740; color: var(--ink); }
+  [data-tema="dark"] .letra-btn { color: #7FB5FF; }
+  [data-tema="dark"] .hero .btn-outline { background: transparent; color: #fff; }
+  [data-tema="dark"] .chip { color: #9CC8F2; }
+  [data-tema="dark"] .chip.coral { background: #45222F; color: #FFB3C4; }
+  [data-tema="dark"] .chip.sol { background: #4A3A12; color: #FFD98A; }
+  [data-tema="dark"] .chip.luna { background: #26294F; color: #B7BBFF; }
+  [data-tema="dark"] .chip.temp { background: #123A36; color: #7FE0D3; }
+  [data-tema="dark"] .acorde-barra, [data-tema="dark"] .pts-barra { background: #24344E; }
+  [data-tema="dark"] .st-num, [data-tema="dark"] .st-linea { background: #2F4160; }
+  [data-tema="dark"] .etapa:not(.hecha):not(.actual)::before { background: #2F4160; }
+  [data-tema="dark"] .etapa:not(.hecha):not(.actual) .punto { background: #2F4160; color: #8FA3BF; }
+  [data-tema="dark"] .card-env.sel, [data-tema="dark"] .propio.sel, [data-tema="dark"] .opcion.sel, [data-tema="dark"] .cambio-op.sel { background: #12302F; }
+  [data-tema="dark"] .card-env.agotado { background: #1B2233; border-color: #4A4230; }
+  [data-tema="dark"] .cambio-op, [data-tema="dark"] .res-obj, [data-tema="dark"] .premio-fila { background: #1B2740; }
+  [data-tema="dark"] .cambio-op.agotado { border-color: #4A4230; }
+  [data-tema="dark"] .premio-fila.pend, [data-tema="dark"] .aviso, [data-tema="dark"] .est-cero.on { background: #3A3217; border-color: #6B5A24; color: #F0E1B0; }
+  [data-tema="dark"] .aviso.error, [data-tema="dark"] .msg.error { background: #40202B; border-color: #7A3A4C; color: #FFB8C6; }
+  [data-tema="dark"] .msg.ok, [data-tema="dark"] .banda-cuenta.ok { background: #12352A; border-color: #25664C; color: #8DE3B8; }
+  [data-tema="dark"] .env-aviso { background: #3A3217; color: #F4D58A; }
+  [data-tema="dark"] .env-aviso.agot { background: #4A3410; color: #FFCE7A; }
+  [data-tema="dark"] .lealtad-banda, [data-tema="dark"] .banda-cuenta { background: linear-gradient(135deg, #3A3219, #3A2230); color: #E9D9B0; }
+  [data-tema="dark"] .lealtad-banda p { color: #E9D9B0; }
+  [data-tema="dark"] .price-top { background: linear-gradient(90deg, #123033, #14294A); }
+  [data-tema="dark"] .price-top .price-total { color: #F2C94C; text-shadow: none; }
+  [data-tema="dark"] .spinner { border-color: #2B3B55; border-top-color: var(--teal); }
+  [data-tema="dark"] img.skel { background: linear-gradient(90deg, #1B2740 25%, #24344E 50%, #1B2740 75%); background-size: 200% 100%; }
+  [data-tema="dark"] .pts-linea { background: rgba(255,255,255,.35); }
+  [data-tema="dark"] .pts-marca.logrado { color: #8DE3B8; }
+  [data-tema="dark"] [style*="background:#E4F7EC"] { background: #12352A !important; color: #8DE3B8 !important; }
+  [data-tema="dark"] [style*="color:#B4324F"] { color: #FF8FA7 !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 
   /* ── V7: cuentas, puntos en barra, historial y opiniones ── */
@@ -335,9 +389,11 @@
       <img class="brand-logo" src="data:image/jpeg;base64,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" alt="My Parfum SV">
     </button>
     <nav class="nav" aria-label="Menú principal">
-      <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')">🏠 Inicio</button>
-      <button class="nav-btn" data-v="esencias" onclick="irA('esencias')">🌸 Esencias</button>
-      <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()">👤 Mi cuenta</button>
+      <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')"><span class="ni">🏠</span><span class="nt">Inicio</span></button>
+      <button class="nav-btn" data-v="esencias" onclick="irA('esencias')"><span class="ni">🌸</span><span class="nt">Esencias</span></button>
+      <button id="nav-puntos" class="nav-btn" data-v="puntos" onclick="irAPuntos()"><span class="ni">🎁</span><span class="nt">Consulta de puntos</span></button>
+      <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()"><span class="ni">👤</span><span class="nt">Iniciar sesión</span></button>
+      <button id="btn-tema" class="nav-btn nav-tema" onclick="alternarTema()" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" aria-pressed="false"><span class="ni">🌙</span></button>
     </nav>
   </div>
   <div id="price-top" class="price-top"><div class="price-top-in"><span class="price-label">Precio de tu pedido</span><span id="price-total" class="price-total">—</span></div></div>
@@ -375,8 +431,8 @@
       <div class="info-card"><h3>🙋 Cambios y cancelaciones</h3><p>Si necesitas cancelar tu pedido, avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p></div>
     </div>
     <div class="lealtad-banda">
-      <div><h3>🎁 Tus compras suman puntos</h3><p>Crea tu cuenta para ver tus puntos, tu historial y volver a pedir tus perfumes favoritos.</p></div>
-      <button class="btn" onclick="irACuenta()">Mi cuenta y mis puntos</button>
+      <div><h3>🎁 Tus compras suman puntos</h3><p>Consulta tus puntos con solo tu número de teléfono. Con una cuenta ves además tu historial y vuelves a pedir tus perfumes favoritos.</p></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;"><button class="btn" onclick="irAPuntos()">🎁 Consultar mis puntos</button><button id="lb-cuenta" class="btn btn-outline" onclick="irACuenta()">Iniciar sesión</button></div>
     </div>
   </section>
 
@@ -385,7 +441,7 @@
     <h2>🌸 Catálogo de esencias</h2>
     <p>Toca una esencia para ver todos sus detalles y hacer tu pedido.</p>
     <div class="barra-busqueda">
-      <input id="f-buscar" class="buscador" type="search" placeholder="🔍 Busca esencia, diseñador o nota" oninput="renderCatalogo()" autocomplete="off">
+      <input id="f-buscar" class="buscador" type="search" placeholder="🔍 Nombre, diseñador, nota o acorde" oninput="renderCatalogo()" autocomplete="off">
       <div class="filtros">
         <div class="filtro-caja"><label class="filtro-etq" for="f-genero">Género</label><select id="f-genero" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option><option>Hombre</option><option>Mujer</option><option>Unisex</option></select></div>
         <div class="filtro-caja"><label class="filtro-etq" for="f-disenador">Diseñador</label><select id="f-disenador" class="filtro" onchange="renderCatalogo()"><option value="">Todos</option></select></div>
@@ -581,12 +637,46 @@ function refrescarImagenes() {
   });
 }
 
+
+// ═══════════════ MODO OSCURO / CLARO ═══════════════
+const TEMA_KEY = 'mpsv_tema';
+function temaActual() { return document.documentElement.getAttribute('data-tema') === 'dark' ? 'dark' : 'light'; }
+function aplicarTema(t) {
+  document.documentElement.setAttribute('data-tema', t);
+  const oscuro = t === 'dark', b = $('btn-tema');
+  if (b) {
+    const tx = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    b.querySelector('.ni').textContent = oscuro ? '☀️' : '🌙';
+    b.setAttribute('aria-label', tx); b.title = tx; b.setAttribute('aria-pressed', String(oscuro));
+  }
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', oscuro ? '#0E1625' : '#18B7A8');
+}
+function alternarTema() {
+  const n = temaActual() === 'dark' ? 'light' : 'dark';
+  aplicarTema(n);
+  try { localStorage.setItem(TEMA_KEY, n); } catch (e) { /* sin almacenamiento: el cambio vale solo en esta visita */ }
+}
+aplicarTema(temaActual());
+try {   // Sin elección guardada, sigue el modo del teléfono aunque cambie
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ev => {
+    let g = null; try { g = localStorage.getItem(TEMA_KEY); } catch (e) {}
+    if (g !== 'dark' && g !== 'light') aplicarTema(ev.matches ? 'dark' : 'light');
+  });
+} catch (e) {}
+
 // ═══════════════ NAVEGACIÓN ═══════════════
 const VISTAS = ['inicio', 'esencias', 'detalle', 'pedido', 'listo', 'cuenta'];
+let navPuntos = false;   // true cuando la pantalla de cuenta muestra la consulta de puntos
+function marcarNav(v) {
+  if (!v) v = VISTAS.find(x => $('v-' + x).classList.contains('activa')) || 'inicio';
+  let navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
+  if (v === 'cuenta' && navPuntos) navDe = 'puntos';
+  document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
+}
 function mostrarVista(v, extra, push) {
   VISTAS.forEach(x => $('v-' + x).classList.toggle('activa', x === v));
-  const navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
-  document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
+  if (v !== 'cuenta') navPuntos = false;
+  marcarNav(v);
   $('price-bar').classList.toggle('visible', v === 'pedido'); $('price-top').classList.toggle('visible', v === 'pedido');
   if (push !== false) { try { history.pushState(Object.assign({ v }, extra || {}), ''); } catch (e) {} }
 }
@@ -710,6 +800,14 @@ function prepararFiltros() {
   if (ed.length) { sel.innerHTML = '<option value="">Todos</option>' + ed.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); $('w-edwards').style.display = ''; }
   else $('w-edwards').style.display = 'none';
 }
+// "Otras ocasiones": se separan con punto y coma (;) o salto de línea, así una ocasión puede llevar comas.
+// Si el texto no trae ; ni saltos de línea, se usa el formato anterior (comas fuera de paréntesis).
+function partirOcasiones(t) {
+  t = String(t || '').trim();
+  if (!t) return [];
+  const partes = /[;\n]/.test(t) ? t.split(/[;\n]+/) : t.split(/,(?![^(]*\))/);
+  return partes.map(s => s.trim()).filter(Boolean);
+}
 function filtrarCatalogo() {
   const q = sinAcentos($('f-buscar').value.trim());
   const g = $('f-genero').value, d = $('f-disenador').value, a = $('f-aroma').value, e = $('f-edwards').value;
@@ -719,7 +817,7 @@ function filtrarCatalogo() {
     if (e && p.familiaEdwards !== e) return false;
     if (a && !gruposDe(p).has(a)) return false;
     if (q) {
-      const texto = sinAcentos([p.nombre, p.disenador, listaAcordes(p).join(' '), p.notasSalida, p.notasCorazon, p.notasFondo, p.notasExtra].join(' '));
+      const texto = sinAcentos([p.nombre, p.disenador, p.familiaEdwards, listaAcordes(p).join(' '), p.notasSalida, p.notasCorazon, p.notasFondo].join(' '));
       if (!q.split(/\s+/).every(w => texto.includes(w))) return false;
     }
     return true;
@@ -766,7 +864,7 @@ function abrirDetalle(id, push) {
   if (p.notasFondo) pir.push(`<div><b>Fondo:</b> ${esc(p.notasFondo)}</div>`);
   const arr = v => Array.isArray(v) ? v : [];
   const temporadas = arr(p.temporadas), momentos = arr(p.momentos);
-  const ocasiones = arr(p.ocasiones).concat(String(p.ocasionesOtras || '').split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean));
+  const ocasiones = arr(p.ocasiones).concat(partirOcasiones(p.ocasionesOtras));
   const icoTemp = t => ({ primavera: '🌸', verano: '☀️', otono: '🍂', invierno: '❄️' }[sinAcentos(t)] || '🌿');
   const icoMom = m => (/noche/.test(sinAcentos(m)) ? '🌙' : '☀️');
   const chipsDe = (lista, cls, ico) => `<div class="chips">${lista.map(u => `<span class="chip ${cls(u)}">${ico ? ico(u) + ' ' : ''}${esc(u)}</span>`).join('')}</div>`;
@@ -1182,7 +1280,9 @@ function borrarSesionLocal() {
 function pintarNavCuenta() {
   const b = $('nav-cuenta'); if (!b) return;
   const n = CUENTA.perfil ? primerNombreDe(CUENTA.perfil.nombre) : '';
-  b.textContent = '👤 ' + (CUENTA.token ? (n || 'Mi cuenta') : 'Mi cuenta');
+  const t = CUENTA.token ? (n || 'Mi cuenta') : 'Iniciar sesión';
+  b.querySelector('.nt').textContent = t; b.setAttribute('aria-label', t);
+  const lb = $('lb-cuenta'); if (lb) lb.textContent = CUENTA.token ? 'Mi cuenta' : 'Iniciar sesión';
 }
 async function iniciarSesionGuardada() {
   const g = leerSesionGuardada();
@@ -1206,7 +1306,7 @@ const ERR_RED = 'No pudimos conectar. Revisa tu internet e inténtalo otra vez.'
 function msg(texto, tipo) { const el = $('cuenta-msg'); if (el) el.innerHTML = texto ? `<div class="msg ${tipo || 'error'}">${esc(texto)}</div>` : ''; }
 function ocupado(btnId, on, texto) { const b = $(btnId); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = texto || 'Un momento…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = on; }
 function enter(fn) { return `onkeydown="if(event.key==='Enter'){${fn}}"`; }
-function pintarCuenta(html) { $('cuenta-contenido').innerHTML = html; }
+function pintarCuenta(html) { navPuntos = false; marcarNav(); $('cuenta-contenido').innerHTML = html; }
 function waLink(texto) { return DATA.whatsappNumero ? `https://wa.me/${DATA.whatsappNumero}?text=${encodeURIComponent(texto)}` : ''; }
 
 // ── Navegación a la cuenta ──
@@ -1214,6 +1314,7 @@ function irACuenta() {
   if (CUENTA.token) pantMiCuenta(); else pantEntrar();
   mostrarVista('cuenta'); window.scrollTo(0, 0);
 }
+function irAPuntos() { pantPuntosTel(); mostrarVista('cuenta'); window.scrollTo(0, 0); }
 function finDeLogin() {
   const d = destinoLogin; destinoLogin = null;
   if (d && d.tipo === 'pedido') {
@@ -1239,9 +1340,9 @@ function pantEntrar(aviso, tipoAviso) {
       <button class="btn-link" onclick="pantOlvideCorreo()">Olvidé mi correo</button>
     </div>
     <hr class="sep">
-    <div style="font-weight:700;margin-bottom:6px;">¿No tienes cuenta?</div>
+    <div style="font-weight:700;margin-bottom:6px;">¿Solo quieres ver tus puntos?</div>
     <button class="btn btn-outline" style="width:100%" onclick="pantPuntosTel()">🎁 Consultar mis puntos con mi teléfono</button>
-    <small style="color:var(--muted);display:block;margin-top:6px;">Solo para clientes sin cuenta. Funciona si ya hiciste una compra con ese número.</small>
+    <small style="color:var(--muted);display:block;margin-top:6px;">No necesitas cuenta: escribe tu número de teléfono sin guiones y listo.</small>
   </div>`);
 }
 async function cuentaEntrar() {
@@ -1419,35 +1520,35 @@ async function buscarPistaCorreo() {
   ocupado('btn-pista', false);
 }
 
-// ── Consultar puntos SIN cuenta (solo teléfono) ──
+// ── Consulta de puntos (solo con el teléfono; con o sin cuenta) ──
 function pantPuntosTel() {
+  const telPropio = CUENTA.token && CUENTA.perfil ? soloDig(CUENTA.perfil.telefono || '') : '';
   pintarCuenta(`<div class="cuenta-card">
-    <h2>🎁 Mis puntos con mi teléfono</h2>
-    <p>Para clientes sin cuenta. Escribe el teléfono o WhatsApp con el que hiciste tus compras.</p>
+    <h2>🎁 Consulta de puntos</h2>
+    <p>Escribe el teléfono o WhatsApp con el que haces tus compras, solo números y sin guiones. No necesitas tener cuenta.</p>
     <div id="cuenta-msg"></div>
-    <div class="campo"><label for="pt-tel">Teléfono o WhatsApp</label><input id="pt-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000" ${enter('consultarPuntosTel()')}></div>
+    <div class="campo"><label for="pt-tel">Teléfono o WhatsApp</label><input id="pt-tel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="70001111" value="${esc(telPropio)}" ${enter('consultarPuntosTel()')}></div>
     <button id="btn-pt" class="btn" style="width:100%" onclick="consultarPuntosTel()">Consultar</button>
     <div id="pt-res"></div>
-    <div class="links-cuenta"><button class="btn-link" onclick="pantEntrar()">← Volver</button><button class="btn-link" onclick="pantCrear1()">Crear cuenta</button></div>
+    <div class="links-cuenta"><button class="btn-link" onclick="irACuenta()">${CUENTA.token ? '← Mi cuenta' : 'Iniciar sesión'}</button>${CUENTA.token ? '' : '<button class="btn-link" onclick="pantCrear1()">Crear cuenta</button>'}</div>
   </div>`);
+  navPuntos = true; marcarNav();
 }
 async function consultarPuntosTel() {
   const tel = $('pt-tel').value.trim();
-  if (soloDig(tel).length < 8) { msg('Escribe un teléfono válido.'); return; }
+  if (soloDig(tel).length < 8) { msg('Escribe un teléfono válido, solo números y sin guiones.'); return; }
   msg(''); $('pt-res').innerHTML = ''; ocupado('btn-pt', true, 'Consultando…');
   try {
     const r = await api('lealtadTelefono', { telefono: tel }, { intentos: 2 });
     if (r.error) msg(r.error);
     else if (!r.encontrado) $('pt-res').innerHTML = `<div class="msg info" style="margin-top:14px;">${esc(r.mensaje || 'Aún no has registrado una compra bajo este número.')}</div>`;
-    else if (r.tieneCuenta) $('pt-res').innerHTML = `<div class="msg info" style="margin-top:14px;">🔐 ${esc(r.mensaje)}</div>
-      <button class="btn" style="width:100%" onclick="pantEntrar()">Iniciar sesión</button>
-      <div class="links-cuenta"><button class="btn-link" onclick="pantOlvidePin1()">Olvidé mi PIN</button><button class="btn-link" onclick="pantOlvideCorreo()">Olvidé mi correo</button></div>`;
     else {
       let h = `<div class="resultado"><b>${esc(r.saldoCiclo)} puntos</b> vigentes · ciclo #${esc(r.ciclo)}`;
       if (r.proximoPremio) h += `<br>Próximo premio: ${esc(r.proximoPremio.nombre)} (${esc(r.proximoPremio.umbral)} pts)`;
       if (r.primerVencimiento) h += `<br>⏳ Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, compra del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.`;
       if (r.premiosPendientes && r.premiosPendientes.length) h += `<br><br>🎁 ¡Ya calificas para: ${r.premiosPendientes.map(x => esc(x.nombre)).join(', ')}! Te lo entregaremos pronto.`;
-      h += '</div><div class="msg info" style="margin-top:10px;font-size:13px;">Con una cuenta verás también tu historial de compras y la barra de premios.</div>';
+      h += '</div>';
+      if (!CUENTA.token) h += `<div class="msg info" style="margin-top:10px;font-size:13px;">${r.tieneCuenta ? 'Con tu cuenta ves además tu historial, tus pedidos y la barra de premios.' : 'Con una cuenta verás también tu historial de compras y la barra de premios.'}</div>` + (r.tieneCuenta ? '<button class="btn btn-outline" style="width:100%" onclick="pantEntrar()">Iniciar sesión</button>' : '');
       $('pt-res').innerHTML = h;
     }
   } catch (e) { msg(ERR_RED); }
@@ -1661,7 +1762,7 @@ function abrirInvitacion(paso) {
       <button class="btn" onclick="invitacionEntrar(${paso || 1})">Entrar o crear cuenta</button>
       <button class="btn btn-outline" onclick="invitacionSeguir()">Seguir sin cuenta</button>
     </div>
-    <small style="color:var(--muted);display:block;margin-top:10px;">Sin cuenta, el administrador llevará tus puntos a mano con tu nombre y teléfono.</small>`);
+    <small style="color:var(--muted);display:block;margin-top:10px;">Puedes consultar tus puntos cuando quieras con solo escribir tu número de teléfono, sin guiones.</small>`);
 }
 function invitacionEntrar(paso) { cerrarModalGen(); destinoLogin = { tipo: 'pedido', paso }; irACuenta(); }
 function invitacionSeguir() { cerrarModalGen(); iniciarPedido(true); }
