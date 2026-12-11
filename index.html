@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
 <script>(function(){var t=null;try{t=localStorage.getItem('mpsv_tema');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-tema',t);})();</script>
-<!-- Catalogo_V12 -->
+<!-- Catalogo_V17 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
-    --bg: #F3FAFB; --card: #FFFFFF; --ink: #1B2B4B; --muted: #62748F; --line: #DDEBF1;
-    --teal: #18B7A8; --blue: #3A8DFF; --coral: #FF7A93; --sun: #FFC857; --green: #22B573;
-    --grad: linear-gradient(135deg, #18B7A8 0%, #3A8DFF 100%);
+    --bg: #F3FAFB; --card: #FFFFFF; --ink: #1B2B4B; --muted: #566781; --line: #DDEBF1;
+    --teal: #18B7A8; --blue: #3A8DFF; --teal-txt: #0B7F74; --blue-txt: #1E66D0; --coral: #FF7A93; --sun: #FFC857; --green: #22B573;
+    --grad: linear-gradient(135deg, #0B8478 0%, #2A6FDB 100%);
     --grad-soft: linear-gradient(135deg, #E6F8F5 0%, #E8F1FF 100%);
     --shadow: 0 6px 22px rgba(27, 43, 75, 0.08);
     --shadow-hover: 0 12px 30px rgba(24, 183, 168, 0.22);
@@ -38,7 +38,34 @@
   .nav-btn.activo { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(58,141,255,.3); }
   .nav-btn.activo .ni { transform: scale(1.12); }
   .nav-tema { flex: 0 0 44px; }
+  .nav-btn .nt { text-wrap: balance; }
+  @media (max-width: 420px) { .nav { gap: 2px; } .nav-btn { font-size: 10.5px; padding: 6px 1px; } .nav-btn .ni { font-size: 18px; } .nav-tema { flex: 0 0 38px; } }
+  .mov-chips { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+  .mov-chip { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+  .mov-chip.activo { background: var(--grad); color: #fff; border-color: transparent; }
+  .mov-fila { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .mov-ico { font-size: 20px; width: 30px; text-align: center; flex: none; }
+  .mov-info { flex: 1; min-width: 0; }
+  .mov-desc { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .mov-fecha { font-size: 12px; color: var(--muted); }
+  .mov-monto { text-align: right; white-space: nowrap; flex: none; }
+  .mov-monto small { display: block; color: var(--muted); font-size: 11px; }
+  .mov-pos { color: #0F7A50; } .mov-neg { color: #C2415D; } .mov-cero { color: var(--muted); }
+  [data-tema="dark"] .mov-pos { color: #6FE3B0; } [data-tema="dark"] .mov-neg { color: #FF8FA7; }
+  .extra-item .ex-foto { width: 46px; height: 46px; border-radius: 10px; background: #fff; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .extra-item .ex-foto img { width: 100%; height: 100%; object-fit: contain; }
+  .stock-cta { background: var(--grad-soft); border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 18px; }
+  .stock-cta p { margin: 2px 0 0; color: var(--muted); }
+  .stock-pie { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .stock-card .btn { width: 100%; margin-top: 8px; padding: 10px 12px; min-height: 44px; }
   :root { color-scheme: light; }
+  .plus { background: var(--grad-soft); border-radius: 12px; padding: 8px 12px; color: var(--ink); margin-top: 8px; }
+  .terminos-box { max-height: 44vh; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font-size: 14px; margin: 10px 0; }
+  .terminos-box h4 { margin: 12px 0 3px; font-size: 15px; }
+  .terminos-box h4:first-child { margin-top: 0; }
+  .terminos-box p { margin: 0 0 6px; }
+  .tc-chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; margin: 8px 0 12px; cursor: pointer; }
+  .tc-chk input { width: 22px; height: 22px; accent-color: var(--teal); flex: none; margin-top: 1px; }
   @media (min-width: 641px) {
     .nav-btn { flex: 0 0 auto; flex-direction: row; gap: 6px; font-size: 15px; padding: 10px 14px; min-height: 44px; border-radius: 999px; }
     .nav-btn .ni { font-size: 16px; }
@@ -60,11 +87,11 @@
   .btn-outline { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
   .btn-outline:hover { border-color: var(--teal); box-shadow: none; }
   .btn-wa { background: linear-gradient(135deg, #25D366, #12B886); box-shadow: 0 6px 16px rgba(37,211,102,.3); }
-  .btn-link { background: none; border: 0; color: var(--blue); font-weight: 600; cursor: pointer; padding: 6px 0; text-decoration: underline; }
+  .btn-link { background: none; border: 0; color: var(--blue-txt); font-weight: 600; cursor: pointer; padding: 6px 0; text-decoration: underline; }
   .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 
   /* ── Inicio ── */
-  .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 44px 26px; color: #fff; background: linear-gradient(120deg, #18B7A8, #3A8DFF, #8B7BFF, #18B7A8); background-size: 300% 300%; animation: flujo 14s ease infinite; box-shadow: var(--shadow); }
+  .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 44px 26px; color: #fff; background: linear-gradient(120deg, #0B8478, #2A6FDB, #6C5CE0, #0B8478); background-size: 300% 300%; animation: flujo 14s ease infinite; box-shadow: var(--shadow); }
   @keyframes flujo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
   .hero h1 { color: #fff; font-size: 34px; max-width: 560px; }
   .hero p { color: rgba(255,255,255,.92); font-size: 18px; max-width: 520px; }
@@ -100,7 +127,7 @@
   .filtro-etq { font-size: 12px; font-weight: 700; color: var(--muted); padding-left: 4px; }
   .barra-estado { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
   .abecedario { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px; position: sticky; top: 64px; z-index: 5; background: rgba(243,250,251,.95); padding: 6px 0; }
-  .letra-btn { border: 0; background: #fff; color: var(--blue); font-weight: 700; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(27,43,75,.07); transition: transform .15s, background .2s, color .2s; }
+  .letra-btn { border: 0; background: #fff; color: var(--blue-txt); font-weight: 700; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(27,43,75,.07); transition: transform .15s, background .2s, color .2s; }
   .letra-btn:hover { background: var(--grad); color: #fff; transform: scale(1.1); }
   .grupo-letra { scroll-margin-top: 120px; }
   .grupo-letra h3 { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 12px; background: var(--grad); color: #fff; margin: 14px 0 8px; font-size: 18px; }
@@ -117,7 +144,7 @@
   @media (max-width: 760px) { .detalle { grid-template-columns: 1fr; } }
   .det-foto { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px; display: flex; align-items: center; justify-content: center; min-height: 260px; }
   .det-foto img { width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; }
-  .det-foto small { display: block; text-align: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .det-foto small { display: block; text-align: center; color: #566781; font-size: 12px; margin-top: 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
   .chip { background: var(--grad-soft); color: #1F5D8F; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
   .chip.coral { background: #FFE9EE; color: #B4324F; }
@@ -166,7 +193,7 @@
   .opcion .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .extra-item { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(27,43,75,.05); cursor: pointer; }
   .extra-item input { width: 22px; height: 22px; accent-color: var(--teal); }
-  .extra-item .pr { margin-left: auto; font-weight: 700; color: var(--teal); }
+  .extra-item .pr { margin-left: auto; font-weight: 700; color: var(--teal-txt); }
   .resumen { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
   .res-fila { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
   .res-fila:last-child { border: 0; }
@@ -200,13 +227,13 @@
   .modo-ico { font-size: 44px; line-height: 1.1; }
   .modo-card h3 { margin: 8px 0 4px; font-size: 19px; }
   .modo-card p { margin: 0; font-size: 14px; }
-  .pp { font-size: 28px; font-weight: 800; color: var(--teal); }
+  .pp { font-size: 28px; font-weight: 800; color: var(--teal-txt); }
   .nota-caja { font-size: 14px; margin: 0 0 8px; }
   .res-obj { display: flex; gap: 12px; align-items: center; padding: 10px; margin-bottom: 10px; background: #F5FBFC; border: 1px solid var(--line); border-radius: 16px; }
   .res-foto { width: 88px; height: 88px; flex: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .res-foto img { width: 100%; height: 100%; object-fit: contain; }
   .res-emoji { font-size: 40px; }
-  .res-obj-t { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--teal); font-weight: 800; }
+  .res-obj-t { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--teal-txt); font-weight: 800; }
   .res-obj-n { font-weight: 700; }
   .res-obj small { display: block; color: var(--muted); margin-top: 2px; }
 
@@ -256,7 +283,7 @@
   }
 
   /* ═════ Modo oscuro (se elige con el botón 🌙/☀️ de arriba y se recuerda en el navegador de cada persona) ═════ */
-  :root[data-tema="dark"] { color-scheme: dark; --bg: #0E1625; --card: #162033; --ink: #E6EDF7; --muted: #9DB0C9; --line: #2B3B55; --grad-soft: linear-gradient(135deg, #143A40 0%, #16335A 100%); --shadow: 0 6px 22px rgba(0,0,0,.4); --shadow-hover: 0 12px 30px rgba(24,183,168,.25); }
+  :root[data-tema="dark"] { color-scheme: dark; --teal-txt: #3DD6C6; --blue-txt: #7FB5FF; --bg: #0E1625; --card: #162033; --ink: #E6EDF7; --muted: #9DB0C9; --line: #2B3B55; --grad-soft: linear-gradient(135deg, #143A40 0%, #16335A 100%); --shadow: 0 6px 22px rgba(0,0,0,.4); --shadow-hover: 0 12px 30px rgba(24,183,168,.25); }
   [data-tema="dark"] .topbar { background: rgba(14,22,37,.94); }
   @media (max-width: 640px) { [data-tema="dark"] .topbar { background: #0E1625; } }
   [data-tema="dark"] .price-bar { background: rgba(14,22,37,.97); }
@@ -334,7 +361,7 @@
   .compra-info { flex: 1; min-width: 0; }
   .compra-info .n { font-weight: 700; }
   .compra-info .d { font-size: 13px; color: var(--muted); }
-  .compra-info .p { font-weight: 800; color: var(--teal); }
+  .compra-info .p { font-weight: 800; color: var(--teal-txt); }
   .compra-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .btn-mini { padding: 8px 14px; font-size: 14px; min-height: 38px; }
   .estrellas { color: #F5A623; letter-spacing: 1px; white-space: nowrap; }
@@ -390,6 +417,7 @@
     </button>
     <nav class="nav" aria-label="Menú principal">
       <button class="nav-btn activo" data-v="inicio" onclick="irA('inicio')"><span class="ni">🏠</span><span class="nt">Inicio</span></button>
+      <button class="nav-btn" data-v="stock" onclick="irA('stock')"><span class="ni">⚡</span><span class="nt">Listos para entrega</span></button>
       <button class="nav-btn" data-v="esencias" onclick="irA('esencias')"><span class="ni">🌸</span><span class="nt">Esencias</span></button>
       <button id="nav-puntos" class="nav-btn" data-v="puntos" onclick="irAPuntos()"><span class="ni">🎁</span><span class="nt">Consulta de puntos</span></button>
       <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()"><span class="ni">👤</span><span class="nt">Iniciar sesión</span></button>
@@ -425,7 +453,7 @@
 
     <h2 class="titulo-seccion">Bueno saber</h2>
     <div class="dos-col">
-      <div class="info-card"><h3>🔩 Rosca o sellado <small>(ambos con atomizador)</small></h3><p><b>Rosca:</b> se abre y se cierra fácilmente con su tapa de rosca, y puedes reutilizarlo para rellenarlo: ahorras el costo del envase y ayudas al ambiente con el reciclaje. Si traes tu envase de rosca, solo pagas el perfume.</p><p><b>Sellado:</b> viene cerrado de fábrica y lo trabajamos sellándolo para ti, lo que evita derrames al transportarlo. También puedes traerlo para rellenarlo, con un costo adicional por el trabajo de apertura y cierre del envase.</p></div>
+      <div class="info-card"><h3>🔩 Rosca o sellado <small>(ambos con atomizador)</small></h3><p><b>Rosca:</b> se abre y se cierra fácilmente con su tapa de rosca, y puedes reutilizarlo para rellenarlo: ahorras el costo del envase y ayudas al ambiente con el reciclaje. Si traes tu envase de rosca, solo pagas el perfume. 💡 Para transportarlo, mantenlo siempre derecho: si va acostado (por ejemplo, en una cartera o bolso), un envase de rosca puede derramarse.</p><p><b>Sellado:</b> viene cerrado de fábrica y lo trabajamos sellándolo para ti, lo que evita derrames al transportarlo. También puedes traerlo para rellenarlo, con un costo adicional por el trabajo de apertura y cierre del envase.</p></div>
       <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. En promedio, pasa alrededor de un mes entre tu solicitud y la entrega. Este tiempo varía según la disponibilidad del perfume en stock y el tiempo de maceración que cada uno requiere.</p><p>Si te registras, verás la fecha estimada de entrega actualizada en cada uno de tus pedidos.</p></div>
       <div class="info-card"><h3>💳 Formas de pago</h3><p>Aceptamos <b>efectivo</b>, <b>transferencia bancaria</b> y <b>Chivo Wallet</b>. El pago se realiza contra entrega. En compras mayores a $75 podríamos solicitar un anticipo de $20, sujeto a confirmación del administrador.</p></div>
       <div class="info-card"><h3>🙋 Cambios y cancelaciones</h3><p>Si necesitas cancelar tu pedido, avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p></div>
@@ -452,6 +480,18 @@
     </div>
     <div id="abecedario" class="abecedario"></div>
     <div id="lista-catalogo"></div>
+    <div class="stock-cta"><div><b>⚡ ¿Lo quieres para ya?</b><p>Mira los perfumes que ya están envasados y listos para entrega.</p></div><button class="btn" onclick="irA('stock')">Ver listos para entrega</button></div>
+  </section>
+
+  <!-- ═════ LISTOS PARA ENTREGA ═════ -->
+  <section id="v-stock" class="vista">
+    <h2>⚡ Listos para entrega</h2>
+    <p>Estos perfumes ya están envasados, así que los recibes mucho más pronto. Elige el que más te guste y envía tu solicitud como cualquier pedido.</p>
+    <div id="stock-contenido"></div>
+    <div class="stock-pie">
+      <p><b>¿No viste el que buscabas?</b></p>
+      <div class="actions"><button class="btn btn-outline" onclick="irA('inicio')">🏠 Volver al inicio</button><button class="btn" onclick="irA('esencias')">🌸 Buscar una esencia</button></div>
+    </div>
   </section>
 
   <!-- ═════ DETALLE ═════ -->
@@ -537,6 +577,7 @@
       <div class="campo"><label for="c-notas">Notas (opcional)</label><textarea id="c-notas" rows="2" placeholder="¿Algo que quieras que sepamos?"></textarea></div>
       <div id="aviso-pedido" class="aviso error" style="display:none;"></div>
       <div id="aviso-info-pedido"></div>
+      <small style="display:block;color:var(--muted);margin-bottom:8px;">Al enviar tu solicitud aceptas nuestros <button class="btn-link" onclick="abrirTerminos()">términos y condiciones</button>.</small>
       <div class="actions" style="flex-direction:column; align-items:stretch;">
         <button id="btn-enviar" class="btn" onclick="enviarSolicitud()">✅ Enviar mi solicitud</button>
         <button class="btn btn-outline" onclick="irAPaso(2)">← Atrás</button>
@@ -566,6 +607,7 @@
   </section>
 
   <p class="pie">Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas. Nuestros perfumes son fragancias inspiradas, formuladas y maceradas cuidadosamente en lotes pequeños para garantizar una excelente fijación y acabado.</p>
+  <p class="pie" style="margin-top:6px;"><button class="btn-link" onclick="abrirTerminos()">Términos y condiciones</button></p>
 </main>
 
 <div id="price-bar" class="price-bar">
@@ -589,10 +631,10 @@ const fmt = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
 const sinAcentos = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 let DATA = { catalogo: [], envases: [], cajas: [], preciosExtras: {}, preciosEnvasePropio: {}, whatsappNumero: '', emailContacto: '' };
-let IMAGENES = { catalogo: {}, envases: {}, cajas: {} };
+let IMAGENES = { catalogo: {}, envases: {}, cajas: {}, extras: {} };
 let estado = nuevoEstado();
 function nuevoEstado() {
-  return { perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1, modoEnvase: null, avisoSellado: false };
+  return { stock: null, perfume: null, envaseId: null, propio: null, volumen: null, cierre: null, incluyeCaja: false, cajaId: null, extras: [], precioTotal: 0, precioEstimado: false, paso: 1, modoEnvase: null, avisoSellado: false };
 }
 let scrollEsencias = 0;
 let consultaPrecio = 0;
@@ -609,6 +651,7 @@ async function pedirJson(url, init, opts) {
       const resp = await fetch(url, Object.assign({}, init || {}, { signal: ctl.signal }));
       const data = await resp.json();
       clearTimeout(t);
+      if (opts.definitivo && opts.definitivo(data)) return data;   // el servidor respondió que NO (con motivo): no tiene caso reintentar
       if (opts.validar && !opts.validar(data)) throw new Error('Respuesta inesperada');
       return data;
     } catch (e) {
@@ -664,12 +707,110 @@ try {   // Sin elección guardada, sigue el modo del teléfono aunque cambie
   });
 } catch (e) {}
 
+
+// ═══════════════ TÉRMINOS Y CONDICIONES ═══════════════
+// Al cambiar las reglas, cambia TERMINOS_VERSION (solo aquí): todos tendrán que aceptar de nuevo.
+const TERMINOS_VERSION = '2026-12-09.3';
+const TERMINOS_KEY = 'mpsv_terminos';
+let terminosSesion = '', terminosAlAceptar = null;
+function terminosAceptados() {
+  if (CUENTA.token && CUENTA.perfil && CUENTA.perfil.terminos === TERMINOS_VERSION) return true;   // aceptado con su cuenta (vale en cualquier dispositivo)
+  if (terminosSesion === TERMINOS_VERSION) return true;
+  try { return localStorage.getItem(TERMINOS_KEY) === TERMINOS_VERSION; } catch (e) { return false; }
+}
+function guardarAceptacionTerminos() {
+  terminosSesion = TERMINOS_VERSION;
+  try { localStorage.setItem(TERMINOS_KEY, TERMINOS_VERSION); } catch (e) {}
+  if (CUENTA.token && CUENTA.perfil) {
+    CUENTA.perfil.terminos = TERMINOS_VERSION;
+    for (const st of ['localStorage', 'sessionStorage']) {
+      try { const raw = window[st].getItem(SESION_KEY); if (raw) { const o = JSON.parse(raw); o.perfil = CUENTA.perfil; window[st].setItem(SESION_KEY, JSON.stringify(o)); } } catch (e) {}
+    }
+  }
+}
+function olvidarTerminos() {
+  terminosSesion = '';
+  try { localStorage.removeItem(TERMINOS_KEY); } catch (e) {}
+  if (CUENTA.perfil) CUENTA.perfil.terminos = '';
+}
+function htmlTerminos() {
+  return `<h4>1. Tu pedido es una solicitud</h4><p>Al enviarla no queda confirmada: el administrador te contacta para confirmar disponibilidad, precio y entrega.</p>
+  <h4>2. Fragancias inspiradas</h4><p>Nuestros perfumes son fragancias inspiradas, formuladas y maceradas cuidadosamente en lotes pequeños. Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas.</p>
+  <h4>3. Precios y pago</h4><p>Aceptamos efectivo, transferencia bancaria y Chivo Wallet; el pago se realiza contra entrega. En compras mayores a $75 podríamos solicitar un anticipo de $20, sujeto a confirmación del administrador. Si tu envase propio no es de 50 ni de 100 ml, el administrador te confirmará el precio directamente.</p>
+  <h4>4. Tiempo de entrega</h4><p>Es una estimación: en promedio, alrededor de un mes. Varía según la disponibilidad del perfume y el tiempo de maceración que requiere.</p>
+  <h4>5. Envases</h4><p>La disponibilidad de los envases del catálogo está sujeta a confirmación. El administrador puede permitirte elegir otro envase una sola vez.</p>
+  <h4>6. Tu propio envase</h4><p>Puedes traer tu envase para rellenarlo. Al abrir un envase sellado existe el riesgo de que se dañe, y el administrador no responde por ese daño. Si ocurre, puedes elegir un envase sellado del catálogo sin costo de sellado: pagas solo el envase y el perfume.</p>
+  <h4>7. Cancelaciones</h4><p>Avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p>
+  <h4>8. Garantía</h4><p>Todos nuestros perfumes, de cualquier volumen y tanto en envase sellado como de rosca, tienen garantía por desperfectos del envase (por ejemplo, un atomizador defectuoso o una fuga). Debes solicitarla al administrador dentro de los 15 días posteriores a la fecha de entrega, y él resolverá con la reparación o el cambio de envase que haga falta. La garantía no anula la compra.</p>
+  <p>La garantía no cubre: los derrames en envases de rosca por transportarlos sin mantenerlos en posición vertical (por ejemplo, dentro de una cartera o bolso), ni la duración o fijación del perfume, que depende de la esencia (no todas tienen la misma fijación), el ambiente, el tipo de piel y otros factores.</p>
+  <h4>9. Devoluciones</h4><p>Se gestionan directamente con el administrador, dentro de los primeros 7 días posteriores a la entrega, y están sujetas a su aprobación según el caso. Si se aprueba, el administrador ajusta tus puntos y lo verás en tu historial de puntos.</p>
+  <h4>10. Puntos</h4><p>Ganas 1 punto por cada $1 de compra (los regalos no suman). Cada compra vence a los 2 años. Premios: a los 30 puntos, un atomizador recargable portátil de 5 ml; a los 75, un perfume de 50 ml a elección; a los 150, un perfume de 100 ml a elección, y el ciclo vuelve a empezar. El administrador puede ajustar tus puntos y anotar el motivo, que verás en tu cuenta.</p>
+  <h4>11. Tus datos</h4><p>Guardamos tu nombre, tu contacto y tus compras solo para coordinar tu pedido y llevar tu historial y tus puntos. No los mostramos a otros clientes.</p>
+  <h4>12. Aceptación</h4><p>Al aceptar confirmas que leíste estos términos. Guardamos la versión y la fecha de tu aceptación.</p>
+  <p style="font-size:12px;color:var(--muted);margin-top:10px;">Versión: 9 de diciembre de 2026 (rev. 3)</p>`;
+}
+function abrirTerminos(alAceptar) {
+  terminosAlAceptar = typeof alAceptar === 'function' ? alAceptar : null;
+  const aceptar = !!terminosAlAceptar;
+  abrirModalGen(`<h2>📜 Términos y condiciones</h2>
+    ${aceptar ? '<p>Antes de enviar tu solicitud, lee y acepta cómo trabajamos. Solo te lo pedimos una vez.</p>' : ''}
+    <div class="terminos-box" tabindex="0">${htmlTerminos()}</div>
+    ${aceptar
+      ? `<label class="tc-chk"><input type="checkbox" id="tc-ok" onchange="$('btn-tc').disabled = !this.checked"> He leído y acepto los términos y condiciones</label>
+         <div class="actions"><button class="btn btn-outline" onclick="cerrarModalGen()">Cancelar</button><button id="btn-tc" class="btn" disabled onclick="aceptarTerminos()">Aceptar y enviar</button></div>`
+      : '<div class="actions"><button class="btn" onclick="cerrarModalGen()">Cerrar</button></div>'}`);
+}
+function aceptarTerminos() {
+  guardarAceptacionTerminos(); cerrarModalGen();
+  const f = terminosAlAceptar; terminosAlAceptar = null;
+  if (f) f();
+}
+
+
+// ═══════════════ LISTOS PARA ENTREGA (perfumes ya envasados) ═══════════════
+let STOCK = [], stockCargado = false;
+async function renderStock() {
+  const box = $('stock-contenido');
+  if (!stockCargado) box.innerHTML = '<div class="vacio">Cargando…</div>';
+  try {
+    const d = await pedirJson(APPS_SCRIPT_URL + '?action=stock', null, { intentos: 2, esperas: [1200], validar: x => x && Array.isArray(x.perfumesStock) });
+    STOCK = d.perfumesStock; stockCargado = true;
+  } catch (e) {
+    if (!stockCargado) { box.innerHTML = '<div class="vacio">No pudimos cargar los perfumes listos para entrega. <button class="btn-link" onclick="renderStock()">Reintentar</button></div>'; return; }
+  }
+  pintarStock();
+}
+function pintarStock() {
+  const box = $('stock-contenido');
+  if (!STOCK.length) { box.innerHTML = '<div class="vacio">Por ahora no hay perfumes listos para entrega. ¡Pronto habrá nuevos! Mientras tanto, puedes pedir el tuyo hecho a tu medida.</div>'; return; }
+  box.innerHTML = '<div class="grid-env">' + STOCK.map((g, i) => `<div class="card-env stock-card" onclick="pedirStock(${i})">
+    <div class="img-wrap">${imgTag('stock', g.clave, g.foto, g.esenciaNombre)}</div>
+    <div class="env-nombre">${esc(g.esenciaNombre)}</div>
+    <div class="env-meta">${esc(g.disenador)}</div>
+    <div class="env-meta">${g.volumen} ml · ${esc(g.cierre)}${g.envaseNombre ? ' · ' + esc(g.envaseNombre) : ''}</div>
+    <div class="env-precio">${fmt(g.precio)}</div>
+    <div class="env-aviso" style="background:var(--grad-soft);color:var(--ink);">${g.disponibles > 1 ? g.disponibles + ' disponibles' : '¡Última unidad!'}</div>
+    <button class="btn">Lo quiero</button>
+  </div>`).join('') + '</div>';
+}
+function pedirStock(i) {
+  const g = STOCK[i]; if (!g) return;
+  const cat = DATA.catalogo.find(p => String(p.id) === String(g.catalogoId));
+  estado = nuevoEstado();
+  estado.stock = g;
+  estado.perfume = cat || { id: g.catalogoId, nombre: g.esenciaNombre, disenador: g.disenador };
+  estado.volumen = g.volumen; estado.cierre = g.cierre;
+  mostrarPedido(2);        // el envase ya viene con el perfume: se empieza en "Personaliza"
+  precioInmediato(); actualizarPrecio();
+}
+function hayEnvase() { return !!estado.stock || estado.envaseId != null || propioListo(); }
+
 // ═══════════════ NAVEGACIÓN ═══════════════
-const VISTAS = ['inicio', 'esencias', 'detalle', 'pedido', 'listo', 'cuenta'];
+const VISTAS = ['inicio', 'stock', 'esencias', 'detalle', 'pedido', 'listo', 'cuenta'];
 let navPuntos = false;   // true cuando la pantalla de cuenta muestra la consulta de puntos
 function marcarNav(v) {
   if (!v) v = VISTAS.find(x => $('v-' + x).classList.contains('activa')) || 'inicio';
-  let navDe = { inicio: 'inicio', esencias: 'esencias', detalle: 'esencias', pedido: 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
+  let navDe = { inicio: 'inicio', stock: 'stock', esencias: 'esencias', detalle: 'esencias', pedido: (estado && estado.stock) ? 'stock' : 'esencias', listo: 'inicio', cuenta: 'cuenta' }[v];
   if (v === 'cuenta' && navPuntos) navDe = 'puntos';
   document.querySelectorAll('.nav-btn[data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === navDe));
 }
@@ -681,6 +822,7 @@ function mostrarVista(v, extra, push) {
   if (push !== false) { try { history.pushState(Object.assign({ v }, extra || {}), ''); } catch (e) {} }
 }
 function irA(v) {
+  if (v === 'stock') { mostrarVista('stock'); window.scrollTo(0, 0); renderStock(); return; }
   if (v === 'esencias') { mostrarVista('esencias'); window.scrollTo(0, scrollEsencias || 0); return; }
   mostrarVista(v); window.scrollTo(0, 0);
 }
@@ -718,7 +860,7 @@ async function cargarDatos() {
 async function cargarImagenes() {
   try {
     const im = await pedirJson(APPS_SCRIPT_URL + '?action=imagenes', null, { timeoutMs: 60000, validar: x => x && x.catalogo });
-    IMAGENES = { catalogo: im.catalogo || {}, envases: im.envases || {}, cajas: im.cajas || {} };
+    IMAGENES = { catalogo: im.catalogo || {}, envases: im.envases || {}, cajas: im.cajas || {}, extras: im.extras || {} };
     refrescarImagenes();
   } catch (e) { /* si el servidor es el anterior, las fotos ya venían dentro de los datos */ }
 }
@@ -930,13 +1072,15 @@ function prepararFiltrosEnvases() {
 function mostrarPedido(paso, push) {
   estado.paso = paso;
   [1, 2, 3].forEach(n => { $('paso-' + n).style.display = (n === paso) ? 'block' : 'none'; });
-  const nombres = ['Envase', 'Personaliza', 'Confirma'];
+  const nombres = [estado.stock ? 'Perfume' : 'Envase', 'Personaliza', 'Confirma'];
   $('stepper').innerHTML = nombres.map((n, i) => {
     const num = i + 1, cls = num === paso ? 'activo' : (num < paso ? 'hecho' : '');
     return `<div class="st-item ${cls}"><span class="st-num">${num < paso ? '✓' : num}</span><span>${n}</span></div>` + (i < 2 ? `<div class="st-linea ${num < paso ? 'hecha' : ''}"></div>` : '');
   }).join('');
   const p = estado.perfume;
-  $('pedido-recordatorio').innerHTML = `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
+  $('pedido-recordatorio').innerHTML = estado.stock
+    ? `<div>⚡ <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${estado.stock.volumen} ml · listo para entrega</span></div><button class="btn-link" onclick="irA('stock')">Ver otros</button>`
+    : `<div>🌸 <b>${esc(nombreCorto(p))}</b> <span style="color:var(--muted)">· ${esc(p.disenador || '')}</span></div><button class="btn-link" onclick="irA('esencias')">Cambiar esencia</button>`;
   if (paso === 1) mostrarSubEnvase();
   if (paso === 2) { renderCajas(); renderExtras(); }
   if (paso === 3) { renderResumen(); prepararPaso3(); pintarInfoPedido(); }
@@ -946,14 +1090,15 @@ function mostrarPedido(paso, push) {
   window.scrollTo(0, 0);
 }
 function irAPaso(n) {
-  if (n >= 2 && estado.envaseId == null && !propioListo()) return;
+  if (n === 1 && estado.stock) { irA('stock'); return; }
+  if (n >= 2 && !hayEnvase()) return;
   if (n >= 2 && estado.propio && estado.propio.cierre === 'Sellado' && !estado.avisoSellado) { avisarSelladoPropio(); return; }
   if (n === 3 && estado.incluyeCaja && estado.cajaId == null) { alert('Elige una caja negra o selecciona “Sin caja”.'); return; }
   mostrarPedido(n);
 }
 function siguienteDesdeBarra() { irAPaso(Math.min(3, estado.paso + 1)); }
 function actualizarBotonesPrecio() {
-  const listo = estado.envaseId != null || propioListo();
+  const listo = hayEnvase();
   $('btn-p1').disabled = !listo;
   $('btn-p1b').disabled = !listo;
   const b = $('btn-price-sig');
@@ -985,7 +1130,7 @@ function renderEnvases() {
   $('grid-envases').innerHTML = lista.map(e => `<div class="card-env ${_sinStock(e) ? 'agotado' : ''} ${String(estado.envaseId) === String(e.id) ? 'sel' : ''}" onclick="elegirEnvase('${esc(e.id)}')">
     <div class="img-wrap">${imgTag('envases', e.id, e.foto, e.nombre)}</div>
     <div class="env-nombre">${esc(e.nombre)}</div>
-    <div class="env-meta">${volEnvase(e)} ml · ${cierreEnvase(e)}${e.color ? ' · ' + esc(e.color) : ''}</div>
+    <div class="env-meta">${volEnvase(e)} ml · ${esc(cierreEnvase(e))}${e.color ? ' · ' + esc(e.color) : ''}</div>
     <div class="env-precio">${textoPrecioEnvase(e)}</div>
     ${_sinStock(e) ? '<div class="env-aviso agot">⚠️ Agotado por ahora · sujeto a confirmación</div>' : ''}
   </div>`).join('');
@@ -1092,9 +1237,14 @@ function renderCajas() {
 }
 function onCaja(si) { estado.incluyeCaja = si; if (!si) estado.cajaId = null; renderCajas(); actualizarPrecio(); }
 function elegirCaja(id) { const c = DATA.cajas.find(x => String(x.id) === String(id)); if (!c) return; estado.cajaId = c.id; renderCajas(); actualizarPrecio(); }
-function renderExtras() {
+// Los extras vienen de la lista del administrador (con foto y precio); si no existe, se usan los tres de siempre.
+function listaExtras() {
+  if (Array.isArray(DATA.extras) && DATA.extras.length) return DATA.extras.map(x => ({ id: String(x.id), nombre: x.nombre, desc: x.descripcion || '', precio: x.precio, conFoto: true }));
   const pr = DATA.preciosExtras || {};
-  $('lista-extras').innerHTML = EXTRAS.map(([k, n, d]) => `<label class="extra-item"><input type="checkbox" ${estado.extras.includes(k) ? 'checked' : ''} onchange="onExtra('${k}',this.checked)"><div><div style="font-weight:600">${n}</div><div style="font-size:13px;color:var(--muted)">${d}</div></div><span class="pr">${pr[k] > 0 ? '+' + fmt(pr[k]) : 'Por confirmar'}</span></label>`).join('');
+  return EXTRAS.map(([k, n, d]) => ({ id: k, nombre: n, desc: d, precio: pr[k], conFoto: false }));
+}
+function renderExtras() {
+  $('lista-extras').innerHTML = listaExtras().map(x => `<label class="extra-item"><input type="checkbox" data-id="${esc(x.id)}" ${estado.extras.includes(x.id) ? 'checked' : ''} onchange="onExtra(this.dataset.id,this.checked)">${x.conFoto ? `<span class="ex-foto">${imgTag('extras', x.id, '', x.nombre)}</span>` : ''}<div><div style="font-weight:600">${esc(x.nombre)}</div>${x.desc ? `<div style="font-size:13px;color:var(--muted)">${esc(x.desc)}</div>` : ''}</div><span class="pr">${x.precio > 0 ? '+' + fmt(x.precio) : 'Por confirmar'}</span></label>`).join('');
 }
 // En el pedido los extras se guardan por su CLAVE (igual que en la V3 y en el servidor); aquí se muestran con su nombre.
 function onExtra(k, on) {
@@ -1103,7 +1253,7 @@ function onExtra(k, on) {
   actualizarPrecio();
 }
 function clavesExtras() { return estado.extras.slice(); }
-function nombresExtras() { return EXTRAS.filter(([k]) => estado.extras.includes(k)).map(([k, n]) => n); }
+function nombresExtras() { return listaExtras().filter(x => estado.extras.includes(x.id)).map(x => x.nombre); }
 
 // ── Precio ──
 function precioInmediato() {
@@ -1111,13 +1261,14 @@ function precioInmediato() {
   if (estado.incluyeCaja || estado.extras.length) return;
   let p = null;
   const e = envaseElegido();
-  if (e && e.precio != null) { p = e.precio; estado.precioEstimado = !!e.estimado; }
+  if (estado.stock) { p = estado.stock.precio; estado.precioEstimado = false; }
+  else if (e && e.precio != null) { p = e.precio; estado.precioEstimado = !!e.estimado; }
   else if (propioListo()) { const v = (DATA.preciosEnvasePropio || {})[estado.propio.cierre + '-' + estado.propio.volumen]; if (v != null) { p = v; estado.precioEstimado = false; } }
   if (p != null) { estado.precioTotal = p; pintarPrecio(true); }
 }
 function pintarPrecio(bump) {
   const el = $('price-total');
-  const hay = estado.envaseId != null || propioListo();
+  const hay = hayEnvase();
   el.textContent = hay ? textoPrecio() : '—';
   el.classList.toggle('por-confirmar', hay && precioPorConfirmar());
   el.classList.remove('cargando');
@@ -1125,13 +1276,14 @@ function pintarPrecio(bump) {
   if ($('paso-3') && $('paso-3').style.display !== 'none') pintarInfoPedido();
 }
 async function actualizarPrecio() {
-  const hay = estado.envaseId != null || propioListo();
+  const hay = hayEnvase();
   if (!hay) { pintarPrecio(false); return; }
   if (precioPorConfirmar()) { ++consultaPrecio; estado.precioTotal = 0; estado.precioEstimado = false; pintarPrecio(true); return; }
   const mi = ++consultaPrecio;
   $('price-total').classList.add('cargando');
   const q = new URLSearchParams({ action: 'precio', volumen: String(estado.volumen || ''), caja: estado.incluyeCaja ? '1' : '0', cajaId: estado.cajaId == null ? '' : String(estado.cajaId), extras: clavesExtras().join(',') });
-  if (estado.propio) q.set('envasePropio', estado.propio.cierre); else q.set('envaseId', String(estado.envaseId));
+  if (estado.stock) q.set('stockId', String(estado.stock.ids[0]));
+  else if (estado.propio) q.set('envasePropio', estado.propio.cierre); else q.set('envaseId', String(estado.envaseId));
   try {
     const d = await pedirJson(APPS_SCRIPT_URL + '?' + q.toString(), null, { intentos: 2, esperas: [1200], validar: x => x && typeof x.precioTotal === 'number' });
     if (mi !== consultaPrecio) return;
@@ -1144,6 +1296,7 @@ async function actualizarPrecio() {
 
 // ── Resumen y envío ──
 function nombreEnvaseTexto() {
+  if (estado.stock) return 'Perfume listo para entrega' + (estado.stock.envaseNombre ? ' · ' + estado.stock.envaseNombre : '');
   if (estado.propio) return `Mi propio envase (${estado.propio.cierre}, ${estado.propio.volumen} ml)`;
   const e = envaseElegido(); return e ? e.nombre : '—';
 }
@@ -1152,7 +1305,9 @@ function renderResumen() {
   const p = estado.perfume, caja = cajaElegida(), e = envaseElegido();
   const f = (a, b) => `<div class="res-fila"><span>${a}</span><b>${b}</b></div>`;
   const tarjeta = (foto, titulo, nombre, nota) => `<div class="res-obj"><div class="res-foto">${foto}</div><div><div class="res-obj-t">${titulo}</div><div class="res-obj-n">${nombre}</div>${nota ? `<small>${nota}</small>` : ''}</div></div>`;
-  const envase = e
+  const envase = estado.stock
+    ? tarjeta(imgTag('stock', estado.stock.clave, estado.stock.foto, estado.stock.esenciaNombre), 'Perfume listo para entrega', esc(estado.stock.esenciaNombre) + ` · ${estado.stock.volumen} ml · ${esc(estado.stock.cierre)}`, 'Ya está envasado: coordinamos la entrega contigo.')
+    : e
     ? tarjeta(imgTag('envases', e.id, e.foto, e.nombre), 'Tu envase', esc(e.nombre) + ` · ${estado.volumen} ml · ${esc(estado.cierre)}`, (_sinStock(e) ? '⚠️ Este envase está agotado por ahora: tu pedido queda sujeto a confirmación. Si no lo conseguimos, te avisaremos para que elijas otro.' : ''))
     : tarjeta('<div class="res-emoji">📦</div>', 'Tu envase', `Tu propio envase · ${estado.volumen} ml · ${esc(estado.cierre)}`, 'Rellenaremos el envase que tú nos traes.');
   const cajaHtml = caja ? tarjeta(imgTag('cajas', caja.id, caja.foto, caja.nombre), 'Caja negra de presentación', esc(caja.nombre), '') : '';
@@ -1201,6 +1356,7 @@ async function enviarSolicitud() {
   if (tipoC === 'Email' ? !emailOk(contacto) : soloDig(contacto).length < 8) { mostrarAvisoPedido(tipoC === 'Email' ? 'Revisa tu correo: parece incompleto.' : 'Revisa tu número: parece incompleto.'); return; }
   if (!lugar) { mostrarAvisoPedido('Cuéntanos dónde prefieres recibirlo.'); return; }
   mostrarAvisoPedido('');
+  if (!terminosAceptados()) { abrirTerminos(enviarSolicitud); return; }   // sin aceptar los términos no se envía nada
   enviando = true;
   const btn = $('btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
   const caja = cajaElegida(), e = envaseElegido(), p = estado.perfume;
@@ -1209,8 +1365,10 @@ async function enviarSolicitud() {
     catalogoId: p.id, esenciaNombre: p.nombre, disenador: p.disenador || '',
     volumen: estado.volumen, cierre: estado.cierre,
     envaseId: e ? e.id : null, envaseNombre: nombreEnvaseTexto(), envasePropio: estado.propio ? estado.propio.cierre : '',
+    stockIds: estado.stock ? estado.stock.ids : undefined,
     incluyeCaja: !!caja, cajaId: caja ? caja.id : null, cajaNombre: caja ? caja.nombre : '',
     extras: estado.extras, precioTotal: estado.precioTotal, notas: notasPedido(),
+    terminosVersion: TERMINOS_VERSION, terminosAceptados: true,
   };
   if (CUENTA.token) payload.token = CUENTA.token;   // el servidor lo valida; nunca se guarda ni se manda a el administrador
   // Misma clave en cada reintento mientras el contenido no cambie → el servidor nunca guarda dos veces lo mismo.
@@ -1219,8 +1377,19 @@ async function enviarSolicitud() {
     const resp = await pedirJson(APPS_SCRIPT_URL + '?action=solicitud', { method: 'POST', body: JSON.stringify(payload) }, {
       intentos: 3, esperas: [2000, 4000], timeoutMs: 30000,
       validar: d => d && d.ok === true,     // solo se da por enviada si el servidor lo CONFIRMA
+      definitivo: d => d && d.ok === false && !!d.error,
       onReintento: (n, total) => { btn.textContent = `Reintentando… (${n}/${total})`; },
     });
+    if (resp && resp.ok === false && resp.stockNoDisponible) {   // alguien más lo apartó un momento antes
+      stockCargado = false; mostrarAvisoPedido(resp.error);
+      setTimeout(() => { estado = nuevoEstado(); irA('stock'); }, 2600);
+      return;
+    }
+    if (resp && resp.ok === false) {         // el servidor la rechazó con un motivo (no es un problema de conexión)
+      if (resp.terminosRequeridos) { olvidarTerminos(); mostrarAvisoPedido(resp.error + ' Si el problema sigue, recarga la página.'); }
+      else mostrarAvisoPedido(resp.error);
+      return;
+    }
     $('btn-conf-wa').style.display = DATA.whatsappNumero ? '' : 'none';
     $('btn-conf-mail').style.display = DATA.emailContacto ? '' : 'none';
     sesionEnvioId = idSesionEnvio();       // el próximo pedido empezará con una clave nueva
@@ -1545,7 +1714,7 @@ async function consultarPuntosTel() {
     else {
       let h = `<div class="resultado"><b>${esc(r.saldoCiclo)} puntos</b> vigentes · ciclo #${esc(r.ciclo)}`;
       if (r.proximoPremio) h += `<br>Próximo premio: ${esc(r.proximoPremio.nombre)} (${esc(r.proximoPremio.umbral)} pts)`;
-      if (r.primerVencimiento) h += `<br>⏳ Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, compra del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.`;
+      if (r.primerVencimiento) h += `<br>⏳ Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, ${r.primerVencimiento.origen === 'ajuste' ? 'ajuste' : 'compra'} del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.`;
       if (r.premiosPendientes && r.premiosPendientes.length) h += `<br><br>🎁 ¡Ya calificas para: ${r.premiosPendientes.map(x => esc(x.nombre)).join(', ')}! Te lo entregaremos pronto.`;
       h += '</div>';
       if (!CUENTA.token) h += `<div class="msg info" style="margin-top:10px;font-size:13px;">${r.tieneCuenta ? 'Con tu cuenta ves además tu historial, tus pedidos y la barra de premios.' : 'Con una cuenta verás también tu historial de compras y la barra de premios.'}</div>` + (r.tieneCuenta ? '<button class="btn btn-outline" style="width:100%" onclick="pantEntrar()">Iniciar sesión</button>' : '');
@@ -1582,6 +1751,36 @@ async function pantMiCuenta() {
   html += `<div class="cuenta-card ancha"><h3>🔒 Tu privacidad</h3><p style="font-size:14px;">Guardamos tu correo, tu teléfono y tus compras solo para mostrarte tu historial y tus puntos. No mostramos tus datos a otros clientes.</p>
     <button class="btn-link" style="color:#B4324F" onclick="pedirEliminarCuenta()">Eliminar mi cuenta</button></div>`;
   pintarCuenta(html);
+  pintarMov();
+}
+// ── V16: historial de puntos (como un estado de cuenta) ──
+let MOV = [], movFiltro = 'todos', movVisibles = 10;
+const MOV_ICONOS = { compra: '🛒', ajuste: '✏️', regalo: '🎁', vencimiento: '⏳', premio: '🏆', entrega: '📦', ciclo: '🔄' };
+function htmlHistorialPuntos(r) {
+  MOV = r.movimientos || []; movFiltro = 'todos'; movVisibles = 10;
+  if (!MOV.length) return '';
+  return `<div class="bloque-t" style="margin-top:18px;">🧾 Historial de puntos</div>
+    <div class="mov-chips" id="mov-chips">${[['todos', 'Todos'], ['suman', 'Suman'], ['restan', 'Restan']].map(([f, n]) => `<button class="mov-chip ${f === 'todos' ? 'activo' : ''}" onclick="filtrarMov('${f}')">${n}</button>`).join('')}</div>
+    <div id="mov-lista"></div><div id="mov-mas" style="margin-top:8px;"></div>`;
+}
+function filtrarMov(f) {
+  movFiltro = f; movVisibles = 10;
+  document.querySelectorAll('#mov-chips .mov-chip').forEach((b, i) => b.classList.toggle('activo', ['todos', 'suman', 'restan'][i] === f));
+  pintarMov();
+}
+function textoMov(m) {
+  if (m.tipo === 'vencimiento') return `Vencieron los puntos de ${/ajuste/.test(m.descripcion) ? 'un ajuste' : 'tu compra'} del ${fechaBonita(m.ref)}`;
+  return m.descripcion || '';
+}
+function pintarMov() {
+  const lista = $('mov-lista'); if (!lista) return;
+  const filas = MOV.filter(m => movFiltro === 'todos' || (movFiltro === 'suman' ? m.puntos > 0 : m.puntos < 0));
+  lista.innerHTML = filas.length ? filas.slice(0, movVisibles).map(m => {
+    const clase = m.puntos > 0 ? 'mov-pos' : (m.puntos < 0 ? 'mov-neg' : 'mov-cero');
+    const monto = m.puntos === 0 ? '—' : (m.puntos > 0 ? '+' : '−') + Math.abs(m.puntos) + ' pts';
+    return `<div class="mov-fila"><div class="mov-ico">${MOV_ICONOS[m.tipo] || '•'}</div><div class="mov-info"><div class="mov-desc">${esc(textoMov(m))}</div><div class="mov-fecha">${esc(fechaBonita(m.fecha))}${m.puntos === 0 && m.tipo === 'regalo' ? ' · no suma puntos' : ''}</div></div><div class="mov-monto"><b class="${clase}">${monto}</b><small>Saldo: ${esc(m.saldo)}</small></div></div>`;
+  }).join('') : '<p style="font-size:14px;color:var(--muted);">No hay movimientos de este tipo.</p>';
+  $('mov-mas').innerHTML = filas.length > movVisibles ? '<button class="btn btn-outline btn-mini" onclick="movVisibles += 10; pintarMov()">Ver más movimientos</button>' : '';
 }
 function htmlPuntos(r) {
   const pct = Math.max(0, Math.min(100, (r.saldoCiclo / 150) * 100));
@@ -1598,18 +1797,19 @@ function htmlPuntos(r) {
     <div class="pts-der">${etiquetas}<div class="pts-cero">0</div></div>
   </div>`;
   if (r.proximoPremio) h += `<p>Te faltan <b>${esc(r.proximoPremio.umbral - r.saldoCiclo > 0 ? r.proximoPremio.umbral - r.saldoCiclo : 0)}</b> puntos para: ${esc(r.proximoPremio.nombre)}.</p>`;
-  if (r.primerVencimiento) h += `<div class="msg info">⏳ Cada compra vence a los 2 años de su fecha, empezando por la más antigua. Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, compra del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.</div>`;
-  if ((r.vencimientos || []).length > 1) h += `<details style="margin:0 0 12px;"><summary style="cursor:pointer;color:var(--blue);font-weight:600;">Ver cuándo vence cada compra</summary>${r.vencimientos.map(v => `<div class="res-fila"><span>Compra del ${esc(fechaBonita(v.fechaCompra))} · ${esc(v.puntos)} pts</span><b>vence ${esc(fechaBonita(v.vence))}</b></div>`).join('')}</details>`;
+  if (r.primerVencimiento) h += `<div class="msg info">⏳ Cada compra vence a los 2 años de su fecha, empezando por la más antigua. Tus primeros puntos (${esc(r.primerVencimiento.puntos)} pts, ${r.primerVencimiento.origen === 'ajuste' ? 'ajuste' : 'compra'} del ${esc(fechaBonita(r.primerVencimiento.fechaCompra))}) vencen el <b>${esc(fechaBonita(r.primerVencimiento.fecha))}</b>.</div>`;
+  if ((r.vencimientos || []).length > 1) h += `<details style="margin:0 0 12px;"><summary style="cursor:pointer;color:var(--blue-txt);font-weight:600;">Ver cuándo vence cada compra</summary>${r.vencimientos.map(v => `<div class="res-fila"><span>${v.origen === 'ajuste' ? 'Ajuste' : 'Compra'} del ${esc(fechaBonita(v.fechaCompra))} · ${esc(v.puntos)} pts</span><b>vence ${esc(fechaBonita(v.vence))}</b></div>`).join('')}</details>`;
   h += '<div class="bloque-t">Premios</div>';
   if ((r.premios || []).length) h += r.premios.map(x => `<div class="premio-fila ${x.entregado ? '' : 'pend'}"><span class="ico">${x.entregado ? '🎁' : '⏳'}</span><div><b>${esc(x.nombre)}</b> <span style="color:var(--muted)">(${esc(x.umbral)} pts · ciclo #${esc(x.ciclo)})</span><br>Alcanzado el ${esc(fechaBonita(x.alcanzadoEl))} · ${x.entregado ? 'entregado' + (x.entregadoEl ? ' el ' + esc(fechaBonita(x.entregadoEl)) : '') : '<b>pendiente de entrega</b>'}</div></div>`).join('');
   else h += '<p style="font-size:14px;">Todavía no alcanzas tu primer premio (30 pts). ¡Vas bien!</p>';
+  h += htmlHistorialPuntos(r);
   return h;
 }
 function htmlCompra(c, i) {
-  const foto = c.envaseId != null ? imgTag('envases', c.envaseId, '', c.envaseNombre) : '🧴';
+  const foto = c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.esencia)}">` : (c.envaseId != null ? imgTag('envases', c.envaseId, '', c.envaseNombre) : (c.esArticulo ? '🎁' : '🧴'));
   const dis = c.disenador ? ` · ${esc(c.disenador)}` : '';
   const vol = c.presentacion ? esc(c.presentacion) : (c.volumen ? c.volumen + ' ml' : '');
-  const precio = c.esRegalo ? '🎁 Regalo (no suma puntos)' : fmt(c.precio);
+  const precio = c.esRegalo ? `🎁 Regalo${c.motivoRegalo && c.motivoRegalo !== 'Regalo' ? ' · ' + esc(c.motivoRegalo) : ''} (no suma puntos)` : fmt(c.precio);
   const acc = [];
   if (c.catalogoId != null) acc.push(`<button class="btn btn-mini" onclick="volverAPedir(${i})">🔁 Volver a pedir este perfume</button>`);
   if (c.puedeComentar) acc.push(`<button class="btn btn-outline btn-mini" onclick="abrirComentar(${i})">${c.comentario ? '✏️ Editar mi opinión' : '⭐ Opinar'}</button>`);
@@ -1617,6 +1817,7 @@ function htmlCompra(c, i) {
     <div class="n">${esc(c.esencia)}<span style="font-weight:400;color:var(--muted)">${dis}</span></div>
     <div class="d">${vol}${c.envaseNombre ? ' · Envase: ' + esc(c.envaseNombre) : ''}</div>
     <div class="d">${esc(fechaBonita(c.fecha))}${c.hora ? ' · ' + esc(c.hora) : ''}</div>
+    ${c.esRegalo && c.detalleRegalo ? `<div class="d">${esc(c.detalleRegalo)}</div>` : ''}
     <div class="p">${precio}</div>
     ${c.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(c.comentario.estrellas)}</div>` : ''}
     ${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div></div>`;
@@ -1657,6 +1858,7 @@ function htmlPedido(p, i) {
     <div class="d">${detalle}</div>
     <div class="p">${p.precioPorConfirmar || !p.precio ? 'Por confirmar' : fmt(p.precio)}</div>
     ${p.fechaPedido ? `<div class="d">Pedido: ${esc(fechaBonita(p.fechaPedido))}</div>` : ''}
+    ${p.listoParaEntrega ? '<div class="d"><b>⚡ Perfume listo para entrega:</b> el administrador coordinará la entrega contigo.</div>' : ''}
     ${p.entrega ? `<div class="d"><b>📅 ${p.entrega.vencida ? 'Tu pedido está por terminar: el administrador te contactará para coordinar la entrega.' : 'Entrega estimada: del ' + esc(fechaBonita(p.entrega.desde)) + ' al ' + esc(fechaBonita(p.entrega.hasta))}</b></div>` : ''}
     ${p.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(p.comentario.estrellas)}</div>` : ''}
   </div></div>${p.estado === 'Cancelado' ? '' : htmlEtapas(p.estado)}<div class="d" style="text-align:center;margin-bottom:8px;">Estado: <b>${esc(p.estado === 'Pendiente de Aprobación' ? 'Pendiente de aprobación' : p.estado)}</b></div>${avisos}${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div>`;
@@ -1787,6 +1989,11 @@ function pintarInfoPedido() {
   let min = 20, max = 35;   // general: perfumes sin familia definida
   if (p && p.macMin) { min = p.macMin + 3; max = p.macMax + 10; }   // maceración de su familia + 3 a 10 días
   const total = estado.precioTotal || 0;
+  if (estado.stock) {
+    box.innerHTML = `<div class="aviso">⚡ <b>Listo para entrega:</b> este perfume ya está envasado. El administrador te contactará para coordinar la entrega.</div>
+    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 75 ? ' Por el monto de tu compra, podríamos solicitarte un anticipo de $20, sujeto a confirmación del administrador.' : ''}</div>`;
+    return;
+  }
   box.innerHTML = `<div class="aviso">⏳ <b>Tiempo estimado de entrega:</b> entre ${min} y ${max} días desde tu solicitud. Nos contactaremos contigo cuando tu perfume esté listo para envasar, para confirmar los detalles de la entrega.</div>
     <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 75 ? ' Por el monto de tu compra, podríamos solicitarte un anticipo de $20, sujeto a confirmación del administrador.' : ''}</div>
     <div class="aviso">🙋 Si necesitas cancelar, avísale al administrador antes de que confirme el envasado.</div>`;
