@@ -1013,6 +1013,7 @@
     </div>
     <div style="display:flex;gap:10px;margin-bottom:20px;">
       <button id="btn-vista-lotes-activos" class="btn btn-outline" onclick="cambiarVistaLotes('activos')">⚗️ Lotes Activos</button>
+      <button id="btn-vista-lotes-stock" class="btn btn-outline" onclick="cambiarVistaLotes('stock')">📦 Perfumes en Stock</button>
       <button id="btn-vista-lotes-vendidos" class="btn btn-outline" onclick="cambiarVistaLotes('vendidos')">📜 Historial (Vendidos)</button>
     </div>
     <div id="lista-lotes"></div>
@@ -2912,6 +2913,13 @@
       <input type="checkbox" id="v-es-regalo" style="width:auto;" onchange="onVentaEsRegaloToggle()">
       <label style="margin:0;" for="v-es-regalo">🎁 Es un regalo o uso propio (no genera ingreso — no se cuenta en las estadísticas de venta)</label>
     </div>
+    <div id="v-regalo-extra" style="display:none;">
+      <div class="grid-2">
+        <div class="field"><label>Motivo del regalo</label><select id="v-regalo-motivo" onchange="p27RegaloMotivoCambio()"><option value="cortesia">Cortesía</option><option value="puntos">Premio por puntos</option><option value="cumpleanos">Regalo de cumpleaños</option><option value="otro">Otro</option></select></div>
+        <div class="field"><label>Detalle (lo ve el cliente, opcional)</label><input id="v-regalo-detalle" autocomplete="off"></div>
+      </div>
+      <div class="field" id="v-regalo-premio-wrap" style="display:none;"><label>Premio pendiente que se entrega (se marca como entregado al guardar)</label><select id="v-regalo-premio"></select></div>
+    </div>
     <div class="grid-2">
       <div class="field"><label>Precio de venta ($)</label><input id="v-precio" type="number" step="0.01" placeholder="0.00" onchange="onVentaPrecioManual()"></div>
       <div class="field"><label>Costo de producción ($)</label><input id="v-costo" type="number" step="0.01" placeholder="0.00" readonly></div>
@@ -3127,7 +3135,7 @@
         <label class="p27-chip"><input type="checkbox" data-uso="ocasiones" value="Formal / elegante"><span>Formal / elegante</span></label>
         <label class="p27-chip"><input type="checkbox" data-uso="ocasiones" value="Romántico"><span>Romántico</span></label>
       </div>
-      <input id="cat-uso-otras" type="text" placeholder="Otras ocasiones (separadas por comas)" autocomplete="off" style="margin-top:8px;">
+      <input id="cat-uso-otras" type="text" placeholder="Otras ocasiones (sepáralas con punto y coma ;  así una ocasión puede llevar comas)" autocomplete="off" style="margin-top:8px;">
     </div>
     <div class="field"><label>Notas adicionales (opcional)</label><textarea id="cat-notas-extra" rows="2" placeholder="Cualquier detalle extra que quieras que veas tú o el cliente"></textarea></div>
     <div class="field" style="flex-direction:row;align-items:center;gap:8px;">
@@ -3162,6 +3170,11 @@
     <div class="field">
       <label>Nombre</label>
       <input id="ae-nombre" placeholder="ej. Atomizador de bolsillo" autocomplete="off">
+    </div>
+    <div class="field"><label>Descripción (opcional, la ve el cliente en la Vitrina)</label><input id="ae-descripcion" autocomplete="off"></div>
+    <div class="grid-2">
+      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="ae-activo" style="width:auto;" checked><label style="margin:0;" for="ae-activo">Activo</label></div>
+      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="ae-vitrina" style="width:auto;" checked><label style="margin:0;" for="ae-vitrina">Mostrar en la Vitrina</label></div>
     </div>
     <div class="grid-2">
       <div class="field"><label>Tamaño (opcional)</label><input id="ae-tamano" placeholder="ej. 5ml"></div>
@@ -3619,7 +3632,7 @@ function nombreCortoProveedor(proveedor) {
 // db.envases es ahora una LISTA de variantes (cada una con su categoría base, nombre, foto, stock, costo, precio)
 // db.vinetas es lista de variantes: { id, esenciaId, tipo: 'ilustrativa'|'marca', foto, stock, costoUnitario }
 // db.contadorLote es el número ascendente para generar códigos de lote (LOT-0001, LOT-0002...)
-let db = { esencias: [], insumos: {}, envases: [], lotes: [], ventas: [], familiasExtra: [], vinetas: [], vinetasLote: [], contadorLote: 0, contadorPedido: 0, proveedoresExtra: [], proveedoresAbreviados: {}, margenVentaPct: 70, preciosVenta: { costoBase100: 4, multLiquido: 3, recargoMenor100: 1, rangoMin100: 3.5, rangoMax100: 4.5, multEnvase: 2, multCaja: 2, sellado: 2.5, resellado: 3, vinetaConjunto: 0.1, laminaCosto: 1.5, conjuntosPorLamina: 30, costoRealResellado: 1.5, redondeo: 0.25 }, costoVinetaUnitario: 0, disenadoresExtra: [], nombresEsenciaExtra: [], clientes: [], materialUsado: [], equipos: [], categoriasEquipoExtra: [], articulosExtra: [], ventasArticulosExtra: [], cajas: [], pedidos: [], formatoVinetaLoteImg: '', formatoVinetaLotePosLote: 18, formatoVinetaLotePosVolumen: 88, bajasInventario: [], envaseConjuntos: [], cajaConjuntos: [], familiasOlfativas: [], formulaBase: null, notasOlfativasTaxonomia: [], insumosAditivos: {}, catalogoVitrina: [], vitrinaAppsScriptUrl: '', vitrinaWhatsappNumero: '', vitrinaEmailContacto: 'myparfum.sv@gmail.com', vitrinaPreciosExtras: { colorante: 0, feromonas: 0, atomizadorPortatil5ml: 0 }, ultimoGuardado: '', ultimoRespaldo: '', actividad: [], sugerenciasOcultas: { nombres: [], disenadores: [] }, proveedoresDefaultOcultos: [], equivalenciasFamilia: {} };
+let db = { perfumesStock: [], esencias: [], insumos: {}, envases: [], lotes: [], ventas: [], familiasExtra: [], vinetas: [], vinetasLote: [], contadorLote: 0, contadorPedido: 0, proveedoresExtra: [], proveedoresAbreviados: {}, margenVentaPct: 70, preciosVenta: { costoBase100: 4, multLiquido: 3, recargoMenor100: 1, rangoMin100: 3.5, rangoMax100: 4.5, multEnvase: 2, multCaja: 2, sellado: 2.5, resellado: 3, vinetaConjunto: 0.1, laminaCosto: 1.5, conjuntosPorLamina: 30, costoRealResellado: 1.5, redondeo: 0.25 }, costoVinetaUnitario: 0, disenadoresExtra: [], nombresEsenciaExtra: [], clientes: [], materialUsado: [], equipos: [], categoriasEquipoExtra: [], articulosExtra: [], ventasArticulosExtra: [], cajas: [], pedidos: [], formatoVinetaLoteImg: '', formatoVinetaLotePosLote: 18, formatoVinetaLotePosVolumen: 88, bajasInventario: [], envaseConjuntos: [], cajaConjuntos: [], familiasOlfativas: [], formulaBase: null, notasOlfativasTaxonomia: [], insumosAditivos: {}, catalogoVitrina: [], vitrinaAppsScriptUrl: '', vitrinaWhatsappNumero: '', vitrinaEmailContacto: 'myparfum.sv@gmail.com', vitrinaPreciosExtras: { colorante: 0, feromonas: 0, atomizadorPortatil5ml: 0 }, ultimoGuardado: '', ultimoRespaldo: '', actividad: [], sugerenciasOcultas: { nombres: [], disenadores: [] }, proveedoresDefaultOcultos: [], equivalenciasFamilia: {} };
 const P27_DB_DEFAULT = JSON.parse(JSON.stringify(db)); // V90: estructura vacía de referencia para Restaurar
 
 const NIVELES_MACERACION = {
@@ -10064,55 +10077,86 @@ function abrirNuevoCliente() {
 // últimos 2 años (esa ventana solo aplica al saldo actual). Entrega 100% manual: Kike decide cuándo
 // dar el premio y lo marca aquí para que no se le siga avisando; físicamente se registra como una
 // Venta normal marcada "Regalo/uso propio" (mismo flag esRegalo ya existente en Ventas).
-const LEALTAD_PREMIOS = { 30: 'Atomizador 5ml', 75: 'Perfume 50ml a elección', 150: 'Perfume 100ml a elección' };
+// ══════════ INICIO puntosPorTramos — copia IDÉNTICA en Code.gs (Vitrina) y en el admin Parfum27 ══════════
+// Cada compra (o ajuste positivo) es un "tramo" de puntos con su vencimiento (2 años). Los premios, el cierre del ciclo (150)
+// y los ajustes negativos gastan primero los tramos más antiguos; al vencer un tramo solo vence lo que le quede.
+// Sin dependencias: recibe datos simples y devuelve el resultado. Fechas como texto 'AAAA-MM-DD'.
+const LEALTAD_PREMIOS = { 30: 'Atomizador recargable portátil 5 ml', 75: 'Perfume 50ml a elección', 150: 'Perfume 100ml a elección' };
 const LEALTAD_UMBRALES = [30, 75, 150];
-
-function calcularLealtadCliente(clienteId) {
-  const ventas = (db.ventas || []).filter(v => v.clienteId === clienteId && !v.esRegalo && v.fecha && (v.precio || 0) > 0);
-  const eventos = [];
-  ventas.forEach(v => {
-    const monto = v.precio || 0;
-    eventos.push({ fecha: v.fecha, delta: monto });
-    const d = new Date(v.fecha + 'T00:00:00');
-    d.setFullYear(d.getFullYear() + 2);
-    eventos.push({ fecha: d.toISOString().slice(0,10), delta: -monto });
+function sumarAniosISO_(fecha, n) { return (parseInt(fecha.slice(0, 4), 10) + n) + fecha.slice(4); }
+// entrada = {
+//   compras:  [{ id, fecha, monto (dólares, con centavos; 1 punto por cada $1 completo), descripcion }],
+//   ajustes:  [{ id, fecha, puntos (+/−), descripcion }],
+//   regalos:  [{ fecha, descripcion }],                      // no suman ni restan: solo aparecen en el historial
+//   entregas: [{ ciclo, umbral, fecha }]                     // premios ya entregados (solo para el historial)
+// }
+// Devuelve { ciclo, saldoCiclo, historial:[{ciclo,umbral,fecha}], vencimientos:[{fechaCompra,puntos,vence,origen}],
+//            movimientos:[{fecha,tipo,puntos,saldo,descripcion,ref}] }  (movimientos en orden cronológico)
+function puntosPorTramos(entrada, hoy) {
+  const ev = []; let seq = 0;
+  function tramo(origen, id, fecha, puntos, descripcion) {
+    const t = { origen: origen, id: id, fecha: fecha, puntos: puntos, restante: 0, vence: sumarAniosISO_(fecha, 2), descripcion: descripcion };
+    ev.push({ fecha: fecha, orden: 1, seq: seq++, tipo: 'alta', tramo: t });
+    ev.push({ fecha: t.vence, orden: 0, seq: seq++, tipo: 'vence', tramo: t });
+  }
+  // 1 punto por cada $1 completo. Los centavos que sobran de cada compra se guardan y se suman con los de las siguientes:
+  // $45.50 da 45 puntos y deja 50 centavos; con otra compra de $30.60 (que da 30 + 1 por los centavos acumulados = 31) quedan 10.
+  let resto = 0;   // centavos acumulados (siempre menos de 100)
+  (entrada.compras || []).map(function (c, i) { return { c: c, i: i }; })
+    .filter(function (x) { return x.c.fecha && x.c.monto > 0; })
+    .sort(function (a, b) { return a.c.fecha < b.c.fecha ? -1 : a.c.fecha > b.c.fecha ? 1 : a.i - b.i; })
+    .forEach(function (x) {
+      const centavos = Math.round(x.c.monto * 100), total = centavos + resto;
+      const p = Math.floor(total / 100), base = Math.floor(centavos / 100);
+      resto = total % 100;
+      let d = x.c.descripcion || 'Compra';
+      if (p > base) d += ' (incluye ' + (p - base) + (p - base > 1 ? ' puntos' : ' punto') + ' por centavos acumulados)';
+      if (p > 0) tramo('compra', x.c.id, x.c.fecha, p, d);
+    });
+  (entrada.ajustes || []).forEach(function (a) {
+    const p = Math.round(a.puntos || 0); if (!a.fecha || !p) return;
+    if (p > 0) tramo('ajuste', a.id, a.fecha, p, a.descripcion || 'Ajuste de puntos');
+    else ev.push({ fecha: a.fecha, orden: 2, seq: seq++, tipo: 'resta', puntos: -p, descripcion: a.descripcion || 'Ajuste de puntos' });
   });
-  eventos.sort((a,b) => a.fecha.localeCompare(b.fecha));
+  (entrada.regalos || []).forEach(function (r) { if (r.fecha) ev.push({ fecha: r.fecha, orden: 3, seq: seq++, tipo: 'regalo', descripcion: r.descripcion || 'Regalo' }); });
+  (entrada.entregas || []).forEach(function (e) { if (e.fecha) ev.push({ fecha: e.fecha, orden: 3, seq: seq++, tipo: 'entrega', umbral: e.umbral, ciclo: e.ciclo }); });
+  ev.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : (a.orden - b.orden) || (a.seq - b.seq); });
 
-  const hoy = hoyISO();
-  let ciclo = 1;
-  let saldoCiclo = 0;
-  let ganadosCicloActual = new Set();
-  const historial = [];
-
-  function chequearUmbrales(fecha) {
+  let ciclo = 1, saldo = 0, ganados = {};
+  const tramos = [], historial = [], movimientos = [];
+  function mov(fecha, tipo, puntos, descripcion, ref) { movimientos.push({ fecha: fecha, tipo: tipo, puntos: puntos, saldo: saldo, descripcion: descripcion, ref: ref || '' }); }
+  function consumir(n, f) {            // gasta n puntos, primero los tramos más antiguos que sigan vigentes
+    let falta = n, usado = 0;
+    for (let i = 0; i < tramos.length && falta > 0; i++) {
+      const t = tramos[i];
+      if (t.restante > 0 && t.vence > f) { const x = Math.min(t.restante, falta); t.restante -= x; falta -= x; usado += x; }
+    }
+    saldo -= usado; return usado;
+  }
+  function chequear(f) {
     let avanzo = true;
     while (avanzo) {
       avanzo = false;
-      LEALTAD_UMBRALES.forEach(u => {
-        if (!ganadosCicloActual.has(u) && saldoCiclo >= u) {
-          ganadosCicloActual.add(u);
-          historial.push({ ciclo, umbral: u, fecha });
-          avanzo = true;
-        }
+      LEALTAD_UMBRALES.forEach(function (u) {
+        if (!ganados[u] && saldo >= u) { ganados[u] = true; historial.push({ ciclo: ciclo, umbral: u, fecha: f }); mov(f, 'premio', 0, 'Alcanzaste el premio de ' + u + ' puntos: ' + LEALTAD_PREMIOS[u], String(u)); avanzo = true; }
       });
-      if (ganadosCicloActual.has(150)) {
-        saldoCiclo -= 150;
-        ciclo += 1;
-        ganadosCicloActual = new Set();
-        avanzo = true;
-      }
+      if (ganados[150]) { consumir(150, f); mov(f, 'ciclo', -150, 'Ciclo #' + ciclo + ' completado: comienza el ciclo #' + (ciclo + 1), String(ciclo)); ciclo += 1; ganados = {}; avanzo = true; }
     }
   }
-
-  eventos.forEach(ev => {
-    if (ev.fecha > hoy) return; // vencimientos futuros aún no ocurren
-    saldoCiclo += ev.delta;
-    if (ev.delta > 0) chequearUmbrales(ev.fecha);
+  ev.forEach(function (e) {
+    if (e.fecha > hoy) return;
+    if (e.tipo === 'alta') { const t = e.tramo; t.restante = t.puntos; saldo += t.puntos; tramos.push(t); mov(e.fecha, t.origen, t.puntos, t.descripcion); chequear(e.fecha); }
+    else if (e.tipo === 'vence') { const t = e.tramo; if (t.restante > 0) { const p = t.restante; t.restante = 0; saldo -= p; mov(e.fecha, 'vencimiento', -p, 'Vencieron puntos de ' + (t.origen === 'ajuste' ? 'un ajuste' : 'una compra'), t.fecha); } }
+    else if (e.tipo === 'resta') { const u = consumir(e.puntos, e.fecha); mov(e.fecha, 'ajuste', -u, e.descripcion); }
+    else if (e.tipo === 'regalo') mov(e.fecha, 'regalo', 0, e.descripcion);
+    else if (e.tipo === 'entrega') mov(e.fecha, 'entrega', 0, 'Premio entregado: ' + LEALTAD_PREMIOS[e.umbral], String(e.umbral));
   });
-
-  return { ciclo, saldoCiclo: Math.max(0, Math.round(saldoCiclo)), historial };
+  const vencimientos = tramos.filter(function (t) { return t.restante > 0 && t.vence > hoy; })
+    .map(function (t) { return { fechaCompra: t.fecha, puntos: t.restante, vence: t.vence, origen: t.origen }; })
+    .sort(function (a, b) { return a.vence < b.vence ? -1 : a.vence > b.vence ? 1 : 0; });
+  return { ciclo: ciclo, saldoCiclo: Math.max(0, saldo), historial: historial, vencimientos: vencimientos, movimientos: movimientos };
 }
+// ══════════ FIN puntosPorTramos ══════════
 
 function renderLealtadCliente(c) {
   const el = document.getElementById('cli-perfil-lealtad');
@@ -10142,6 +10186,8 @@ function renderLealtadCliente(c) {
           <button class="btn btn-primary btn-sm" onclick="marcarPremioLealtadEntregado(${c.id}, ${h.ciclo}, ${h.umbral})">Marcar como entregado</button>
         </div>`).join('')}
       ${entregados.length ? `<div style="margin-top:8px;font-size:11px;opacity:0.6;">Ya entregados: ${entregados.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(e => `${LEALTAD_PREMIOS[e.umbral]} — ciclo #${e.ciclo} (${formatFecha(e.fecha)})`).join(' · ')}</div>` : ''}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="abrirAjustePuntos(${c.id})">➕ Ajuste de puntos</button><button class="btn btn-outline btn-sm" onclick="p27ToggleHistorialPuntos()">📒 Historial de puntos</button></div>
+      <div id="cli-hist-puntos" style="display:none;margin-top:8px;">${p27HistorialPuntosHtml(estado, c)}</div>
     </div>
   `;
 }
@@ -10318,6 +10364,7 @@ async function importarSolicitudesVitrina() {
         cuentaVitrina: !!s.cuentaEmail,   // V127: el cliente pidió con su cuenta (correo verificado)
         vitrinaId: s.id,   // V92: de qué solicitud viene, para no importarla dos veces nunca
       });
+      p27PostImportSolicitud(s, db.pedidos[db.pedidos.length - 1]);   // V133
       paraMarcar.push(s.id);
       creadas++;
     }
@@ -13128,7 +13175,7 @@ function p27LineaUsoCatalogo(e) {
   const partes = [];
   if ((e.temporadas || []).length) partes.push((e.temporadas || []).join(', '));
   if ((e.momentos || []).length) partes.push((e.momentos || []).join(' y '));
-  const oc = (e.ocasiones || []).concat(String(e.ocasionesOtras || '').split(',').map(s => s.trim()).filter(Boolean));
+  const oc = (e.ocasiones || []).concat(p27SplitOcasiones(e.ocasionesOtras));
   if (oc.length) partes.push(oc.join(', '));
   const pir = [];
   if (e.notasSalida) pir.push(`Salida: ${e.notasSalida}`);
@@ -14367,6 +14414,10 @@ function migrarV106() {
   try {
     if (!db.recipientes) db.recipientes = [];
     if (!db.comprasLog) db.comprasLog = [];
+    if (!Array.isArray(db.perfumesStock)) db.perfumesStock = [];   // V133
+    p27StockMigrarExistentes();
+    (db.ventas || []).forEach((v, i) => { if (v.id === undefined || v.id === null) v.id = Date.now() + i; });
+    (db.clientes || []).forEach(c => { if (!Array.isArray(c.ajustesPuntos)) c.ajustesPuntos = []; });
     finCfg();
     (db.lotes || []).forEach(l => {
       if (l.alcoholPredilucion === undefined) l.alcoholPredilucion = alcoholRecipienteA((l.formula && l.formula.volumenNominal) || 100, l.formula && l.formula.alcohol);
@@ -14742,7 +14793,7 @@ function exportarFichaLotePDF(loteId) {
     linea('Contacto', `${pedido.contactoTipo || ''} ${pedido.contactoValor || '—'}`.trim());
     linea('Lugar de entrega', pedido.lugarEntrega || '—');
     linea('Entrega estimada', `${pedido.fechaEntregaMin ? formatFecha(pedido.fechaEntregaMin) : '—'} a ${pedido.fechaEntregaMax ? formatFecha(pedido.fechaEntregaMax) : '—'}`);
-    linea('Precio de venta acordado', pedido.precioVenta ? `$${pedido.precioVenta.toFixed(2)}` : '—');
+    linea('Precio de venta acordado', pedido.precioPorConfirmar ? 'Precio por confirmar' : (pedido.precioVenta ? `$${pedido.precioVenta.toFixed(2)}` : '—'));
     linea('Destino', pedido.destino === 'regalo' ? 'Regalo / Uso propio' : 'Venta');
     if (pedido.nota) linea('Nota del pedido', pedido.nota);
     y += 6;
@@ -16552,9 +16603,12 @@ function renderLotes() {
   btnVendidos.className = vistaLotesActual === 'vendidos' ? 'btn btn-primary' : 'btn btn-outline';
   btnActivos.textContent = `⚗️ Lotes Activos (${activos.length})`;
   btnVendidos.textContent = `📜 Historial (Vendidos) (${vendidos.length})`;
+  const btnStock = document.getElementById('btn-vista-lotes-stock');
+  if (btnStock) { btnStock.className = vistaLotesActual === 'stock' ? 'btn btn-primary' : 'btn btn-outline'; btnStock.textContent = `📦 Perfumes en Stock (${p27StockLista().filter(u => u.estado === 'libre').length})`; }
   const cardFormula = document.getElementById('card-formula-precio-lotes');
   if (cardFormula) cardFormula.style.display = vistaLotesActual === 'activos' ? '' : 'none';
 
+  if (vistaLotesActual === 'stock') { renderPerfumesStock(); return; }   // V133
   const lotesVista = vistaLotesActual === 'activos' ? activos : vendidos;
 
   if (!lotesVista.length) {
@@ -17292,6 +17346,7 @@ function confirmarDesprendimiento() {
   if (pedidoId && pedido) pedido.loteId = hijo.id;
 
   db.lotes.push(hijo);
+  p27StockDesdeEnfrascado(hijo, frascosFinales, fecha);   // V133
   madre.loteHijoIds = madre.loteHijoIds || [];
   madre.loteHijoIds.push(hijo.id);
   if (_renombra) { madre.codigoBase = _base; madre.letraIdx = _idx + 1; madre.codigo = _base + p27LetraDe(madre.letraIdx); }   // V122: lo que queda pasa a la letra siguiente
@@ -17403,6 +17458,7 @@ function confirmarEnfrascado() {
     fecha, hora: document.getElementById('ef-hora').value || horaActualHHMM(), fechaInicio: (lote.estados.enfrascado || {}).fechaInicio || null, horaInicio: (lote.estados.enfrascado || {}).horaInicio || null, frascos: frascosFinales, costoTotal: +costoTotalGrupo.toFixed(2),
     codigoVinetaMarca: vinMarcaNueva.codigoCompleto, confirmado: true,
   };
+  p27StockDesdeEnfrascado(lote, frascosFinales, fecha);   // V133
   if (lote.envaseCliente) lote.envaseCliente.estado = frascosFinales.some(f => f.esDelCliente) ? 'usado' : 'no-usable';
   const costoMaterialesConsumido = volumenTeoricoLote > 0 ? costoMaterialesTotal * (mlTotalAgregado / volumenTeoricoLote) : 0;
   lote.volumenNominalDisponible = Math.max(0, +(lote.volumenNominalDisponible - mlTotalAgregado).toFixed(2));
@@ -17439,6 +17495,7 @@ function abrirModalVentaDesdeLote(loteId) {
   document.getElementById('v-costo').value = '';
   document.getElementById('v-notas').value = '';
   document.getElementById('v-extras').value = '';
+  document.getElementById('v-regalo-motivo').value = 'cortesia'; document.getElementById('v-regalo-detalle').value = '';   // V133
   clearFoto('v-foto-preview', 'v-foto-data', '📷');
   // Si el pedido vinculado a este sub-lote (o al lote, si no está dividido) se marcó como
   // "Regalo / Uso propio" desde su origen, se pre-marca automáticamente aquí.
@@ -17483,6 +17540,7 @@ function onVinetasVentaManual() { ventaVinetasEditadoManual = true; onVentaChang
 // contamine con el cálculo automático de precio sugerido. El costo de producción se sigue
 // calculando normalmente (para conservar el historial de producción), solo el ingreso queda en $0.
 function onVentaEsRegaloToggle() {
+  p27RegaloUI();   // V133
   const esRegalo = document.getElementById('v-es-regalo').checked;
   const precioInput = document.getElementById('v-precio');
   if (esRegalo) {
@@ -17611,6 +17669,9 @@ function guardarVenta() {
     presentacion: categoriaLabel,
     nombreFrasco: frasco.nombre,
     esRegalo,
+    motivoRegalo: esRegalo ? ((document.getElementById('v-regalo-motivo') || {}).value || 'cortesia') : '',
+    detalleRegalo: esRegalo ? (((document.getElementById('v-regalo-detalle') || {}).value || '').trim()) : '',
+    stockId: null,
     incluyeCaja: !!caja,
     nombreCaja: caja ? caja.nombre : '',
     costoCaja: caja ? (caja.costoUnitario||0) : 0,
@@ -17634,6 +17695,8 @@ function guardarVenta() {
     foto: document.getElementById('v-foto-data').value || '',
   };
   db.ventas.push(venta);
+  p27PostVentaStock(venta, ventaLoteActual, frasco);   // V133
+  p27RegaloPuntosPostVenta(venta, clienteMadreVenta);
 
   // Descontar 1 unidad del frasco vendido dentro de este enfrascado. El lote pasa a
   // estadoActual='venta' cuando ya no queda ningún frasco restante por vender.
@@ -17775,7 +17838,7 @@ function renderVentas() {
     return `
     <tr>
       <td>${v.foto ? `<img src="${v.foto}" class="thumb" onclick="openLightbox('${v.foto}')">` : '—'}</td>
-      <td>${formatFecha(v.fecha)}</td>
+      <td>${formatFecha(v.fecha)}${v.devuelta ? `<div style="font-size:11px;color:#FFD60A;font-weight:600;">↩️ Devuelta el ${formatFecha(v.fechaDevolucion || v.fecha)}${v.devolucion ? ` · era $${Number(v.devolucion.precio || 0).toFixed(2)}` : ''}</div>` : `<div style="font-size:10px;opacity:0.7;">🛡️ Garantía hasta ${formatFecha(addDays(v.fecha, 15))}</div>`}</td>
       <td style="font-family:monospace;font-size:12px;opacity:0.7;">${v.loteCodigo||'—'}</td>
       <td>${v.cliente||'—'}${v.esRegalo ? ' 🎁' : ''}</td>
       <td><strong>${v.fragancia}</strong></td>
@@ -17890,6 +17953,7 @@ function poblarDatalistColoresCaja() {
 function resetArticuloExtraForm() {
   editandoArticuloExtraId = null;
   document.getElementById('ae-nombre').value = '';
+  document.getElementById('ae-descripcion').value = ''; document.getElementById('ae-activo').checked = true; document.getElementById('ae-vitrina').checked = true;   // V133
   document.getElementById('ae-tamano').value = '';
   document.getElementById('ae-color').value = '';
   document.getElementById('ae-cantidad').value = '';
@@ -17930,6 +17994,7 @@ function guardarArticuloExtra() {
   const precioVenta = parseFloat(document.getElementById('ae-precio-venta').value) || 0;
   const foto = document.getElementById('ae-foto-data').value;
   const nota = document.getElementById('ae-nota').value;
+  const aeDescripcion = (document.getElementById('ae-descripcion') || {}).value || '', aeActivo = document.getElementById('ae-activo') ? document.getElementById('ae-activo').checked : true, aeVitrina = document.getElementById('ae-vitrina') ? document.getElementById('ae-vitrina').checked : true;   // V133
   const fechaCompra = document.getElementById('ae-fecha-compra').value || hoyISO();
   const proveedor = resolverProveedor('ae-proveedor', 'ae-proveedor-nuevo');
   const costoLoteAe = parseFloat(document.getElementById('ae-costo-lote').value) || 0;
@@ -17948,11 +18013,13 @@ function guardarArticuloExtra() {
       if (foto) a.foto = foto;
       if (proveedor) a.proveedor = proveedor;
       a.nota = nota;
+      a.descripcion = aeDescripcion; a.activo = aeActivo; a.mostrarEnVitrina = aeVitrina;
     }
   } else {
     const nuevoAeId = Date.now(); refAe = nuevoAeId;
     db.articulosExtra.push({
       id: nuevoAeId,
+      descripcion: aeDescripcion, activo: aeActivo, mostrarEnVitrina: aeVitrina,
       nombre, tamano, color,
       stock: cantidad,
       costoUnitario: +costo.toFixed(2),
@@ -17977,6 +18044,7 @@ function editarArticuloExtra(id) {
   poblarSelectoresProveedor();
   poblarDatalistColoresArticuloExtra();
   document.getElementById('ae-nombre').value = a.nombre;
+  document.getElementById('ae-descripcion').value = a.descripcion || ''; document.getElementById('ae-activo').checked = a.activo !== false; document.getElementById('ae-vitrina').checked = a.mostrarEnVitrina !== false;   // V133
   document.getElementById('ae-tamano').value = a.tamano || '';
   document.getElementById('ae-color').value = a.color || '';
   document.getElementById('ae-cantidad').value = '';
@@ -19083,7 +19151,7 @@ async function p27ImportarCambiosEnvase() {
     const p = db.pedidos.find(x => String(x.id) === String(c.pedidoId));
     if (!p) { hechos.push(c.id); continue; }
     const antes = p.envasePropio ? 'envase propio' : (p.envaseNombre || 'sin envase');
-    if (c.envasePropio) { p.envaseId = null; p.envaseNombre = ''; p.envasePropio = true; }
+    if (c.envasePropio) { p.envaseId = null; p.envaseNombre = ''; p.envasePropio = true; if (c.propioCierre) { p.envasePropioCierre = c.propioCierre; p.tapa = c.propioCierre; } if (c.propioVolumen) { p.envasePropioVolumen = c.propioVolumen; p.presentacion = c.propioVolumen + 'ml'; } }   // V133
     else {
       const ev = (db.envases || []).find(e => String(e.id) === String(c.envaseId));
       if (!ev) { hechos.push(c.id); continue; }
@@ -19091,9 +19159,11 @@ async function p27ImportarCambiosEnvase() {
     }
     (db.lotes || []).forEach(l => (l.reservas || []).forEach(rv => { if (String(rv.pedidoId) === String(p.id)) rv.envaseId = p.envaseId; }));
     p.permitirCambioEnvase = false;   // el permiso se usa una sola vez
-    const despues = c.envasePropio ? 'envase propio' : p.envaseNombre;
-    p.nota = (p.nota ? p.nota + '\n' : '') + `Cambio de envase pedido por el cliente (${c.fecha || hoyISO()}): ${antes} → ${despues}. Precio sugerido con ese envase: $${(c.precioNuevo || 0).toFixed(2)} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)}).`;
-    lineas.push(`${p.codigo || 'Pedido'}: ${antes} → ${despues} · precio sugerido $${(c.precioNuevo || 0).toFixed(2)} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)})`);
+    p.precioPorConfirmar = !!c.precioPorConfirmar;   // V133
+    const despues = c.envasePropio ? ('envase propio' + (c.propioVolumen ? ` (${c.propioCierre || ''} ${c.propioVolumen} ml)` : '')) : p.envaseNombre;
+    const _pc = c.precioPorConfirmar ? 'PRECIO POR CONFIRMAR' : '$' + (c.precioNuevo || 0).toFixed(2);   // V133
+    p.nota = (p.nota ? p.nota + '\n' : '') + `Cambio de envase pedido por el cliente (${c.fecha || hoyISO()}): ${antes} → ${despues}. Precio sugerido con ese envase: ${_pc} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)}).`;
+    lineas.push(`${p.codigo || 'Pedido'}: ${antes} → ${despues} · precio sugerido ${_pc} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)})`);
     hechos.push(c.id);
   }
   if (lineas.length) p27RegistrarEspecial(`🔄 ${lineas.length} cambio(s) de envase pedido(s) por clientes en la Vitrina`, 'Pedidos');
@@ -19117,12 +19187,362 @@ function cancelarPedido(id) {
   const aviso = p.estado === 'Listo' ? '\n\n⚠️ Este pedido ya está en estado Listo (envasado): el producto quedará sin cliente.' : '';
   const motivo = prompt('¿Cancelar este pedido?\n\nQueda guardado como "Cancelado" (no se borra), se libera su envase apartado y su reserva en el lote.' + aviso + '\n\nSi quieres, escribe el motivo (opcional) y acepta:', '');
   if (motivo === null) return;
+  const _loteAntes = p.loteId;
   if (p.loteId) p27QuitarDeLote(p.id, p.loteId);
   p.loteId = null;
   p.estado = 'Cancelado'; p.canceladoEl = hoyISO(); p.motivoCancelacion = String(motivo).trim(); p.permitirCambioEnvase = false;
+  const _libres = p27LiberarStockPorPedido(p, _loteAntes);   // V133
   saveToDrive();
   renderAll();
+  if (_libres) alert(`Pedido cancelado. ${_libres === 1 ? 'La unidad vinculada quedó libre' : 'Las ' + _libres + ' unidades vinculadas quedaron libres'} en Perfumes en Stock.`);
 }
+// ═══════════════ V133: PERFUMES EN STOCK ═══════════════
+// db.perfumesStock = [{ id, loteId, catalogoId, esenciaNombre, disenador, volumen, cierre, envaseId, envaseNombre, fotoReal, precioVenta,
+//   costoProduccion (solo admin), fechaEnvasado, estado: libre|vinculado|vendido, clienteId, pedidoId, mostrarEnVitrina, notas }]
+function p27StockLista() { if (!Array.isArray(db.perfumesStock)) db.perfumesStock = []; return db.perfumesStock; }
+let stockFiltroEstado = 'libre', stockEditandoId = null, ventaStockActual = null, stockAccionId = null, stockAccionRegalo = false, stockVincularId = null;
+function p27EscHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function p27CatalogoIdDe(nombre, disenador) {
+  const n = String(nombre || '').trim().toLowerCase(), d = String(disenador || '').trim().toLowerCase(), cat = db.catalogoVitrina || [];
+  const e = cat.find(x => String(x.nombre || '').trim().toLowerCase() === n && (!d || String(x.disenador || '').trim().toLowerCase() === d)) || cat.find(x => String(x.nombre || '').trim().toLowerCase() === n);
+  return e ? e.id : null;
+}
+// Se llama al envasar un lote (normal o desprendido): crea una unidad de stock por cada frasco envasado.
+function p27StockDesdeEnfrascado(lote, frascos, fecha) {
+  const lista = p27StockLista();
+  const esc = (db.esencias || []).find(e => e.id === lote.esenciaId);
+  const dis = (esc && esc.disenador) || lote.disenador || '';
+  const pedido = lote.pedidoId ? (db.pedidos || []).find(p => p.id === lote.pedidoId) : null;
+  const clienteN = pedido ? (pedido.clienteNombre || '') : (lote.clienteNombre || '');
+  const enf = lote.estados && lote.estados.enfrascado;
+  const codigo = (enf && enf.codigoCompleto) || lote.codigo || '';
+  let creadas = 0;
+  (frascos || []).forEach((f, fi) => {
+    for (let i = 0; i < (f.cantidad || 0); i++) {
+      lista.push({ id: Date.now() + Math.random(), loteId: lote.id, enfrascadoCodigo: codigo, frascoIdx: fi, frascoNombre: f.nombre || '',
+        catalogoId: p27CatalogoIdDe(lote.esenciaNombre, dis), esenciaNombre: lote.esenciaNombre || '', disenador: dis,
+        volumen: mlDeCategoria(f.categoria) || null, cierre: cierreDeCategoria(f.categoria) === 'sellado' ? 'Sellado' : 'Rosca',
+        envaseId: f.envaseId != null ? f.envaseId : null, envaseNombre: f.nombre || '', fotoReal: '',
+        precioVenta: pedido && pedido.precioVenta ? pedido.precioVenta : 0, costoProduccion: +(f.costoTotalUnit || 0).toFixed(2), fechaEnvasado: fecha || hoyISO(),
+        estado: (pedido || clienteN) ? 'vinculado' : 'libre', clienteId: pedido ? pedido.clienteId : null, clienteNombre: clienteN, pedidoId: pedido ? pedido.id : null,
+        mostrarEnVitrina: true, notas: '' });
+      creadas++;
+    }
+  });
+  return creadas;
+}
+// Una sola vez (V133): los lotes ya envasados con frascos sin vender pasan a Perfumes en Stock (una unidad por frasco restante).
+function p27StockMigrarExistentes() {
+  if (db.stockMigradoV133) return;
+  db.stockMigradoV133 = true;
+  (db.lotes || []).forEach(l => {
+    const enf = l.estados && l.estados.enfrascado;
+    if (!enf || !enf.confirmado || !Array.isArray(enf.frascos)) return;
+    if (p27StockLista().some(u => u.loteId === l.id)) return;
+    const fr = enf.frascos.map(f => ({ ...f, cantidad: Math.max(0, f.restante || 0) }));
+    if (fr.some(f => f.cantidad > 0)) p27StockDesdeEnfrascado(l, fr, enf.fecha || hoyISO());
+  });
+}
+// Al registrar una venta o regalo desde el lote: la unidad de stock correspondiente pasa a "vendido" (sin descontar nada otra vez).
+function p27PostVentaStock(venta, lote, frasco) {
+  const lista = p27StockLista(); let u = null;
+  if (ventaStockActual != null) u = lista.find(x => x.id === ventaStockActual && x.loteId === lote.id && x.estado !== 'vendido');
+  if (!u) {
+    const cod = (ventaEnfrascadoActual && ventaEnfrascadoActual.codigoCompleto) || lote.codigo || '';
+    const cands = lista.filter(x => x.loteId === lote.id && x.estado !== 'vendido' && x.frascoNombre === (frasco.nombre || '') && (!x.enfrascadoCodigo || x.enfrascadoCodigo === cod));
+    u = cands.find(x => x.estado === 'vinculado' && venta.clienteId && x.clienteId === venta.clienteId) || cands.find(x => x.estado === 'libre') || cands[0] || null;
+  }
+  ventaStockActual = null;
+  if (!u) return;
+  u.estado = 'vendido'; u.ventaId = venta.id; u.fechaVenta = venta.fecha; venta.stockId = u.id;
+  if (!u.clienteId && venta.clienteId) { u.clienteId = venta.clienteId; u.clienteNombre = venta.cliente; }
+}
+// Si se cancela un pedido, sus unidades vinculadas vuelven a "libre".
+function p27LiberarStockPorPedido(p, loteAntes) {
+  let n = 0;
+  p27StockLista().forEach(u => {
+    if (u.estado === 'vinculado' && (String(u.pedidoId) === String(p.id) || (loteAntes && u.loteId === loteAntes && u.pedidoId == null && u.clienteNombre && u.clienteNombre === p.clienteNombre))) {
+      u.estado = 'libre'; u.clienteId = null; u.clienteNombre = ''; u.pedidoId = null; n++;
+    }
+  });
+  return n;
+}
+// Importación de una solicitud de la Vitrina: campos nuevos (stock, precio por confirmar, términos, extras con detalle).
+function p27PostImportSolicitud(s, ped) {
+  if (!ped) return;
+  const notas = [];
+  if (s.precioPorConfirmar) { ped.precioPorConfirmar = true; notas.push('💲 PRECIO POR CONFIRMAR (envase de tamaño personalizado).'); }
+  if (s.terminos && (s.terminos.version || s.terminos.fecha)) {
+    ped.terminos = { version: s.terminos.version || '', fecha: s.terminos.fecha || '' };
+    if (s.terminos.fecha) notas.push('Aceptó los términos el ' + formatFecha(String(s.terminos.fecha).slice(0, 10)) + '.');
+  }
+  if (Array.isArray(s.extrasDetalle) && s.extrasDetalle.length) {
+    ped.extrasDetalle = s.extrasDetalle.map(x => ({ id: x.id, nombre: x.nombre, precio: x.precio }));
+    notas.push('Extras: ' + ped.extrasDetalle.map(x => `${x.nombre}${x.precio ? ' ($' + Number(x.precio).toFixed(2) + ')' : ''}`).join(', ') + '.');
+  }
+  if (s.stockId != null && s.stockId !== '') {
+    const u = p27StockLista().find(x => String(x.id) === String(s.stockId));
+    if (u && u.estado === 'libre') {
+      u.estado = 'vinculado'; u.pedidoId = ped.id; u.clienteId = ped.clienteId; u.clienteNombre = ped.clienteNombre || '';
+      ped.stockId = u.id; ped.listoParaEntrega = true; ped.loteId = null;
+      notas.push('⚡ PERFUME LISTO PARA ENTREGA: unidad de Perfumes en Stock, ya vinculada. No descontar inventario ni crear lote.');
+    } else {
+      ped.stockId = s.stockId;
+      notas.push('⚠️ La unidad de stock que apartó el cliente ya no está libre. Revisa Perfumes en Stock antes de confirmar.');
+    }
+  }
+  if (notas.length) ped.nota = (ped.nota ? ped.nota + '\n' : '') + notas.join(' ');
+}
+function p27StockFiltro(k) { stockFiltroEstado = k; renderPerfumesStock(); }
+function renderPerfumesStock() {
+  const el = document.getElementById('lista-lotes'); if (!el) return;
+  const lista = p27StockLista(), est = stockFiltroEstado;
+  const cuenta = k => lista.filter(u => u.estado === k).length;
+  const ver = lista.filter(u => est === 'todos' || u.estado === est).sort((a, b) => String(b.fechaEnvasado || '').localeCompare(String(a.fechaEnvasado || '')));
+  const rot = { libre: '🟢 Libres', vinculado: '🔗 Vinculados', vendido: '✅ Vendidos' };
+  const filtro = ['libre', 'vinculado', 'vendido', 'todos'].map(k => `<button class="btn ${est === k ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="p27StockFiltro('${k}')">${k === 'todos' ? 'Todos (' + lista.length + ')' : rot[k] + ' (' + cuenta(k) + ')'}</button>`).join('');
+  const tarjeta = u => {
+    const loteBadge = u.enfrascadoCodigo ? `<div style="font-size:11px;opacity:0.6;">Lote ${p27EscHtml(u.enfrascadoCodigo)} · envasado ${u.fechaEnvasado ? formatFecha(u.fechaEnvasado) : '—'}</div>` : (u.fechaEnvasado ? `<div style="font-size:11px;opacity:0.6;">Envasado ${formatFecha(u.fechaEnvasado)}</div>` : '');
+    const estTxt = u.estado === 'libre' ? '🟢 Libre' : (u.estado === 'vinculado' ? '🔗 Vinculado' + (u.clienteNombre ? ' a ' + p27EscHtml(u.clienteNombre) : '') : '✅ Vendido' + (u.fechaVenta ? ' el ' + formatFecha(u.fechaVenta) : ''));
+    let btns = '';
+    if (u.estado === 'libre') btns = `<button class="btn btn-primary btn-sm" onclick="p27StockVender(${u.id})">💰 Vender</button><button class="btn btn-outline btn-sm" onclick="p27StockRegalar(${u.id})">🎁 Regalar</button><button class="btn btn-outline btn-sm" onclick="p27StockAbrirVincular(${u.id})">🔗 Vincular</button><button class="btn btn-outline btn-sm" onclick="p27StockToggleVitrina(${u.id})">${u.mostrarEnVitrina === false ? '👁️ Mostrar en Vitrina' : '🙈 Ocultar de la Vitrina'}</button><button class="btn btn-outline btn-sm" onclick="p27StockAbrir(${u.id})">✏️ Editar</button>${u.loteId ? '' : `<button class="btn btn-danger btn-sm" onclick="p27StockEliminar(${u.id})">🗑️</button>`}`;
+    else if (u.estado === 'vinculado') btns = `<button class="btn btn-primary btn-sm" onclick="p27StockVender(${u.id})">💰 Vender</button><button class="btn btn-outline btn-sm" onclick="p27StockRegalar(${u.id})">🎁 Regalar</button><button class="btn btn-outline btn-sm" onclick="p27StockLiberar(${u.id})">↩️ Liberar</button><button class="btn btn-outline btn-sm" onclick="p27StockAbrir(${u.id})">✏️ Editar</button>`;
+    else btns = `<button class="btn btn-outline btn-sm" onclick="p27StockDevolver(${u.id})">↩️ Devolver a stock</button>`;
+    return `<div class="card" style="${u.estado === 'vendido' ? 'opacity:0.7;' : ''}">
+      <div style="display:flex;gap:12px;">
+        ${u.fotoReal ? `<img src="${u.fotoReal}" class="thumb" style="height:76px;width:auto;max-width:64px;object-fit:contain;background:#fff;border-radius:8px;flex-shrink:0;" onclick="openLightbox('${u.fotoReal}')">` : `<div style="width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,0.15);border-radius:8px;">🧴</div>`}
+        <div style="flex:1;min-width:0;">
+          <div class="card-title" style="font-size:15px;">${p27EscHtml(u.esenciaNombre)}</div>
+          <div style="font-size:12px;opacity:0.6;">${p27EscHtml(u.disenador || '—')}</div>
+          <div style="font-size:12px;margin-top:4px;">${u.volumen || '?'} ml · ${p27EscHtml(u.cierre || '')} · ${p27EscHtml(u.envaseNombre || 'sin envase')}</div>
+          <div style="font-size:12px;margin-top:2px;">Precio $${(u.precioVenta || 0).toFixed(2)} <span style="opacity:0.55;">· costo $${(u.costoProduccion || 0).toFixed(2)}</span></div>
+          <div style="font-size:12px;margin-top:2px;">${estTxt}${u.estado !== 'vendido' ? (u.mostrarEnVitrina === false ? ' · 🙈 oculto en Vitrina' : ' · 👁️ visible en Vitrina') : ''}</div>
+          ${loteBadge}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">${btns}</div>
+    </div>`;
+  };
+  el.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">${filtro}<button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="p27StockAbrir(null)">+ Perfume envasado</button></div>
+    <div style="font-size:12px;opacity:0.7;margin-bottom:12px;">Solo los perfumes 🟢 libres con "Mostrar en Vitrina" activo se ofrecen a los clientes. Vender o regalar desde aquí no vuelve a descontar materia prima.</div>
+    ${ver.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;">${ver.map(tarjeta).join('')}</div>` : '<div class="card" style="text-align:center;opacity:0.7;">No hay perfumes en esta vista. Se agregan solos al envasar un lote, o con "+ Perfume envasado".</div>'}`;
+}
+// ---- Alta / edición manual ----
+function p27StockAbrir(id) {
+  stockEditandoId = id; const u = id != null ? p27StockLista().find(x => x.id === id) : null;
+  const nombres = [...new Set([...(db.catalogoVitrina || []).map(e => e.nombre), ...(db.esencias || []).map(e => e.nombre)].filter(Boolean))].sort();
+  document.getElementById('lista-st-esencias').innerHTML = nombres.map(n => `<option value="${p27EscHtml(n)}">`).join('');
+  const envs = [...new Set((db.envases || []).map(e => e.nombre).filter(Boolean))].sort();
+  document.getElementById('st-envase').innerHTML = '<option value="">— sin envase del catálogo —</option>' + envs.map(n => `<option value="${p27EscHtml(n)}">${p27EscHtml(n)}</option>`).join('');
+  const otras = p27StockLista().filter(x => x.id !== id);
+  document.getElementById('st-usar').innerHTML = '<option value="">— elegir una unidad existente —</option>' + otras.map(x => `<option value="${x.id}">${p27EscHtml(x.esenciaNombre)} · ${x.volumen || '?'} ml · ${p27EscHtml(x.cierre || '')} · ${p27EscHtml(x.envaseNombre || '')}</option>`).join('');
+  document.getElementById('st-usar-wrap').style.display = id == null && otras.length ? 'block' : 'none';
+  document.getElementById('st-titulo').textContent = u ? '✏️ Editar perfume en stock' : '📦 Perfume envasado nuevo';
+  document.getElementById('st-esencia').value = u ? u.esenciaNombre : ''; document.getElementById('st-disenador').value = u ? (u.disenador || '') : '';
+  document.getElementById('st-volumen').value = u ? (u.volumen || '') : ''; document.getElementById('st-cierre').value = u ? (u.cierre || 'Rosca') : 'Rosca';
+  document.getElementById('st-envase').value = u ? (u.envaseNombre || '') : '';
+  document.getElementById('st-precio').value = u ? (u.precioVenta || '') : ''; document.getElementById('st-costo').value = u ? (u.costoProduccion || '') : '';
+  document.getElementById('st-fecha').value = u ? (u.fechaEnvasado || hoyISO()) : hoyISO();
+  document.getElementById('st-vitrina').checked = u ? u.mostrarEnVitrina !== false : true; document.getElementById('st-notas').value = u ? (u.notas || '') : '';
+  document.getElementById('st-foto-data').value = u ? (u.fotoReal || '') : '';
+  const pv = document.getElementById('st-foto-preview'); pv.innerHTML = u && u.fotoReal ? `<img src="${u.fotoReal}" style="max-width:100%;max-height:100%;">` : '📷'; const _cl = document.getElementById('st-foto-clear'); if (_cl) _cl.style.display = u && u.fotoReal ? '' : 'none';
+  openModal('modal-stock');
+}
+function p27StockCopiar() {
+  const id = parseFloat(document.getElementById('st-usar').value); const u = p27StockLista().find(x => x.id === id); if (!u) return;
+  document.getElementById('st-esencia').value = u.esenciaNombre; document.getElementById('st-disenador').value = u.disenador || '';
+  document.getElementById('st-volumen').value = u.volumen || ''; document.getElementById('st-cierre').value = u.cierre || 'Rosca';
+  document.getElementById('st-envase').value = u.envaseNombre || ''; document.getElementById('st-precio').value = u.precioVenta || '';
+  document.getElementById('st-foto-data').value = u.fotoReal || '';
+  document.getElementById('st-foto-preview').innerHTML = u.fotoReal ? `<img src="${u.fotoReal}" style="max-width:100%;max-height:100%;">` : '📷';
+}
+function p27StockGuardar() {
+  const esencia = document.getElementById('st-esencia').value.trim(); if (!esencia) { alert('Escribe el nombre de la esencia.'); return; }
+  const volumen = parseInt(document.getElementById('st-volumen').value); if (!volumen || volumen < 1) { alert('Escribe el volumen en ml (por ejemplo 50 o 100).'); return; }
+  const dis = document.getElementById('st-disenador').value.trim(), envNombre = document.getElementById('st-envase').value;
+  const ev = envNombre ? (db.envases || []).find(e => e.nombre === envNombre) : null;
+  const datos = { esenciaNombre: esencia, disenador: dis, catalogoId: p27CatalogoIdDe(esencia, dis), volumen, cierre: document.getElementById('st-cierre').value,
+    envaseId: ev ? ev.id : null, envaseNombre: envNombre, precioVenta: parseFloat(document.getElementById('st-precio').value) || 0,
+    costoProduccion: parseFloat(document.getElementById('st-costo').value) || 0, fechaEnvasado: document.getElementById('st-fecha').value || hoyISO(),
+    fotoReal: document.getElementById('st-foto-data').value || '', mostrarEnVitrina: document.getElementById('st-vitrina').checked, notas: document.getElementById('st-notas').value };
+  if (stockEditandoId != null) { const u = p27StockLista().find(x => x.id === stockEditandoId); if (u) Object.assign(u, datos); }
+  else p27StockLista().push({ id: Date.now() + Math.random(), loteId: null, enfrascadoCodigo: '', estado: 'libre', clienteId: null, clienteNombre: '', pedidoId: null, ...datos });
+  closeModal('modal-stock'); saveToDrive(); renderLotes();
+}
+function p27StockEliminar(id) {
+  const u = p27StockLista().find(x => x.id === id); if (!u || u.loteId) return;
+  if (!confirm('¿Eliminar esta unidad de Perfumes en Stock? Solo úsalo si la registraste por error.')) return;
+  db.perfumesStock = p27StockLista().filter(x => x.id !== id); saveToDrive(); renderLotes();
+}
+function p27StockToggleVitrina(id) { const u = p27StockLista().find(x => x.id === id); if (!u) return; u.mostrarEnVitrina = u.mostrarEnVitrina === false; saveToDrive(); renderLotes(); }
+// ---- Vender / regalar ----
+function p27StockRutaLote(u) {
+  const lote = u.loteId ? (db.lotes || []).find(l => l.id === u.loteId) : null;
+  const enf = lote && lote.estados && lote.estados.enfrascado;
+  const fi = enf && enf.confirmado ? (enf.frascos || []).findIndex(f => (f.nombre || '') === u.frascoNombre && f.restante > 0) : -1;
+  return lote && fi >= 0 ? { lote, fi } : null;
+}
+function p27StockAbrirVentaLote(u, ruta, regalo) {
+  ventaStockActual = u.id; abrirModalVentaDesdeLote(ruta.lote.id);
+  const sel = document.getElementById('v-frasco-select'); if (sel) { sel.value = String(ruta.fi); sel.dispatchEvent(new Event('change')); }
+  if (u.clienteNombre) document.getElementById('v-cliente').value = u.clienteNombre;
+  if (regalo) { document.getElementById('v-es-regalo').checked = true; onVentaEsRegaloToggle(); }
+}
+function p27StockVender(id) {
+  const u = p27StockLista().find(x => x.id === id); if (!u) return;
+  const ruta = p27StockRutaLote(u); if (ruta) { p27StockAbrirVentaLote(u, ruta, false); return; }
+  p27StockAbrirManual(u, false);
+}
+function p27StockRegalar(id) {
+  const u = p27StockLista().find(x => x.id === id); if (!u) return;
+  const ruta = p27StockRutaLote(u); if (ruta) { p27StockAbrirVentaLote(u, ruta, true); return; }
+  p27StockAbrirManual(u, true);
+}
+function p27StockAbrirManual(u, regalo) {
+  stockAccionId = u.id; stockAccionRegalo = regalo;
+  document.getElementById('sv-titulo').textContent = (regalo ? '🎁 Regalar — ' : '💰 Registrar venta — ') + u.esenciaNombre;
+  document.getElementById('sv-lista-clientes').innerHTML = (db.clientes || []).map(c => `<option value="${p27EscHtml(c.nombre)}">`).join('');
+  document.getElementById('sv-cliente').value = u.clienteNombre || ''; document.getElementById('sv-fecha').value = hoyISO();
+  document.getElementById('sv-precio').value = u.precioVenta || '';
+  document.getElementById('sv-precio-box').style.display = regalo ? 'none' : 'block'; document.getElementById('sv-regalo-box').style.display = regalo ? 'block' : 'none';
+  document.getElementById('sv-motivo').value = 'cortesia'; document.getElementById('sv-detalle').value = '';
+  p27StockMotivoCambio(); openModal('modal-stock-venta');
+}
+function p27StockMotivoCambio() {
+  const wrap = document.getElementById('sv-premio-wrap'), sel = document.getElementById('sv-premio');
+  if (!stockAccionRegalo || document.getElementById('sv-motivo').value !== 'puntos') { wrap.style.display = 'none'; return; }
+  const n = document.getElementById('sv-cliente').value.trim().toLowerCase();
+  const c = (db.clientes || []).find(x => String(x.nombre || '').trim().toLowerCase() === n);
+  const pend = c ? p27PremiosPendientes(c) : [];
+  sel.innerHTML = pend.length ? pend.map(h => `<option value="${h.ciclo}:${h.umbral}">${LEALTAD_PREMIOS[h.umbral]} (ciclo #${h.ciclo})</option>`).join('') : '<option value="">(este cliente no tiene premios pendientes)</option>';
+  wrap.style.display = 'block';
+}
+function p27StockGuardarManual() {
+  const u = p27StockLista().find(x => x.id === stockAccionId); if (!u) return;
+  const nombre = document.getElementById('sv-cliente').value.trim(); if (!nombre) { alert('Escribe el nombre del cliente.'); return; }
+  const fecha = document.getElementById('sv-fecha').value || hoyISO(), regalo = stockAccionRegalo;
+  const cliente = buscarOCrearCliente(nombre);
+  const precio = regalo ? 0 : (parseFloat(document.getElementById('sv-precio').value) || 0), costo = u.costoProduccion || 0;
+  const gananciaNeta = precio - costo, fondo = +(gananciaNeta * finPct()).toFixed(2);
+  const venta = { id: Date.now(), loteId: null, loteCodigo: u.enfrascadoCodigo || '', fecha, hora: new Date().toTimeString().slice(0, 5), envaseId: u.envaseId != null ? u.envaseId : null,
+    fragancia: u.esenciaNombre, cliente: nombre, clienteId: cliente ? cliente.id : null, presentacion: `${u.volumen || ''}ml ${u.cierre || ''}`.trim(), nombreFrasco: u.envaseNombre || '',
+    esRegalo: regalo, motivoRegalo: regalo ? document.getElementById('sv-motivo').value : '', detalleRegalo: regalo ? document.getElementById('sv-detalle').value.trim() : '', stockId: u.id,
+    incluyeCaja: false, nombreCaja: '', costoCaja: 0, numVinetas: 0, numVinetasMarca: 0, numVinetasEsencia: 0, numVinetasQr: 0, numVinetasLote: 0, costoVinetas: 0,
+    aditivosModificadores: [], extras: '', cantidad: 1, precio, costo, gananciaNeta: +gananciaNeta.toFixed(2), fondoReinversion: fondo, gananciaLibre: +(gananciaNeta - fondo).toFixed(2),
+    margen: precio > 0 ? ((precio - costo) / precio * 100).toFixed(1) : '0.0', total: precio, notas: 'Desde Perfumes en Stock', foto: u.fotoReal || '' };
+  db.ventas.push(venta);
+  u.estado = 'vendido'; u.ventaId = venta.id; u.fechaVenta = fecha; u.clienteId = venta.clienteId; u.clienteNombre = nombre;
+  if (regalo && venta.motivoRegalo === 'puntos' && cliente) {
+    const [ciclo, umbral] = (document.getElementById('sv-premio').value || '').split(':').map(Number);
+    if (ciclo && umbral) { cliente.lealtadEntregados = cliente.lealtadEntregados || []; if (!cliente.lealtadEntregados.some(e => e.ciclo === ciclo && e.umbral === umbral)) cliente.lealtadEntregados.push({ ciclo, umbral, fecha, ventaId: venta.id }); }
+  }
+  closeModal('modal-stock-venta'); saveToDrive(); renderAll();
+}
+// ---- Vincular a mano / liberar / devolver ----
+function p27StockAbrirVincular(id) {
+  stockVincularId = id;
+  document.getElementById('sk-cliente').innerHTML = '<option value="">— elegir cliente —</option>' + (db.clientes || []).slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))).map(c => `<option value="${c.id}">${p27EscHtml(c.nombre)}</option>`).join('');
+  p27StockVincularCliente(); openModal('modal-stock-vincular');
+}
+function p27StockVincularCliente() {
+  const cid = parseFloat(document.getElementById('sk-cliente').value);
+  const peds = (db.pedidos || []).filter(p => p.clienteId === cid && p.estado !== 'Entregado' && p.estado !== 'Cancelado');
+  document.getElementById('sk-pedido').innerHTML = '<option value="">— sin pedido —</option>' + peds.map(p => `<option value="${p.id}">${p27EscHtml(p.codigo || 'Pedido')} · ${p27EscHtml(p.esenciaNombre || '')}</option>`).join('');
+}
+function p27StockGuardarVincular() {
+  const u = p27StockLista().find(x => x.id === stockVincularId); const cid = parseFloat(document.getElementById('sk-cliente').value);
+  const c = (db.clientes || []).find(x => x.id === cid); if (!u || !c) { alert('Elige un cliente.'); return; }
+  const pid = parseFloat(document.getElementById('sk-pedido').value) || null, ped = pid ? (db.pedidos || []).find(p => p.id === pid) : null;
+  u.estado = 'vinculado'; u.clienteId = c.id; u.clienteNombre = c.nombre; u.pedidoId = pid; if (ped) ped.stockId = u.id;
+  closeModal('modal-stock-vincular'); saveToDrive(); renderLotes();
+}
+function p27StockLiberar(id) {
+  const u = p27StockLista().find(x => x.id === id); if (!u) return;
+  if (!confirm('¿Liberar esta unidad? Vuelve a "libre" y se ofrece de nuevo en la Vitrina (si no está oculta).')) return;
+  (db.pedidos || []).forEach(p => { if (String(p.stockId) === String(u.id)) p.stockId = null; });
+  u.estado = 'libre'; u.clienteId = null; u.clienteNombre = ''; u.pedidoId = null; saveToDrive(); renderLotes();
+}
+function p27StockDevolver(id) {
+  const u = p27StockLista().find(x => x.id === id); if (!u) return;
+  if (!confirm('¿Devolver este perfume a stock como perfume terminado (en óptimas condiciones)?\n\nSe crea una unidad nueva "libre". No se devuelve materia prima.')) return;
+  const venta = u.ventaId != null ? (db.ventas || []).find(v => v.id === u.ventaId) : null;
+  let dineroDevuelto = false;
+  if (venta && !venta.esRegalo && (venta.precio || 0) > 0 && !venta.devuelta) {
+    dineroDevuelto = confirm(`¿Le devolviste el dinero al cliente ($${Number(venta.precio).toFixed(2)})?\n\nAceptar = SÍ: la venta se marca como Devuelta y deja de contar en ganancias, fondo de reinversión y puntos.\nCancelar = NO (por ejemplo, un cambio por otro perfume): la venta sigue contando igual.`);
+  }
+  if (dineroDevuelto) {
+    // V134: se guardan los valores originales y la venta queda en $0 (así admin y Code.gs, que leen el mismo archivo, la excluyen igual).
+    venta.devuelta = true; venta.fechaDevolucion = hoyISO();
+    venta.devolucion = { precio: venta.precio, total: venta.total, costo: venta.costo, gananciaNeta: venta.gananciaNeta, fondoReinversion: venta.fondoReinversion, gananciaLibre: venta.gananciaLibre, margen: venta.margen };
+    venta.precio = 0; venta.total = 0; venta.costo = 0; venta.gananciaNeta = 0; venta.fondoReinversion = 0; venta.gananciaLibre = 0; venta.margen = '0.0';
+  }
+  p27StockLista().push({ ...u, id: Date.now() + Math.random(), loteId: null, estado: 'libre', clienteId: null, clienteNombre: '', pedidoId: null, ventaId: null, fechaVenta: null, mostrarEnVitrina: true, notas: ('Devuelto a stock' + (u.fechaVenta ? ' (vendido el ' + u.fechaVenta + ')' : '') + (u.notas ? '. ' + u.notas : '')) });
+  saveToDrive(); renderAll();
+  alert(dineroDevuelto ? 'Listo: la unidad quedó libre en Perfumes en Stock y la venta quedó marcada como Devuelta (ya no cuenta en ganancias, fondo ni puntos).' : 'Listo: la unidad quedó libre en Perfumes en Stock. La venta original se conserva y sigue contando.');
+}
+// ═══════════════ V133: REGALOS (motivo, detalle, premio por puntos) ═══════════════
+function p27PremiosPendientes(c) { const est = calcularLealtadCliente(c.id), ent = c.lealtadEntregados || []; return est.historial.filter(h => !ent.some(e => e.ciclo === h.ciclo && e.umbral === h.umbral)); }
+function p27RegaloUI() {
+  const chk = document.getElementById('v-es-regalo'), w = document.getElementById('v-regalo-extra'); if (!chk || !w) return;
+  w.style.display = chk.checked ? 'block' : 'none'; if (chk.checked) p27RegaloMotivoCambio();
+}
+function p27RegaloMotivoCambio() {
+  const mot = document.getElementById('v-regalo-motivo').value, wrap = document.getElementById('v-regalo-premio-wrap'), sel = document.getElementById('v-regalo-premio');
+  if (mot !== 'puntos') { wrap.style.display = 'none'; return; }
+  const n = document.getElementById('v-cliente').value.trim().toLowerCase();
+  const c = (db.clientes || []).find(x => String(x.nombre || '').trim().toLowerCase() === n), pend = c ? p27PremiosPendientes(c) : [];
+  sel.innerHTML = pend.length ? pend.map(h => `<option value="${h.ciclo}:${h.umbral}">${LEALTAD_PREMIOS[h.umbral]} (ciclo #${h.ciclo})</option>`).join('') : '<option value="">(este cliente no tiene premios pendientes)</option>';
+  wrap.style.display = 'block';
+}
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'v-cliente') { const w = document.getElementById('v-regalo-extra'); if (w && w.style.display !== 'none') p27RegaloMotivoCambio(); } });
+function p27RegaloPuntosPostVenta(venta, cliente) {
+  if (!venta.esRegalo || venta.motivoRegalo !== 'puntos' || !cliente) return;
+  const [ciclo, umbral] = ((document.getElementById('v-regalo-premio') || {}).value || '').split(':').map(Number); if (!ciclo || !umbral) return;
+  cliente.lealtadEntregados = cliente.lealtadEntregados || [];
+  if (!cliente.lealtadEntregados.some(e => e.ciclo === ciclo && e.umbral === umbral)) cliente.lealtadEntregados.push({ ciclo, umbral, fecha: venta.fecha, ventaId: venta.id });
+}
+// ═══════════════ V133: PUNTOS — ajustes e historial ═══════════════
+function p27EntradaPuntosCliente(clienteId) {
+  const c = (db.clientes || []).find(x => x.id === clienteId) || {};
+  const vs = (db.ventas || []).filter(v => v.clienteId === clienteId && v.fecha);
+  return {
+    compras: vs.filter(v => !v.esRegalo && (v.precio || 0) > 0).map(v => ({ id: v.id, fecha: v.fecha, monto: v.precio, descripcion: 'Compra — ' + (v.fragancia || 'Perfume') })),
+    regalos: vs.filter(v => v.esRegalo).map(v => ({ fecha: v.fecha, descripcion: 'Regalo — ' + (v.fragancia || 'Perfume') })),
+    ajustes: (c.ajustesPuntos || []).filter(a => a.fecha).map(a => ({ id: a.id, fecha: a.fecha, puntos: Math.round(a.puntos || 0), descripcion: (a.motivo || 'Ajuste') + (a.detalle ? ' — ' + a.detalle : '') })),
+    entregas: (c.lealtadEntregados || []).filter(e => e.fecha).map(e => ({ ciclo: e.ciclo, umbral: e.umbral, fecha: e.fecha }))
+  };
+}
+function calcularLealtadCliente(clienteId) { return puntosPorTramos(p27EntradaPuntosCliente(clienteId), hoyISO()); }
+let ajusteClienteId = null;
+function abrirAjustePuntos(cid) {
+  ajusteClienteId = cid; const c = (db.clientes || []).find(x => x.id === cid); if (!c) return;
+  ['ap-puntos', 'ap-motivo', 'ap-detalle', 'ap-nota'].forEach(i => { document.getElementById(i).value = ''; });
+  document.getElementById('ap-fecha').value = hoyISO(); document.getElementById('ap-titulo').textContent = '➕ Ajuste de puntos — ' + c.nombre;
+  openModal('modal-ajuste-puntos');
+}
+function guardarAjustePuntos() {
+  const c = (db.clientes || []).find(x => x.id === ajusteClienteId); if (!c) return;
+  const fecha = document.getElementById('ap-fecha').value, raw = document.getElementById('ap-puntos').value.trim(), puntos = Number(raw);
+  const motivo = document.getElementById('ap-motivo').value.trim(), detalle = document.getElementById('ap-detalle').value.trim(), nota = document.getElementById('ap-nota').value.trim();
+  if (!fecha) { alert('Elige la fecha del ajuste: de ella depende cuándo vencen los puntos.'); return; }
+  if (!raw || !Number.isInteger(puntos) || puntos === 0) { alert('Escribe los puntos como número entero distinto de 0: positivo para sumar, negativo para quitar (ej. 40 o -30).'); return; }
+  if (!motivo) { alert('El motivo es obligatorio: el cliente lo ve en su historial.'); return; }
+  if (fecha < sumarAniosISO_(hoyISO(), -2) && !confirm('Esta fecha es de hace más de 2 años: esos puntos ya estarían vencidos. ¿Guardar de todos modos?')) return;
+  if (Math.abs(puntos) >= 150 && !confirm(`Es un ajuste grande (${puntos > 0 ? '+' : ''}${puntos} puntos). ¿Confirmas?`)) return;
+  c.ajustesPuntos = c.ajustesPuntos || [];
+  c.ajustesPuntos.push({ id: 'aj' + Date.now(), fecha, puntos, motivo, detalle, nota });
+  closeModal('modal-ajuste-puntos'); saveToDrive(); abrirPerfilCliente(c.id); renderDashLealtadAviso();
+}
+function p27ToggleHistorialPuntos() { const el = document.getElementById('cli-hist-puntos'); if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+function p27HistorialPuntosHtml(est, c) {
+  const nombres = { compra: 'Compra', ajuste: 'Ajuste', vencimiento: 'Vencimiento', regalo: 'Regalo', entrega: 'Premio entregado', premio: 'Premio ganado' };
+  const mv = (est.movimientos || []).slice().reverse();
+  const filas = mv.length ? mv.map(m => `<tr style="border-bottom:1px solid var(--border-soft);"><td style="padding:4px 6px;white-space:nowrap;">${formatFecha(m.fecha)}</td><td style="padding:4px 6px;">${nombres[m.tipo] || p27EscHtml(m.tipo)}</td><td style="padding:4px 6px;">${p27EscHtml(m.descripcion || '')}</td><td style="padding:4px 6px;text-align:right;color:${m.puntos > 0 ? '#4ADE80' : (m.puntos < 0 ? '#FF2D2D' : 'inherit')};">${m.puntos > 0 ? '+' : ''}${m.puntos}</td><td style="padding:4px 6px;text-align:right;">${m.saldo}</td></tr>`).join('') : '<tr><td colspan="5" style="padding:8px;opacity:0.6;">Aún no hay movimientos.</td></tr>';
+  const venc = (est.vencimientos || []).map(v => `${v.puntos} pts vencen el ${formatFecha(v.vence)}`).join(' · ');
+  const ajs = (c && c.ajustesPuntos || []).filter(a => a.nota).length ? '<div style="font-size:11px;opacity:0.6;margin-top:6px;">Los ajustes nunca se borran: un error se corrige con otro ajuste inverso. Las notas internas no las ve el cliente.</div>' : '<div style="font-size:11px;opacity:0.6;margin-top:6px;">Los ajustes nunca se borran: un error se corrige con otro ajuste inverso.</div>';
+  return `<div style="overflow-x:auto;"><table style="width:100%;font-size:12px;border-collapse:collapse;"><thead><tr style="text-align:left;opacity:0.7;"><th style="padding:4px 6px;">Fecha</th><th style="padding:4px 6px;">Tipo</th><th style="padding:4px 6px;">Descripción</th><th style="padding:4px 6px;text-align:right;">Puntos</th><th style="padding:4px 6px;text-align:right;">Saldo</th></tr></thead><tbody>${filas}</tbody></table></div>${venc ? `<div style="font-size:11px;margin-top:6px;opacity:0.8;">⏳ ${venc}</div>` : ''}${ajs}`;
+}
+function p27SplitOcasiones(x) { const s = String(x || ''), sep = /[;\n]/.test(s) ? /[;\n]/ : ','; return s.split(sep).map(t => t.trim()).filter(Boolean); }
 </script>
 
 <div id="p27-sesion-banner">
@@ -19133,6 +19553,92 @@ function cancelarPedido(id) {
   </span>
 </div>
 <div id="p27-borradores"></div>
+
+<div class="modal-overlay" id="modal-stock">
+  <div class="modal">
+    <button type="button" class="modal-close-x" onclick="closeModal('modal-stock')" aria-label="Cerrar">✕</button>
+    <div class="modal-body">
+      <div class="modal-title" id="st-titulo">📦 Perfume envasado nuevo</div>
+      <div class="field" id="st-usar-wrap" style="display:none;">
+        <label>Usar datos de stock idéntico (copia esencia, volumen, cierre, envase, precio y foto)</label>
+        <div style="display:flex;gap:8px;"><select id="st-usar" style="flex:1;"></select><button type="button" class="btn btn-outline btn-sm" onclick="p27StockCopiar()">Copiar</button></div>
+      </div>
+      <div class="field"><label>Esencia</label><input id="st-esencia" list="lista-st-esencias" placeholder="Nombre del perfume" autocomplete="off"><datalist id="lista-st-esencias"></datalist></div>
+      <div class="field"><label>Diseñador</label><input id="st-disenador" autocomplete="off"></div>
+      <div class="grid-2">
+        <div class="field"><label>Volumen (ml)</label><input id="st-volumen" type="number" min="1" placeholder="50 o 100"></div>
+        <div class="field"><label>Cierre</label><select id="st-cierre"><option value="Rosca">Rosca</option><option value="Sellado">Sellado</option></select></div>
+      </div>
+      <div class="field"><label>Envase</label><select id="st-envase"></select></div>
+      <div class="grid-2">
+        <div class="field"><label>Precio de venta ($)</label><input id="st-precio" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Costo de producción ($, solo admin)</label><input id="st-costo" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="field"><label>Fecha de envasado</label><input id="st-fecha" type="date"></div>
+      <div class="photo-field">
+        <label style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-light);opacity:0.7;display:block;margin-bottom:8px;">Foto real del perfume</label>
+        <div class="photo-uploader">
+          <div class="photo-preview" id="st-foto-preview">📷</div>
+          <div class="photo-uploader-actions">
+            <input type="file" id="st-foto-input" accept="image/*" onchange="handleFotoUpload(event, 'st-foto-preview', 'st-foto-data')">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('st-foto-input').click()">Subir foto</button>
+            <button type="button" class="btn btn-danger btn-sm" id="st-foto-clear" style="display:none;" onclick="clearFoto('st-foto-preview','st-foto-data','📷')">Quitar foto</button>
+          </div>
+          <input type="hidden" id="st-foto-data" value="">
+        </div>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="st-vitrina" style="width:auto;" checked><label style="margin:0;" for="st-vitrina">Mostrar en la Vitrina (si está libre)</label></div>
+      <div class="field"><label>Notas internas</label><input id="st-notas" autocomplete="off"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal('modal-stock')">Cancelar</button><button type="button" class="btn btn-primary" onclick="p27StockGuardar()">Guardar</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-stock-venta">
+  <div class="modal">
+    <button type="button" class="modal-close-x" onclick="closeModal('modal-stock-venta')" aria-label="Cerrar">✕</button>
+    <div class="modal-body">
+      <div class="modal-title" id="sv-titulo">💰 Registrar venta</div>
+      <div class="field"><label>Cliente</label><input id="sv-cliente" list="sv-lista-clientes" autocomplete="off" oninput="p27StockMotivoCambio()"><datalist id="sv-lista-clientes"></datalist></div>
+      <div class="field"><label>Fecha (es la fecha de entrega)</label><input id="sv-fecha" type="date"></div>
+      <div class="field" id="sv-precio-box"><label>Precio de venta ($)</label><input id="sv-precio" type="number" step="0.01" placeholder="0.00"></div>
+      <div id="sv-regalo-box" style="display:none;">
+        <div class="field"><label>Motivo del regalo</label><select id="sv-motivo" onchange="p27StockMotivoCambio()"><option value="cortesia">Cortesía</option><option value="puntos">Premio por puntos</option><option value="cumpleanos">Regalo de cumpleaños</option><option value="otro">Otro</option></select></div>
+        <div class="field"><label>Detalle (lo ve el cliente, opcional)</label><input id="sv-detalle" autocomplete="off"></div>
+        <div class="field" id="sv-premio-wrap" style="display:none;"><label>Premio pendiente que se entrega</label><select id="sv-premio"></select></div>
+      </div>
+      <div style="font-size:11px;opacity:0.6;">No se descuenta materia prima: ya se descontó al envasar.</div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal('modal-stock-venta')">Cancelar</button><button type="button" class="btn btn-primary" onclick="p27StockGuardarManual()">Guardar</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-stock-vincular">
+  <div class="modal">
+    <button type="button" class="modal-close-x" onclick="closeModal('modal-stock-vincular')" aria-label="Cerrar">✕</button>
+    <div class="modal-body">
+      <div class="modal-title">🔗 Vincular a cliente / pedido</div>
+      <div class="field"><label>Cliente</label><select id="sk-cliente" onchange="p27StockVincularCliente()"></select></div>
+      <div class="field"><label>Pedido (opcional)</label><select id="sk-pedido"></select></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal('modal-stock-vincular')">Cancelar</button><button type="button" class="btn btn-primary" onclick="p27StockGuardarVincular()">Vincular</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-ajuste-puntos">
+  <div class="modal">
+    <button type="button" class="modal-close-x" onclick="closeModal('modal-ajuste-puntos')" aria-label="Cerrar">✕</button>
+    <div class="modal-body">
+      <div class="modal-title" id="ap-titulo">➕ Ajuste de puntos</div>
+      <div style="font-size:12px;opacity:0.7;margin-bottom:10px;">Para compras anteriores al sistema o no registradas, o una devolución aprobada (puntos negativos). Si conoces el detalle de la compra, es mejor registrarla como venta. La fecha manda sobre el vencimiento (2 años).</div>
+      <div class="grid-2">
+        <div class="field"><label>Fecha</label><input id="ap-fecha" type="date"></div>
+        <div class="field"><label>Puntos (+ suma, − quita)</label><input id="ap-puntos" type="number" step="1" placeholder="40 o -30"></div>
+      </div>
+      <div class="field"><label>Motivo (lo ve el cliente)</label><input id="ap-motivo" placeholder="ej. Compras anteriores al sistema" autocomplete="off"></div>
+      <div class="field"><label>Detalle (lo ve el cliente, opcional)</label><input id="ap-detalle" autocomplete="off"></div>
+      <div class="field"><label>Nota interna (el cliente no la ve)</label><input id="ap-nota" autocomplete="off"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal('modal-ajuste-puntos')">Cancelar</button><button type="button" class="btn btn-primary" onclick="guardarAjustePuntos()">Guardar ajuste</button></div>
+    </div>
+  </div>
+</div>
 
 <div class="modal-overlay" id="modal-calculo">
   <div class="modal modal-wide">

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18B7A8">
 <script>(function(){var t=null;try{t=localStorage.getItem('mpsv_tema');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-tema',t);})();</script>
-<!-- Catalogo_V17 -->
+<!-- Catalogo_V19 -->
 <title>My Parfum SV — Tu perfume a tu estilo</title>
 <style>
   :root {
@@ -113,6 +113,10 @@
   .info-card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
   .info-card h3 { font-size: 17px; }
   .info-card p { margin: 0; font-size: 14px; }
+  .info-card p.tipo-envase { margin: 0 0 14px; }
+  .info-card p.tipo-envase:last-child { margin-bottom: 0; }
+  .t-rosca { color: var(--teal-txt); font-size: 15px; }
+  .t-sellado { color: var(--blue-txt); font-size: 15px; }
   .lealtad-banda { margin-top: 14px; border-radius: 20px; padding: 20px; background: linear-gradient(135deg, #FFF4D6, #FFE4EA); display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .lealtad-banda h3 { margin-bottom: 4px; }
   .lealtad-banda p { margin: 0; color: #6B5B3A; }
@@ -453,9 +457,9 @@
 
     <h2 class="titulo-seccion">Bueno saber</h2>
     <div class="dos-col">
-      <div class="info-card"><h3>🔩 Rosca o sellado <small>(ambos con atomizador)</small></h3><p><b>Rosca:</b> se abre y se cierra fácilmente con su tapa de rosca, y puedes reutilizarlo para rellenarlo: ahorras el costo del envase y ayudas al ambiente con el reciclaje. Si traes tu envase de rosca, solo pagas el perfume. 💡 Para transportarlo, mantenlo siempre derecho: si va acostado (por ejemplo, en una cartera o bolso), un envase de rosca puede derramarse.</p><p><b>Sellado:</b> viene cerrado de fábrica y lo trabajamos sellándolo para ti, lo que evita derrames al transportarlo. También puedes traerlo para rellenarlo, con un costo adicional por el trabajo de apertura y cierre del envase.</p></div>
+      <div class="info-card"><h3>🔩 Rosca o sellado <small>(ambos con atomizador)</small></h3><p class="tipo-envase"><b class="t-rosca">Rosca:</b> se abre y se cierra fácilmente con su tapa de rosca, y puedes reutilizarlo para rellenarlo: ahorras el costo del envase y ayudas al ambiente con el reciclaje. Si traes tu envase de rosca, solo pagas el perfume. 💡 Para transportarlo, mantenlo siempre derecho: si va acostado (por ejemplo, en una cartera o bolso), un envase de rosca puede derramarse.</p><p class="tipo-envase"><b class="t-sellado">Sellado:</b> viene cerrado de fábrica y lo trabajamos sellándolo para ti, lo que evita derrames al transportarlo. También puedes traerlo para rellenarlo, con un costo adicional por el trabajo de apertura y cierre del envase.</p></div>
       <div class="info-card"><h3>⏳ ¿Cuánto tarda?</h3><p>Cada perfume reposa para lograr su mejor aroma. En promedio, pasa alrededor de un mes entre tu solicitud y la entrega. Este tiempo varía según la disponibilidad del perfume en stock y el tiempo de maceración que cada uno requiere.</p><p>Si te registras, verás la fecha estimada de entrega actualizada en cada uno de tus pedidos.</p></div>
-      <div class="info-card"><h3>💳 Formas de pago</h3><p>Aceptamos <b>efectivo</b>, <b>transferencia bancaria</b> y <b>Chivo Wallet</b>. El pago se realiza contra entrega. En compras mayores a $75 podríamos solicitar un anticipo de $20, sujeto a confirmación del administrador.</p></div>
+      <div class="info-card"><h3>💳 Formas de pago</h3><p>Aceptamos <b>efectivo</b>, <b>transferencia bancaria</b> y <b>Chivo Wallet</b>. El pago se realiza contra entrega. En pedidos mayores a $50 podría solicitarse un anticipo, sujeto a confirmación del administrador.</p></div>
       <div class="info-card"><h3>🙋 Cambios y cancelaciones</h3><p>Si necesitas cancelar tu pedido, avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p></div>
     </div>
     <div class="lealtad-banda">
@@ -710,7 +714,7 @@ try {   // Sin elección guardada, sigue el modo del teléfono aunque cambie
 
 // ═══════════════ TÉRMINOS Y CONDICIONES ═══════════════
 // Al cambiar las reglas, cambia TERMINOS_VERSION (solo aquí): todos tendrán que aceptar de nuevo.
-const TERMINOS_VERSION = '2026-12-09.3';
+const TERMINOS_VERSION = '2026-12-11';
 const TERMINOS_KEY = 'mpsv_terminos';
 let terminosSesion = '', terminosAlAceptar = null;
 function terminosAceptados() {
@@ -736,18 +740,18 @@ function olvidarTerminos() {
 function htmlTerminos() {
   return `<h4>1. Tu pedido es una solicitud</h4><p>Al enviarla no queda confirmada: el administrador te contacta para confirmar disponibilidad, precio y entrega.</p>
   <h4>2. Fragancias inspiradas</h4><p>Nuestros perfumes son fragancias inspiradas, formuladas y maceradas cuidadosamente en lotes pequeños. Los nombres de marcas y perfumes se mencionan únicamente como referencia olfativa; My Parfum SV no está afiliada a ellas.</p>
-  <h4>3. Precios y pago</h4><p>Aceptamos efectivo, transferencia bancaria y Chivo Wallet; el pago se realiza contra entrega. En compras mayores a $75 podríamos solicitar un anticipo de $20, sujeto a confirmación del administrador. Si tu envase propio no es de 50 ni de 100 ml, el administrador te confirmará el precio directamente.</p>
+  <h4>3. Precios y pago</h4><p>Aceptamos efectivo, transferencia bancaria y Chivo Wallet; el pago se realiza contra entrega. En pedidos mayores a $50 podría solicitarse un anticipo, sujeto a confirmación del administrador. Si tu envase propio no es de 50 ni de 100 ml, el administrador te confirmará el precio directamente.</p>
   <h4>4. Tiempo de entrega</h4><p>Es una estimación: en promedio, alrededor de un mes. Varía según la disponibilidad del perfume y el tiempo de maceración que requiere.</p>
-  <h4>5. Envases</h4><p>La disponibilidad de los envases del catálogo está sujeta a confirmación. El administrador puede permitirte elegir otro envase una sola vez.</p>
+  <h4>5. Envases</h4><p>La disponibilidad de algunos envases puede estar sujeta a confirmación. Si el envase que elegiste no está disponible, el administrador podrá permitirte elegir otro.</p>
   <h4>6. Tu propio envase</h4><p>Puedes traer tu envase para rellenarlo. Al abrir un envase sellado existe el riesgo de que se dañe, y el administrador no responde por ese daño. Si ocurre, puedes elegir un envase sellado del catálogo sin costo de sellado: pagas solo el envase y el perfume.</p>
   <h4>7. Cancelaciones</h4><p>Avísale al administrador antes de que confirme el envasado. Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</p>
   <h4>8. Garantía</h4><p>Todos nuestros perfumes, de cualquier volumen y tanto en envase sellado como de rosca, tienen garantía por desperfectos del envase (por ejemplo, un atomizador defectuoso o una fuga). Debes solicitarla al administrador dentro de los 15 días posteriores a la fecha de entrega, y él resolverá con la reparación o el cambio de envase que haga falta. La garantía no anula la compra.</p>
   <p>La garantía no cubre: los derrames en envases de rosca por transportarlos sin mantenerlos en posición vertical (por ejemplo, dentro de una cartera o bolso), ni la duración o fijación del perfume, que depende de la esencia (no todas tienen la misma fijación), el ambiente, el tipo de piel y otros factores.</p>
   <h4>9. Devoluciones</h4><p>Se gestionan directamente con el administrador, dentro de los primeros 7 días posteriores a la entrega, y están sujetas a su aprobación según el caso. Si se aprueba, el administrador ajusta tus puntos y lo verás en tu historial de puntos.</p>
   <h4>10. Puntos</h4><p>Ganas 1 punto por cada $1 de compra (los regalos no suman). Cada compra vence a los 2 años. Premios: a los 30 puntos, un atomizador recargable portátil de 5 ml; a los 75, un perfume de 50 ml a elección; a los 150, un perfume de 100 ml a elección, y el ciclo vuelve a empezar. El administrador puede ajustar tus puntos y anotar el motivo, que verás en tu cuenta.</p>
-  <h4>11. Tus datos</h4><p>Guardamos tu nombre, tu contacto y tus compras solo para coordinar tu pedido y llevar tu historial y tus puntos. No los mostramos a otros clientes.</p>
+  <h4>11. Tus datos</h4><p>Guardamos tu nombre, tu contacto y tus compras solo para coordinar tu pedido y llevar tu historial y tus puntos. No los mostramos a otros clientes.</p><p>Si dejas un comentario sobre una esencia, puedes elegir publicarlo de forma anónima o mostrando únicamente tu primer nombre.</p>
   <h4>12. Aceptación</h4><p>Al aceptar confirmas que leíste estos términos. Guardamos la versión y la fecha de tu aceptación.</p>
-  <p style="font-size:12px;color:var(--muted);margin-top:10px;">Versión: 9 de diciembre de 2026 (rev. 3)</p>`;
+  <p style="font-size:12px;color:var(--muted);margin-top:10px;">Versión: 11 de diciembre de 2026</p>`;
 }
 function abrirTerminos(alAceptar) {
   terminosAlAceptar = typeof alAceptar === 'function' ? alAceptar : null;
@@ -1847,7 +1851,7 @@ function htmlPedido(p, i) {
   if (p.sinNumero) avisos += '<div class="msg info">Recibimos tu solicitud. El administrador la revisará y le asignará su número de orden.</div>';
   if (p.envaseEstado === 'porConfirmar') avisos += '<div class="msg info">⚠️ Tu envase está <b>sujeto a confirmación</b>: lo estamos consiguiendo. Si no se logra, te avisaremos y podrás elegir otro.</div>';
   if (p.cambioPendiente) avisos += `<div class="msg ok">Elegiste <b>${esc(p.cambioPendiente.envaseNombre)}</b> como nuevo envase. El administrador lo confirmará pronto.</div>`;
-  if (p.puedeCambiarEnvase) { avisos += '<div class="msg info">El administrador te habilitó para elegir otro envase. Solo puedes cambiarlo una vez.</div>'; acc.push(`<button class="btn btn-mini" onclick="abrirCambioEnvase(${i})">🔄 Elegir otro envase</button>`); }
+  if (p.puedeCambiarEnvase) { avisos += '<div class="msg info">El administrador te habilitó para elegir otro envase. Tu cambio queda sujeto a su confirmación.</div>'; acc.push(`<button class="btn btn-mini" onclick="abrirCambioEnvase(${i})">🔄 Elegir otro envase</button>`); }
   if (p.estado === 'Cancelado') avisos += '<div class="msg info">Este pedido fue cancelado. Si tienes dudas, escríbele al administrador.</div>';
   else if (p.estado === 'Listo') avisos += '<div class="msg ok">¡Tu perfume está listo! El administrador te contactará para coordinar la entrega.</div>';
   else if (p.estado !== 'Entregado') avisos += '<div class="msg info" style="font-size:13px;">Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</div>';
@@ -1871,7 +1875,7 @@ function abrirCambioEnvase(i) {
   const vol0 = parseInt(p.volumen, 10), volEsp = vol0 === 50 || vol0 === 100;
   const volSel = volEsp ? String(vol0) : (vol0 > 0 ? 'otro' : '100');
   abrirModalGen(`<h2>🔄 Elegir otro envase</h2>
-    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Solo puedes cambiarlo una vez y el administrador lo confirma; tu número de orden no cambia.</p>
+    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Tu cambio queda sujeto a la confirmación del administrador; tu número de orden no cambia.</p>
     <div id="cambio-lista" class="cambio-grid"></div>
     <div id="cambio-propio" style="display:none;margin-top:12px;">
       <div class="propio-fila">
@@ -1991,11 +1995,11 @@ function pintarInfoPedido() {
   const total = estado.precioTotal || 0;
   if (estado.stock) {
     box.innerHTML = `<div class="aviso">⚡ <b>Listo para entrega:</b> este perfume ya está envasado. El administrador te contactará para coordinar la entrega.</div>
-    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 75 ? ' Por el monto de tu compra, podríamos solicitarte un anticipo de $20, sujeto a confirmación del administrador.' : ''}</div>`;
+    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 50 ? ' Por el monto de tu pedido, podría solicitarse un anticipo, sujeto a confirmación del administrador.' : ''}</div>`;
     return;
   }
   box.innerHTML = `<div class="aviso">⏳ <b>Tiempo estimado de entrega:</b> entre ${min} y ${max} días desde tu solicitud. Nos contactaremos contigo cuando tu perfume esté listo para envasar, para confirmar los detalles de la entrega.</div>
-    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 75 ? ' Por el monto de tu compra, podríamos solicitarte un anticipo de $20, sujeto a confirmación del administrador.' : ''}</div>
+    <div class="aviso">💳 <b>Formas de pago:</b> efectivo, transferencia bancaria o Chivo Wallet, contra entrega.${total > 50 ? ' Por el monto de tu pedido, podría solicitarse un anticipo, sujeto a confirmación del administrador.' : ''}</div>
     <div class="aviso">🙋 Si necesitas cancelar, avísale al administrador antes de que confirme el envasado.</div>`;
 }
 function ajustarCampoContacto() {
