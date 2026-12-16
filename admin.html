@@ -1245,6 +1245,16 @@
         <div class="field"><label>Cargo por sellado ($)</label><input id="pv-sellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
         <div class="field"><label>Cargo por abrir y volver a sellar ($)</label><input id="pv-resellado" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
       </div>
+      <div style="font-size:12px;font-weight:700;margin:8px 0 4px;color:var(--gold-light);">Precio del perfume (líquido) por tamaño — editable</div>
+      <div class="grid-2">
+        <div class="field"><label>30 ml ($)</label><input id="pv-liq-30" type="number" step="0.25" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>80 ml ($)</label><input id="pv-liq-80" type="number" step="0.25" min="0" onchange="guardarPreciosVenta()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>120 ml ($)</label><input id="pv-liq-120" type="number" step="0.25" min="0" onchange="guardarPreciosVenta()"></div>
+        <div class="field"><label>50 y 100 ml</label><div id="pv-liq-nota" style="font-size:12px;opacity:0.75;padding:10px 0;"></div></div>
+      </div>
+      <div style="font-size:11px;opacity:0.6;margin:-2px 0 10px;">Valen igual cuando el cliente trae su envase y cuando tú tienes ese envase en tu inventario. El envase se suma aparte (su precio de venta se define en cada registro de Envases) y el sellado también.</div>
       <div class="grid-2">
         <div class="field"><label>Viñetas: costo fijo por conjunto en el costo de producción ($)</label><input id="pv-vineta" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
         <div class="field"><label>Lámina de viñetas: costo ($)</label><input id="pv-lamina-costo" type="number" step="0.01" min="0" onchange="guardarPreciosVenta()"></div>
@@ -1664,9 +1674,23 @@
     <div class="card" style="background:rgba(255,255,255,0.03);margin-bottom:16px;">
       <div class="card-title" style="font-size:14px;">Ajustes del Conjunto</div>
       <div class="grid-2">
-        <div class="field" style="margin-bottom:0;"><label>Valor de Uso Fijo ($)</label><input id="ca-valor-uso" type="number" step="0.01" min="0"></div>
+        <div class="field" style="margin-bottom:0;"><label>Valor de Uso Fijo ($) — también es el precio del extra en el Catálogo</label><input id="ca-valor-uso" type="number" step="0.01" min="0"></div>
         <div class="field" style="margin-bottom:0;"><label>Gramos a usar por aplicación</label><input id="ca-gramos-uso" type="number" step="0.01" min="0.01"></div>
       </div>
+      <div class="photo-field" style="margin-top:12px;">
+        <label style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-light);opacity:0.7;display:block;margin-bottom:8px;">Foto del insumo para el Catálogo (la ve el cliente)</label>
+        <div class="photo-uploader">
+          <div class="photo-preview" id="ca-foto-preview">📷</div>
+          <div class="photo-uploader-actions">
+            <input type="file" id="ca-foto-input" accept="image/*" onchange="handleFotoUpload(event, 'ca-foto-preview', 'ca-foto-data')">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('ca-foto-input').click()">Subir foto</button>
+            <button type="button" class="btn btn-danger btn-sm" id="ca-foto-clear" style="display:none;" onclick="clearFoto('ca-foto-preview','ca-foto-data','📷')">Quitar foto</button>
+          </div>
+          <input type="hidden" id="ca-foto-data" value="">
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label>Descripción (opcional, la ve el cliente en el Catálogo)</label><input id="ca-descripcion" autocomplete="off"></div>
+      <div class="field" style="display:flex;flex-direction:row;align-items:center;gap:10px;"><input type="checkbox" id="ca-vitrina" style="width:auto;"><label style="margin:0;" for="ca-vitrina">Mostrar este insumo como extra en el Catálogo (necesita precio y foto)</label></div>
       <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="guardarAjustesConjuntoAditivo()">Guardar Ajustes</button>
     </div>
     <div style="color:#56CCF2;font-size:11px;opacity:0.5;margin-bottom:10px;">🔥 = el registro del que se está descontando primero (más antiguo con stock). Clic en el valor de Stock Individual para ajustarlo manualmente.</div>
@@ -1793,8 +1817,9 @@
     <div style="color:#56CCF2;font-size:11px;opacity:0.5;margin:-6px 0 12px;">Solo para uso interno tuyo — sirve para saber si el líquido de un lote alcanza para este envase en particular. Al cliente, al lote y en todos los registros se le sigue llamando por su volumen nominal (ej. "100ml") como siempre.</div>
     <div class="grid-2">
       <div class="field"><label>Unidades a agregar</label><input id="env-cantidad" type="number" min="0" placeholder="0"></div>
-      <div class="field"><label>Costo por unidad ($)</label><input id="env-costo" type="number" step="0.01" placeholder="0.00"></div>
+      <div class="field"><label>Costo por unidad ($)</label><input id="env-costo" type="number" step="0.01" placeholder="0.00" oninput="p27EnvSugeridoUI('env')"></div>
     </div>
+    <div class="field"><label>Precio de venta del envase ($) — editable</label><input id="env-precio-venta" type="number" step="0.25" min="0" placeholder="Sugerido" oninput="this.dataset.auto='0'"><div id="env-precio-sugerido" style="font-size:11px;opacity:0.75;margin-top:4px;"></div></div>
     <div class="field"><label>Fecha de compra (si fue hace tiempo, cámbiala; vacío = hoy)</label><input id="env-fecha-compra" type="date"></div>
     <div class="field">
       <label>Proveedor</label>
@@ -2244,7 +2269,7 @@
     <input type="hidden" id="cenv-conjunto-id">
     <div class="table-wrap">
       <table>
-        <thead><tr><th></th><th>Tipo</th><th>Color / Género</th><th>Proveedor</th><th class="cell-num">Costo</th><th class="cell-num">Stock</th><th>Fecha Registro</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Tipo</th><th>Color / Género</th><th>Proveedor</th><th class="cell-num">Costo</th><th class="cell-num">Venta</th><th class="cell-num">Stock</th><th>Fecha Registro</th><th></th></tr></thead>
         <tbody id="cenv-tabla"></tbody>
       </table>
     </div>
@@ -2318,9 +2343,10 @@
       <input id="rev-proveedor-nuevo" placeholder="Nuevo proveedor..." style="display:none;margin-top:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;color:var(--cream);padding:10px 14px;font-family:Inter,sans-serif;font-size:14px;outline:none;width:100%;">
     </div>
     <div class="grid-2">
-      <div class="field"><label>Costo unitario ($)</label><input id="rev-costo" type="number" step="0.01"></div>
+      <div class="field"><label>Costo unitario ($)</label><input id="rev-costo" type="number" step="0.01" oninput="p27EnvSugeridoUI('rev')"></div>
       <div class="field"><label>Cantidad en stock (unidades)</label><input id="rev-stock" type="number" step="1" min="0"></div>
     </div>
+    <div class="field"><label>Precio de venta del envase ($) — editable</label><input id="rev-precio-venta" type="number" step="0.25" min="0" placeholder="Sugerido" oninput="this.dataset.auto='0'"><div id="rev-precio-sugerido" style="font-size:11px;opacity:0.75;margin-top:4px;"></div></div>
     <div class="field"><label>Fecha de Registro</label><input id="rev-fecha" type="date"></div>
     <div class="grid-2">
       <div class="field"><label>Alto (cm)</label><input id="rev-alto" type="number" step="0.1"></div>
@@ -3174,7 +3200,7 @@
     <div class="field"><label>Descripción (opcional, la ve el cliente en la Vitrina)</label><input id="ae-descripcion" autocomplete="off"></div>
     <div class="grid-2">
       <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="ae-activo" style="width:auto;" checked><label style="margin:0;" for="ae-activo">Activo</label></div>
-      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="ae-vitrina" style="width:auto;" checked><label style="margin:0;" for="ae-vitrina">Mostrar en la Vitrina</label></div>
+      <div class="field" style="display:flex;flex-direction:row;align-items:center;gap:10px;"><input type="checkbox" id="ae-vitrina" style="width:auto;"><label style="margin:0;" for="ae-vitrina">Mostrar en el Catálogo (necesita precio y foto)</label></div>
     </div>
     <div class="grid-2">
       <div class="field"><label>Tamaño (opcional)</label><input id="ae-tamano" placeholder="ej. 5ml"></div>
@@ -3234,6 +3260,10 @@
     <div class="field" id="mae-precio-wrap">
       <label>Precio unitario de venta ($)</label>
       <input id="mae-precio" type="number" step="0.01" placeholder="0.00">
+    </div>
+    <div class="field" id="mae-cliente-id-wrap">
+      <label>Cliente registrado (opcional) — suma puntos y aparece en su cuenta</label>
+      <select id="mae-cliente-id"><option value="">— sin cliente registrado —</option></select>
     </div>
     <div class="field">
       <label id="mae-cliente-label">Cliente (opcional)</label>
@@ -3964,8 +3994,9 @@ async function loadFromDrive() {
       if (!db.proveedoresExtra) db.proveedoresExtra = [];
       if (db.margenVentaPct === undefined || db.margenVentaPct === null) db.margenVentaPct = 70;
       asegurarPreciosVenta();   // V120
+      migrarV135();   // V135
       if (db.vitrinaAppsScriptUrl === undefined) db.vitrinaAppsScriptUrl = '';
-      if (db.vitrinaWhatsappNumero === undefined) db.vitrinaWhatsappNumero = '';
+      if (db.vitrinaWhatsappNumero === undefined) db.vitrinaWhatsappNumero = WHATSAPP_NEGOCIO_V135;
       if (db.vitrinaEmailContacto === undefined) db.vitrinaEmailContacto = 'myparfum.sv@gmail.com';
       if (!db.vitrinaPreciosExtras) db.vitrinaPreciosExtras = { colorante: 0, feromonas: 0, atomizadorPortatil5ml: 0 };
       if (db.costoVinetaUnitario === undefined || db.costoVinetaUnitario === null) db.costoVinetaUnitario = 0;
@@ -8136,6 +8167,9 @@ function abrirEditarConjuntoAditivo(nombre) {
   document.getElementById('conjunto-aditivo-titulo').textContent = `🧪 Editar Conjunto — ${nombre}`;
   document.getElementById('ca-valor-uso').value = ad.valorUso;
   document.getElementById('ca-gramos-uso').value = ad.gramosPorUso;
+  document.getElementById('ca-descripcion').value = ad.descripcion || ''; document.getElementById('ca-vitrina').checked = ad.mostrarEnVitrina === true;   // V135
+  document.getElementById('ca-foto-data').value = ad.foto || '';
+  document.getElementById('ca-foto-preview').innerHTML = ad.foto ? `<img src="${ad.foto}">` : '📷'; document.getElementById('ca-foto-clear').style.display = ad.foto ? 'inline-flex' : 'none';
   renderTablaConjuntoAditivo(nombre);
   openModal('modal-conjunto-aditivo');
 }
@@ -8143,7 +8177,13 @@ function guardarAjustesConjuntoAditivo() {
   const nombre = document.getElementById('ca-nombre').value;
   const ad = db.insumosAditivos[nombre];
   if (!ad) return;
-  ad.valorUso = parseFloat(document.getElementById('ca-valor-uso').value) || 0;
+  const _val = parseFloat(document.getElementById('ca-valor-uso').value) || 0, _foto = document.getElementById('ca-foto-data').value || '', _desc = document.getElementById('ca-descripcion').value.trim(), _ver = document.getElementById('ca-vitrina').checked;
+  if (_ver) {   // V135: para mostrarlo en el Catálogo el precio y la foto son obligatorios; sin descripción solo se avisa
+    if (!(_val > 0)) { alert('Para mostrar este insumo en el Catálogo escribe su Valor de Uso Fijo (es el precio del extra, mayor a $0).'); return; }
+    if (!_foto) { alert('Para mostrarlo en el Catálogo sube primero la foto del insumo.'); return; }
+    if (!_desc && !confirm('Este insumo no tiene descripción.\n\nAceptar = mostrarlo en el Catálogo así · Cancelar = volver a completarla.')) return;
+  }
+  ad.valorUso = _val; ad.foto = _foto; ad.descripcion = _desc; ad.mostrarEnVitrina = _ver;
   ad.gramosPorUso = parseFloat(document.getElementById('ca-gramos-uso').value) || 1;
   saveToDrive();
   renderAll();
@@ -8303,7 +8343,7 @@ function renderInsumosAditivos() {
     const fotoReciente = conFoto.length ? conFoto[0].foto : '';
     return `<div class="card"${sinStock ? ' style="opacity:0.45;"' : ''}>
       <div class="card-title">${fotoReciente ? `<img src="${fotoReciente}" class="thumb" onclick="openLightbox('${fotoReciente}')" style="margin-right:4px;">` : '🧪'} ${nombre}</div>
-      <div style="font-size:13px;margin-bottom:6px;">Valor de uso: <strong style="color:var(--gold-light);">$${(ad.valorUso||0).toFixed(2)}</strong> · ${(ad.gramosPorUso||0)}g por aplicación</div>
+      <div style="font-size:13px;margin-bottom:6px;">Valor de uso: <strong style="color:var(--gold-light);">$${(ad.valorUso||0).toFixed(2)}</strong> · ${(ad.gramosPorUso||0)}g por aplicación${ad.mostrarEnVitrina === true ? ' · 👁️ extra en el Catálogo' : ''}</div>
       ${sinStock ? '<div style="font-size:12px;opacity:0.6;margin-bottom:8px;">Sin stock activo</div>' : `
       <div class="stock-num" style="color:var(--gold);margin-bottom:4px;">${(ad.stock||0).toFixed(2)}<span class="unit">g</span></div>
       <div style="font-size:12px;opacity:0.7;margin-top:4px;">Costo/g promedio: ${fmtCostoG(ad.costoPorGramo)}</div>`}
@@ -8343,6 +8383,7 @@ function guardarEnvase() {
   const proveedor = resolverProveedor('env-proveedor', 'env-proveedor-nuevo');
   const costoRedondeado = +costo.toFixed(2);
 
+  const _pvEnv = p27LeerPrecioEnvase('env', costoRedondeado);   // V135
   let refEnv = null, costoLog = costoRedondeado;
   const fechaCompraEnv = document.getElementById('env-fecha-compra').value || hoyISO();
   if (editandoEnvaseId) {
@@ -8356,6 +8397,7 @@ function guardarEnvase() {
       ev.alto = alto; ev.largo = largo; ev.ancho = ancho;
       if (cant > 0) { ev.stock += cant; ev.fechaRegistro = hoyISO(); }
       if (costo > 0) ev.costoUnitario = costo;
+      { const r = p27LeerPrecioEnvase('env', ev.costoUnitario); ev.precioVenta = r.precio; ev.precioVentaManual = r.manual; }   // V135
       if (foto) ev.foto = foto;
       if (proveedor) ev.proveedor = proveedor;
       ev.nota = nota;
@@ -8374,6 +8416,7 @@ function guardarEnvase() {
       existente.stock = (existente.stock||0) + cant;
       existente.fechaRegistro = hoyISO();
       if (foto) existente.foto = foto;
+      if (parseFloat(document.getElementById('env-precio-venta').value) > 0) { existente.precioVenta = _pvEnv.precio; existente.precioVentaManual = _pvEnv.manual; }   // V135
       if (nota) existente.nota = nota;
       if (volumenRealMl) existente.volumenRealMl = volumenRealMl;
     } else {
@@ -8389,6 +8432,7 @@ function guardarEnvase() {
         foto: foto || '',
         stock: cant,
         costoUnitario: costoRedondeado,
+        precioVenta: _pvEnv.precio, precioVentaManual: _pvEnv.manual,   // V135: todo envase lleva su precio de venta
         proveedor: proveedor || '',
         nota,
         mostrarEnVitrina: mostrarVitrina,
@@ -8420,6 +8464,7 @@ function resetEnvaseForm() {
   document.getElementById('env-volumen-real').value = '';
   document.getElementById('env-cantidad').value = '';
   document.getElementById('env-costo').value = '';
+  { const _i = document.getElementById('env-precio-venta'); if (_i) { _i.value = ''; _i.dataset.auto = '1'; } const _h = document.getElementById('env-precio-sugerido'); if (_h) _h.textContent = 'Escribe el costo y te sugiero el precio de venta del envase.'; }   // V135
   document.getElementById('env-fecha-compra').value = '';
   document.getElementById('env-proveedor').value = '';
   document.getElementById('env-proveedor-nuevo').value = '';
@@ -8731,7 +8776,7 @@ function renderTablaConjuntoEnvase(conjuntoId) {
   const iconosCat = { '100ml-sellado': '🍾', '100ml-rosca': '🧪', '50ml-sellado': '🍾', '50ml-rosca': '🧪' };
   const items = c ? registrosActivosConjuntoEnvase(c) : [];
   if (!items.length) {
-    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="es-icon">🍶</div><p>Sin registros activos en este conjunto</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="es-icon">🍶</div><p>Sin registros activos en este conjunto</p></div></td></tr>`;
     return;
   }
   tbody.innerHTML = items.map(ev => `<tr>
@@ -8740,6 +8785,7 @@ function renderTablaConjuntoEnvase(conjuntoId) {
     <td>${ev.color || '—'}${ev.genero ? ` · ${ev.genero}` : ''}${ev.mostrarEnVitrina === false ? '<div style="font-size:11px;color:#FFD60A;">🙈 No se muestra en el Catálogo</div>' : ''}</td>
     <td>${nombreCortoProveedor(ev.proveedor) || '—'}</td>
     <td class="cell-num">$${(ev.costoUnitario||0).toFixed(2)}</td>
+    <td class="cell-num" title="Precio de venta del envase${ev.precioVentaManual ? ' (puesto a mano)' : ' (sugerido)'}">$${(ev.precioVenta||0).toFixed(2)}${ev.precioVentaManual ? ' ✏️' : ''}</td>
     <td class="cell-num">${ev.stock||0}</td>
     <td>${formatFecha(ev.fechaRegistro)}</td>
     <td style="white-space:nowrap;">
@@ -8767,6 +8813,7 @@ function abrirEditarRegistroEnvase(id, conjuntoId) {
   document.getElementById('rev-proveedor-nuevo').value = '';
   document.getElementById('rev-proveedor-nuevo').style.display = 'none';
   document.getElementById('rev-costo').value = ev.costoUnitario || '';
+  { const _i = document.getElementById('rev-precio-venta'); _i.dataset.auto = ev.precioVentaManual ? '0' : '1'; _i.value = (ev.precioVenta > 0 ? ev.precioVenta : p27SugeridoEnvase(ev.costoUnitario)).toFixed(2); p27EnvSugeridoUI('rev'); }   // V135
   document.getElementById('rev-stock').value = ev.stock || 0;
   document.getElementById('rev-fecha').value = ev.fechaRegistro || '';
   document.getElementById('rev-mostrar-vitrina').checked = ev.mostrarEnVitrina !== false;   // V124
@@ -8795,6 +8842,7 @@ function guardarRegistroEnvase() {
   ev.color = document.getElementById('rev-color').value.trim();
   ev.proveedor = resolverProveedor('rev-proveedor', 'rev-proveedor-nuevo');
   ev.costoUnitario = parseFloat(document.getElementById('rev-costo').value) || 0;
+  { const r = p27LeerPrecioEnvase('rev', ev.costoUnitario); ev.precioVenta = r.precio; ev.precioVentaManual = r.manual; }   // V135
   ev.stock = parseInt(document.getElementById('rev-stock').value) || 0;
   ev.fechaRegistro = document.getElementById('rev-fecha').value;
   ev.alto = parseFloat(document.getElementById('rev-alto').value) || 0;
@@ -9923,7 +9971,7 @@ function renderPedidos() {
     } else {
       dp.innerHTML = activos.slice().reverse().map(p => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:13px;">
-          <span><strong>${p.clienteNombre}</strong> — ${p.esenciaNombre}</span>
+          <span><strong>${p.clienteNombre}</strong> — ${p.soloArticulos ? '🧺 Artículos extra' : p.esenciaNombre}</span>
           <span style="color:${PEDIDO_ESTADO_COLOR[p.estado]||'var(--gold)'};font-weight:600;font-size:12px;">${p.estado}</span>
         </div>`).join('');
     }
@@ -9961,8 +10009,8 @@ function renderPedidos() {
         </select>`}
       </div>
       <div style="margin-top:12px;font-size:13px;">
-        <strong>${p.esenciaNombre}</strong>${p.disenador ? ` — ${p.disenador}` : ''}
-        <div style="font-size:12px;opacity:0.7;margin-top:2px;">${p.presentacion} · ${p.tapa}${p.incluyeCaja ? ' · Con caja' : ' · Sin caja'}</div>
+        ${p.soloArticulos ? '<strong>🧺 SOLO ARTÍCULOS</strong> <span style="font-size:12px;font-weight:600;color:#FFD60A;">· sin perfume · sin lote</span>' : `<strong>${p.esenciaNombre}</strong>${p.disenador ? ` — ${p.disenador}` : ''}
+        <div style="font-size:12px;opacity:0.7;margin-top:2px;">${p.presentacion} · ${p.tapa}${p.incluyeCaja ? ' · Con caja' : ' · Sin caja'}</div>`}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;opacity:0.7;">
         <span>Pedido: ${formatFecha(p.fechaPedido)}</span>
@@ -9984,6 +10032,7 @@ function renderPedidos() {
         </div>`;
       })()}
       ${lote ? `<div style="font-size:12px;margin-top:8px;color:var(--gold-light);">⚗️ Vinculado al lote ${lote.codigo}</div>` : ''}
+      ${p27ArticulosPedidoHtml(p)}
       ${p27EnvasePedidoHtml(p, _cubEnv)}
       ${p27CancelarHtml(p)}
       ${p.estado === 'Cancelado' ? `<div style="font-size:12px;margin-top:8px;opacity:0.75;">🚫 Cancelado${p.canceladoEl ? ' el ' + formatFecha(p.canceladoEl) : ''}${p.motivoCancelacion ? ' — ' + p27Esc(p.motivoCancelacion) : ''}</div>` : ''}
@@ -9997,7 +10046,7 @@ function renderPedidos() {
       })()}
       ${p.nota ? `<div style="font-size:12px;opacity:0.6;margin-top:6px;font-style:italic;">${p.nota}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
-        ${(p.estado === 'Aprobado' && !p.loteId) ? `<button class="btn btn-primary btn-sm" onclick="crearLoteDesdePedido(${p.id})">⚗️ Iniciar Lote</button>` : ''}
+        ${(p.estado === 'Aprobado' && !p.loteId && !p.soloArticulos) ? `<button class="btn btn-primary btn-sm" onclick="crearLoteDesdePedido(${p.id})">⚗️ Iniciar Lote</button>` : ''}
         <button class="btn btn-outline btn-sm" onclick="editarPedido(${p.id})">Editar</button>
         <button class="btn btn-danger btn-sm" onclick="eliminarPedido(${p.id})">✕</button>
       </div>
@@ -10284,6 +10333,7 @@ function huellaSolicitudVitrina(s) {
     s.volumen, s.cierre, s.envaseId,
     s.incluyeCaja ? 1 : 0, s.cajaId || '',
     (s.extras || []).join(','),
+    (s.articulos || []).map(a => a.id + ':' + a.cantidad).join(','), s.soloArticulos ? 1 : 0,   // V135
     s.precioTotal || 0,
     String(s.notas || '').trim(),
     String(s.lugarEntrega || '').trim().toLowerCase(),
@@ -13940,7 +13990,7 @@ function populateLoteSelect(preseleccionarPedidoId) {
   const pedidoAUsar = preseleccionarPedidoId !== undefined ? preseleccionarPedidoId : loteModalPreseleccionPedido;
   loteModalPreseleccionPedido = null;
   const selPedido = document.getElementById('l-pedido-vinculado');
-  const pedidosDisponibles = db.pedidos.filter(p => p.estado === 'Aprobado' && !p.loteId);
+  const pedidosDisponibles = db.pedidos.filter(p => p.estado === 'Aprobado' && !p.loteId && !p.soloArticulos);
   selPedido.innerHTML = '<option value="">— Para stock (sin cliente) —</option>' +
     pedidosDisponibles.map(p => `<option value="${p.id}">${p.clienteNombre} — ${p.esenciaNombre} (${p.presentacion||''})</option>`).join('');
   selPedido.value = pedidoAUsar || '';
@@ -14410,6 +14460,25 @@ function devolverStockLote(lote) {
   });
 }
 // Migración V106 (se corre al cargar los datos): lotes anteriores y filas viejas de Materia Prima Usada.
+// V135: precio de venta en todos los envases, stock y extras ocultos hasta confirmarlos, y el WhatsApp del negocio.
+function migrarV135() {
+  asegurarPreciosVenta();
+  (db.envases || []).forEach(ev => { if (!(Number(ev.precioVenta) > 0)) { ev.precioVenta = p27SugeridoEnvase(ev.costoUnitario); ev.precioVentaManual = false; } });
+  if (!db.stockMigradoV135) {
+    db.stockMigradoV135 = true;
+    p27StockLista().forEach(u => {
+      if (u.estado === 'vendido') return;
+      if (!(Number(u.precioVenta) > 0)) u.precioVenta = p27PrecioSugeridoStock(u);
+      if (u.descripcion === undefined) u.descripcion = '';
+      if (!(Number(u.precioVenta) > 0 && u.fotoReal)) u.mostrarEnVitrina = false;
+    });
+  }
+  if (!db.extrasMigradoV135) {
+    db.extrasMigradoV135 = true;
+    (db.articulosExtra || []).forEach(a => { if (!(a.mostrarEnVitrina === true && Number(a.precioVenta) > 0 && a.foto)) a.mostrarEnVitrina = false; });
+  }
+  if (!db.whatsappMigradoV135) { db.whatsappMigradoV135 = true; db.vitrinaWhatsappNumero = WHATSAPP_NEGOCIO_V135; }
+}
 function migrarV106() {
   try {
     if (!db.recipientes) db.recipientes = [];
@@ -16295,7 +16364,7 @@ function editarPedidoVinculadoLote(loteId) {
   const lote = db.lotes.find(l => l.id === loteId);
   if (!lote) return;
   const sel = document.getElementById('epl-pedido-select');
-  const disponibles = db.pedidos.filter(p => p.estado === 'Aprobado' && (!p.loteId || p.loteId === loteId));
+  const disponibles = db.pedidos.filter(p => !p.soloArticulos && p.estado === 'Aprobado' && (!p.loteId || p.loteId === loteId));
   sel.innerHTML = '<option value="">— Para stock (sin cliente) —</option>' +
     disponibles.map(p => `<option value="${p.id}">${p.codigo ? p.codigo + ' — ' : ''}${p.clienteNombre} — ${p.esenciaNombre}</option>`).join('');
   document.getElementById('epl-lote-id').value = loteId;
@@ -16796,9 +16865,14 @@ function calcularPrecioSugerido(costo, valorAditivo) {
 //  · Envase del cliente: no se cobra el envase. Si es sellado se cobra "abrir y resellar".
 //  · Las viñetas NO se cobran aparte: un conjunto fijo se suma al COSTO de producción al envasar.
 //  · Se muestra el precio exacto y el aproximado (redondeado al cuarto de dólar más cercano).
+// V135: precio fijo del perfume (líquido) para tamaños distintos de 50 y 100 ml. Editable en Ventas → Precios de Venta.
+const LIQUIDO_FIJO_DEFAULT = { '30': 4.5, '80': 10, '120': 13.75 };
+const WHATSAPP_NEGOCIO_V135 = '50376650347';   // WhatsApp Business de Parfum27 (+503 7665 0347)
 const PRECIOS_VENTA_DEFAULT = { costoBase100: 4, multLiquido: 3, recargoMenor100: 1, rangoMin100: 3.5, rangoMax100: 4.5, multEnvase: 2, multCaja: 2, sellado: 2.5, resellado: 3, vinetaConjunto: 0.1, laminaCosto: 1.5, conjuntosPorLamina: 30, costoRealResellado: 1.5, redondeo: 0.25 };
 function asegurarPreciosVenta() {
   if (!db.preciosVenta || typeof db.preciosVenta !== 'object') db.preciosVenta = {};
+  if (!db.preciosVenta.liquidoFijo || typeof db.preciosVenta.liquidoFijo !== 'object') db.preciosVenta.liquidoFijo = {};   // V135
+  Object.keys(LIQUIDO_FIJO_DEFAULT).forEach(k => { const v = db.preciosVenta.liquidoFijo[k]; if (typeof v !== 'number' || isNaN(v) || v <= 0) db.preciosVenta.liquidoFijo[k] = LIQUIDO_FIJO_DEFAULT[k]; });
   Object.keys(PRECIOS_VENTA_DEFAULT).forEach(k => {
     const v = db.preciosVenta[k];
     if (typeof v !== 'number' || isNaN(v)) db.preciosVenta[k] = PRECIOS_VENTA_DEFAULT[k];
@@ -16827,13 +16901,16 @@ function calcularPrecioVenta(o) {
   const enRango = costo100 === null || (costo100 >= p.rangoMin100 - 0.005 && costo100 <= p.rangoMax100 + 0.005);
   const base = enRango ? p.costoBase100 : costo100;
   const lineas = [];
-  const liquido = (ml / 100) * base * p.multLiquido + (ml < 100 ? p.recargoMenor100 : 0);
+  const fijoMl = (ml !== 50 && ml !== 100 && p.liquidoFijo && p.liquidoFijo[String(ml)] > 0) ? p.liquidoFijo[String(ml)] : null;   // V135: 30, 80, 120… salen de la tabla
+  const liquido = fijoMl !== null ? fijoMl : (ml / 100) * base * p.multLiquido + (ml < 100 ? p.recargoMenor100 : 0);
   lineas.push({ clave: 'liquido', label: `Perfume ${ml} ml`, monto: liquido });
   if (f.esReposicion) {
     lineas.push({ clave: 'envase', label: 'Envase del cliente (no se cobra)', monto: 0 });
   } else {
     const ce = f.costoUnitario || 0;
-    lineas.push({ clave: 'envase', label: `Envase ($${ce.toFixed(2)} ×${p.multEnvase})`, monto: ce * p.multEnvase });
+    const _evV = f.envaseId != null ? (db.envases || []).find(e => e.id === f.envaseId) : null;   // V135: el precio de venta del envase manda si existe
+    const _pvEnv = f.precioVentaEnvase > 0 ? f.precioVentaEnvase : (_evV && _evV.precioVenta > 0 ? _evV.precioVenta : 0);
+    lineas.push(_pvEnv > 0 ? { clave: 'envase', label: `Envase (precio de venta $${_pvEnv.toFixed(2)})`, monto: _pvEnv } : { clave: 'envase', label: `Envase ($${ce.toFixed(2)} ×${p.multEnvase})`, monto: ce * p.multEnvase });
   }
   if (cierreDeCategoria(f.categoria) === 'sellado') {
     lineas.push(f.esReposicion
@@ -16862,6 +16939,8 @@ const PV_CAMPOS_PANEL = {
 };
 function renderPreciosVenta() {
   const p = pv();
+  ['30', '80', '120'].forEach(k => { const el = document.getElementById('pv-liq-' + k); if (el && document.activeElement !== el) el.value = p.liquidoFijo[k]; });   // V135
+  const _nota = document.getElementById('pv-liq-nota'); if (_nota) _nota.textContent = `Se calculan con el costo base y el multiplicador: 50 ml = $${(0.5 * p.costoBase100 * p.multLiquido + p.recargoMenor100).toFixed(2)} y 100 ml = $${(p.costoBase100 * p.multLiquido).toFixed(2)}.`;
   Object.keys(PV_CAMPOS_PANEL).forEach(id => {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el) el.value = p[PV_CAMPOS_PANEL[id]];
@@ -16880,12 +16959,44 @@ function renderPreciosVenta() {
   res.innerHTML = `
     <div class="formula-row"><span class="ing">Perfume 100 ml (costo base $${p.costoBase100.toFixed(2)} ×${p.multLiquido})</span><span class="val">$${liq100.toFixed(2)}</span></div>
     <div class="formula-row"><span class="ing">Perfume 50 ml ($${(p.costoBase100/2).toFixed(2)} ×${p.multLiquido} + $${p.recargoMenor100.toFixed(2)})</span><span class="val">$${liq50.toFixed(2)}</span></div>
+    <div class="formula-row"><span class="ing">Perfume 30 / 80 / 120 ml (precios fijos)</span><span class="val">$${p.liquidoFijo['30'].toFixed(2)} / $${p.liquidoFijo['80'].toFixed(2)} / $${p.liquidoFijo['120'].toFixed(2)}</span></div>
     <div class="formula-row"><span class="ing">Rango válido del costo real por 100 ml (200 ml: $${(p.rangoMin100*2).toFixed(2)}–$${(p.rangoMax100*2).toFixed(2)})</span><span class="val">$${p.rangoMin100.toFixed(2)} – $${p.rangoMax100.toFixed(2)}</span></div>
     <div class="formula-row"><span class="ing">Viñetas: costo real por conjunto (lámina $${p.laminaCosto.toFixed(2)} ÷ ${p.conjuntosPorLamina})</span><span class="val">$${realConjunto.toFixed(3)}</span></div>
     <div class="formula-row"><span class="ing">Conjuntos de viñetas usados en envasados (≈ ${laminas.toFixed(1)} láminas)</span><span class="val">${usados}</span></div>`;
 }
+// ═══════════════ V135: precio de venta por envase y precio sugerido de un perfume listo ═══════════════
+function p27PrecioLiquido(ml) {
+  const p = pv();
+  const fijo = p.liquidoFijo && p.liquidoFijo[String(ml)];
+  if (fijo > 0 && ml !== 50 && ml !== 100) return fijo;
+  return (ml / 100) * p.costoBase100 * p.multLiquido + (ml < 100 ? p.recargoMenor100 : 0);
+}
+function p27SugeridoEnvase(costo) { return redondearPrecio((Number(costo) || 0) * pv().multEnvase); }
+function p27PrecioEnvaseVenta(ev) { return ev && Number(ev.precioVenta) > 0 ? Number(ev.precioVenta) : (ev ? (ev.costoUnitario || 0) * pv().multEnvase : 0); }
+// Perfume listo = líquido del volumen + precio de venta del envase + sellado si el cierre es sellado (ya es el precio final: nada se suma después).
+function p27PrecioSugeridoStock(d) {
+  const ml = Number(d.volumen) || 0; if (!ml) return 0;
+  let ev = d.envaseId != null ? (db.envases || []).find(e => e.id === d.envaseId) : null;
+  if (!ev && d.envaseNombre) ev = (db.envases || []).find(e => e.nombre === d.envaseNombre && !e.agotado) || (db.envases || []).find(e => e.nombre === d.envaseNombre);
+  let t = p27PrecioLiquido(ml) + (ev ? p27PrecioEnvaseVenta(ev) : 0);
+  if (String(d.cierre) === 'Sellado') t += pv().sellado;
+  return redondearPrecio(t);
+}
+function p27EnvSugeridoUI(pre) {
+  const costo = parseFloat((document.getElementById(pre + '-costo') || {}).value) || 0;
+  const sug = p27SugeridoEnvase(costo);
+  const hint = document.getElementById(pre + '-precio-sugerido'), inp = document.getElementById(pre + '-precio-venta');
+  if (hint) hint.textContent = costo > 0 ? `Sugerido: $${sug.toFixed(2)} (costo ×${pv().multEnvase}, al más cercano de $${pv().redondeo.toFixed(2)}). Puedes cambiarlo. Es solo el envase: el perfume y el sellado se suman aparte.` : 'Escribe el costo y te sugiero el precio de venta del envase.';
+  if (inp && costo > 0 && inp.dataset.auto !== '0') inp.value = sug.toFixed(2);
+}
+function p27LeerPrecioEnvase(pre, costo) {
+  const raw = parseFloat((document.getElementById(pre + '-precio-venta') || {}).value), sug = p27SugeridoEnvase(costo);
+  if (raw > 0) return { precio: +raw.toFixed(2), manual: Math.abs(raw - sug) > 0.001 };
+  return { precio: sug, manual: false };
+}
 function guardarPreciosVenta() {
   const p = pv();
+  ['30', '80', '120'].forEach(k => { const el = document.getElementById('pv-liq-' + k); const n = el ? parseFloat(el.value) : NaN; if (!isNaN(n) && n > 0) p.liquidoFijo[k] = n; });   // V135
   Object.keys(PV_CAMPOS_PANEL).forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -16985,7 +17096,7 @@ function abrirModalDesprenderLote(loteMadreId) {
   renderAvisoEnvaseCliente(madre);
   document.getElementById('enfrascado-modal-title').innerHTML = `✂️ Desprender porción — ${madre.esenciaNombre} <span style="font-family:'Inter',sans-serif;font-size:16px;opacity:0.7;">(${madre.codigo} · disponible: ${madre.volumenNominalDisponible}ml)</span>`;
   const selPedido = document.getElementById('ef-pedido-desprender');
-  const disponibles = db.pedidos.filter(p => (p.estado === 'Aprobado' && !p.loteId) || (madre.reservas || []).some(r => r.pedidoId === p.id));
+  const disponibles = db.pedidos.filter(p => !p.soloArticulos && ((p.estado === 'Aprobado' && !p.loteId) || (madre.reservas || []).some(r => r.pedidoId === p.id)));
   selPedido.innerHTML = '<option value="">— Para stock (sin cliente) —</option>' +
     disponibles.map(p => `<option value="${p.id}">${p.codigo ? p.codigo + ' — ' : ''}${p.clienteNombre} — ${p.esenciaNombre}</option>`).join('');
   document.getElementById('ef-pedido-desprender-wrap').style.display = 'block';
@@ -17953,7 +18064,7 @@ function poblarDatalistColoresCaja() {
 function resetArticuloExtraForm() {
   editandoArticuloExtraId = null;
   document.getElementById('ae-nombre').value = '';
-  document.getElementById('ae-descripcion').value = ''; document.getElementById('ae-activo').checked = true; document.getElementById('ae-vitrina').checked = true;   // V133
+  document.getElementById('ae-descripcion').value = ''; document.getElementById('ae-activo').checked = true; document.getElementById('ae-vitrina').checked = false;   // V135: nada se muestra por defecto
   document.getElementById('ae-tamano').value = '';
   document.getElementById('ae-color').value = '';
   document.getElementById('ae-cantidad').value = '';
@@ -17994,11 +18105,16 @@ function guardarArticuloExtra() {
   const precioVenta = parseFloat(document.getElementById('ae-precio-venta').value) || 0;
   const foto = document.getElementById('ae-foto-data').value;
   const nota = document.getElementById('ae-nota').value;
-  const aeDescripcion = (document.getElementById('ae-descripcion') || {}).value || '', aeActivo = document.getElementById('ae-activo') ? document.getElementById('ae-activo').checked : true, aeVitrina = document.getElementById('ae-vitrina') ? document.getElementById('ae-vitrina').checked : true;   // V133
+  const aeDescripcion = (document.getElementById('ae-descripcion') || {}).value || '', aeActivo = document.getElementById('ae-activo') ? document.getElementById('ae-activo').checked : true, aeVitrina = document.getElementById('ae-vitrina') ? document.getElementById('ae-vitrina').checked : false;   // V135
   const fechaCompra = document.getElementById('ae-fecha-compra').value || hoyISO();
   const proveedor = resolverProveedor('ae-proveedor', 'ae-proveedor-nuevo');
   const costoLoteAe = parseFloat(document.getElementById('ae-costo-lote').value) || 0;
   let refAe = null;
+  if (aeVitrina) {   // V135: precio y foto obligatorios para mostrarlo; sin descripción solo se avisa
+    if (!(precioVenta > 0)) { alert('Para mostrar este artículo en el Catálogo escribe su precio de venta (mayor a $0).'); return; }
+    if (!foto) { alert('Para mostrarlo en el Catálogo sube primero su foto.'); return; }
+    if (!aeDescripcion.trim() && !confirm('Este artículo no tiene descripción.\n\nAceptar = mostrarlo en el Catálogo así · Cancelar = volver a completarla.')) return;
+  }
 
   if (editandoArticuloExtraId) {
     const a = db.articulosExtra.find(x => x.id === editandoArticuloExtraId);
@@ -18044,7 +18160,7 @@ function editarArticuloExtra(id) {
   poblarSelectoresProveedor();
   poblarDatalistColoresArticuloExtra();
   document.getElementById('ae-nombre').value = a.nombre;
-  document.getElementById('ae-descripcion').value = a.descripcion || ''; document.getElementById('ae-activo').checked = a.activo !== false; document.getElementById('ae-vitrina').checked = a.mostrarEnVitrina !== false;   // V133
+  document.getElementById('ae-descripcion').value = a.descripcion || ''; document.getElementById('ae-activo').checked = a.activo !== false; document.getElementById('ae-vitrina').checked = a.mostrarEnVitrina === true;   // V135
   document.getElementById('ae-tamano').value = a.tamano || '';
   document.getElementById('ae-color').value = a.color || '';
   document.getElementById('ae-cantidad').value = '';
@@ -18091,6 +18207,7 @@ function abrirModalMovimientoArticuloExtra(articuloId) {
   document.getElementById('mae-fecha').value = hoyISO();
   document.getElementById('mae-precio').value = a.precioVenta || '';
   document.getElementById('mae-cliente').value = '';
+  { const sel = document.getElementById('mae-cliente-id'); sel.innerHTML = '<option value="">— sin cliente registrado —</option>' + (db.clientes || []).slice().sort((x, y) => String(x.nombre).localeCompare(String(y.nombre))).map(c => `<option value="${p27EscHtml(String(c.id))}">${p27EscHtml(c.nombre)}</option>`).join(''); sel.value = ''; }   // V135
   document.getElementById('movimiento-ae-titulo').textContent = `Registrar Movimiento — ${a.nombre}`;
   onTipoMovimientoArticuloExtraChange();
   openModal('modal-movimiento-articulo-extra');
@@ -18100,6 +18217,7 @@ function onTipoMovimientoArticuloExtraChange() {
   const tipo = document.getElementById('mae-tipo').value;
   const precioWrap = document.getElementById('mae-precio-wrap');
   const clienteLabel = document.getElementById('mae-cliente-label');
+  document.getElementById('mae-cliente-id-wrap').style.display = tipo === 'canje' ? 'none' : '';   // V135: el canje no suma puntos
   if (tipo === 'canje') {
     precioWrap.style.display = 'none';
     clienteLabel.textContent = 'Motivo del canje (opcional)';
@@ -18126,6 +18244,7 @@ function guardarMovimientoArticuloExtra() {
     if (!confirm(`Solo hay ${a.stock||0} unidades de "${a.nombre}" en stock. ¿Continuar igual?`)) return;
   }
 
+  const _cli = tipo === 'venta' ? (db.clientes || []).find(c => String(c.id) === document.getElementById('mae-cliente-id').value) : null;   // V135
   a.stock = Math.max(0, (a.stock||0) - cantidad);
   db.ventasArticulosExtra.push({
     id: Date.now() + Math.random(),
@@ -18136,7 +18255,8 @@ function guardarMovimientoArticuloExtra() {
     fecha,
     precioUnitario,
     total: +(precioUnitario * cantidad).toFixed(2),
-    clienteOMotivo,
+    clienteOMotivo: clienteOMotivo || (_cli ? _cli.nombre : ''),
+    clienteId: _cli ? _cli.id : null,   // V135: con cliente registrado suma puntos y sale en su cuenta
   });
   saveToDrive();
   closeModal('modal-movimiento-articulo-extra');
@@ -18428,7 +18548,7 @@ function renderChart(canvasId, tipo, labels, datasets, opts) {
 function renderDashPendientesAviso() {
   const el = document.getElementById('dash-pendientes-aviso');
   if (!el) return;
-  const pendientesLista = db.pedidos.filter(p => p.estado === 'Aprobado');
+  const pendientesLista = db.pedidos.filter(p => p.estado === 'Aprobado' && !p.soloArticulos);
   const pendientes = pendientesLista.length;
   const urgentes = pendientesLista.filter(p => p.prioridad === 'Urgente').length;
   const altas = pendientesLista.filter(p => p.prioridad === 'Alta').length;
@@ -18811,6 +18931,7 @@ function calcularFilasMateriaPrima() {
     // "parten" ni se "juntan" envases entre columnas).
     return {
       key: `envase-${vol}`, label: `Envase ${vol}ml`, stockLabel: `${stock} unidades`, valor,
+      ingresoVenta: deEsteVolumen.reduce((s, e) => s + (e.stock || 0) * p27PrecioEnvaseVenta(e), 0),   // V135: con el precio de venta de cada envase
       rinde100: vol === 100 ? stock : 0, rinde50: vol === 50 ? stock : 0,
     };
   };
@@ -18848,7 +18969,7 @@ function calcularFilasMateriaPrima() {
     { key: 'vineta-esencias', label: 'Viñetas de Esencias', stockLabel: `${stockVinIlustrativa} unidades`, valor: valorVinIlustrativa, rinde100: stockVinIlustrativa, rinde50: stockVinIlustrativa, excluirDeLimite: true },
     { key: 'vineta-qr', label: 'Viñeta de QR', stockLabel: `${vinQrReg.stock||0} unidades`, valor: (vinQrReg.stock||0)*(vinQrReg.costoUnitario||0), rinde100: vinQrReg.stock||0, rinde50: vinQrReg.stock||0, excluirDeLimite: true },
   ];
-  filas.forEach(f => { f.ingresoPotencial = ingresoDeValor(f.valor, f.key); });
+  filas.forEach(f => { f.ingresoPotencial = f.ingresoVenta !== undefined ? f.ingresoVenta : ingresoDeValor(f.valor, f.key); });
   return filas;
 }
 calcularFilasMateriaPrima.multIngresoActual = () => 2 + ((db.margenVentaPct !== undefined ? db.margenVentaPct : 70)/100);
@@ -19223,9 +19344,9 @@ function p27StockDesdeEnfrascado(lote, frascos, fecha) {
         catalogoId: p27CatalogoIdDe(lote.esenciaNombre, dis), esenciaNombre: lote.esenciaNombre || '', disenador: dis,
         volumen: mlDeCategoria(f.categoria) || null, cierre: cierreDeCategoria(f.categoria) === 'sellado' ? 'Sellado' : 'Rosca',
         envaseId: f.envaseId != null ? f.envaseId : null, envaseNombre: f.nombre || '', fotoReal: '',
-        precioVenta: pedido && pedido.precioVenta ? pedido.precioVenta : 0, costoProduccion: +(f.costoTotalUnit || 0).toFixed(2), fechaEnvasado: fecha || hoyISO(),
+        precioVenta: pedido && pedido.precioVenta ? pedido.precioVenta : p27PrecioSugeridoStock({ volumen: mlDeCategoria(f.categoria), cierre: cierreDeCategoria(f.categoria) === 'sellado' ? 'Sellado' : 'Rosca', envaseId: f.envaseId, envaseNombre: f.nombre }), costoProduccion: +(f.costoTotalUnit || 0).toFixed(2), fechaEnvasado: fecha || hoyISO(),
         estado: (pedido || clienteN) ? 'vinculado' : 'libre', clienteId: pedido ? pedido.clienteId : null, clienteNombre: clienteN, pedidoId: pedido ? pedido.id : null,
-        mostrarEnVitrina: true, notas: '' });
+        mostrarEnVitrina: false, descripcion: '', notas: '' });   // V135: nace oculto hasta confirmar precio y foto y activar el check
       creadas++;
     }
   });
@@ -19265,7 +19386,39 @@ function p27LiberarStockPorPedido(p, loteAntes) {
       u.estado = 'libre'; u.clienteId = null; u.clienteNombre = ''; u.pedidoId = null; n++;
     }
   });
+  if (p.stockId != null) { p.stockIdAnterior = p.stockId; p.stockId = null; }   // V135: un pedido cancelado ya no apunta a la unidad
+  p.listoParaEntrega = false;
   return n;
+}
+// V135: artículos extra de un pedido (solo artículos o junto a un perfume) y registro de su venta.
+function p27ArticulosPedidoHtml(p) {
+  const l = p.articulosDetalle; if (!Array.isArray(l) || !l.length) return '';
+  const total = l.reduce((s, a) => s + a.precio * a.cantidad, 0);
+  const hay = a => { const art = (db.articulosExtra || []).find(x => String(x.id) === String(a.id)); return art ? (art.stock || 0) : 0; };
+  const filas = l.map(a => `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${a.cantidad} × ${p27Esc(a.nombre)}${a.sujeto && !p.articulosVendidos ? ` <span style="color:#F9CA6B;font-weight:600;">⚠️ sujeto a disponibilidad (hay ${hay(a)})</span>` : ''}</span><span>$${(a.precio * a.cantidad).toFixed(2)}</span></div>`).join('');
+  const pie = p.articulosVendidos
+    ? `<div style="margin-top:6px;color:#4ADE80;font-weight:600;">✅ Venta de artículos registrada${p.fechaVentaArticulos ? ' el ' + formatFecha(p.fechaVentaArticulos) : ''}</div>`
+    : (p.estado === 'Cancelado' ? '' : `<button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="p27RegistrarVentaArticulosPedido(${p.id})">💰 Registrar venta de artículos</button>`);
+  return `<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px;background:rgba(255,255,255,0.03);"><div style="font-weight:700;margin-bottom:4px;">🧺 Artículos extra del pedido · $${total.toFixed(2)}</div>${filas}${pie}</div>`;
+}
+function p27RegistrarVentaArticulosPedido(id) {
+  const p = db.pedidos.find(x => x.id === id);
+  if (!p || !Array.isArray(p.articulosDetalle) || !p.articulosDetalle.length || p.articulosVendidos) return;
+  const falta = [];
+  p.articulosDetalle.forEach(l => { const a = (db.articulosExtra || []).find(x => String(x.id) === String(l.id)); const hay = a ? (a.stock || 0) : 0; if (!a || hay < l.cantidad) falta.push(`${l.nombre}: pide ${l.cantidad}, hay ${hay}`); });
+  const msg = falta.length ? 'No alcanza el inventario de:\n' + falta.join('\n') + '\n\n¿Registrar la venta igual? El inventario de esos artículos quedará en 0.'
+    : `¿Registrar la venta de los artículos de ${p.codigo || 'este pedido'}? Se descontará del inventario de Artículos Extra.`;
+  if (!confirm(msg)) return;
+  const fecha = hoyISO();
+  p.articulosDetalle.forEach(l => {
+    const a = (db.articulosExtra || []).find(x => String(x.id) === String(l.id));
+    if (a) a.stock = Math.max(0, (a.stock || 0) - l.cantidad);
+    db.ventasArticulosExtra.push({ id: Date.now() + Math.random(), articuloId: a ? a.id : l.id, nombre: l.nombre, cantidad: l.cantidad, tipo: 'venta', fecha, precioUnitario: l.precio, total: +(l.precio * l.cantidad).toFixed(2), clienteOMotivo: `${p.clienteNombre || ''} · ${p.codigo || ''}`.trim(), pedidoId: p.id, clienteId: p.clienteId != null ? p.clienteId : null });   // V135: suma puntos al cliente
+    l.sujeto = false;
+  });
+  p.articulosVendidos = true; p.fechaVentaArticulos = fecha;
+  if (p.soloArticulos) p.estado = 'Entregado';   // un pedido solo de artículos termina con su venta
+  saveToDrive(); renderAll();
 }
 // Importación de una solicitud de la Vitrina: campos nuevos (stock, precio por confirmar, términos, extras con detalle).
 function p27PostImportSolicitud(s, ped) {
@@ -19279,6 +19432,14 @@ function p27PostImportSolicitud(s, ped) {
   if (Array.isArray(s.extrasDetalle) && s.extrasDetalle.length) {
     ped.extrasDetalle = s.extrasDetalle.map(x => ({ id: x.id, nombre: x.nombre, precio: x.precio }));
     notas.push('Extras: ' + ped.extrasDetalle.map(x => `${x.nombre}${x.precio ? ' ($' + Number(x.precio).toFixed(2) + ')' : ''}`).join(', ') + '.');
+  }
+  if (s.soloArticulos === true) {   // V135: pedido de solo artículos (sin perfume, sin lote, sin maceración)
+    ped.soloArticulos = true; ped.loteId = null; ped.esenciaNombre = ''; ped.familiaOlfativa = ''; ped.disenador = '';
+    notas.push('🧺 PEDIDO SOLO DE ARTÍCULOS: sin perfume, sin lote y sin maceración. El inventario se descuenta al registrar la venta.');
+  }
+  if (Array.isArray(s.articulos) && s.articulos.length) {   // V135: artículos extra (no se descuentan al importar)
+    ped.articulosDetalle = s.articulos.map(a => ({ id: a.id, nombre: a.nombre, precio: Number(a.precio) || 0, cantidad: Math.floor(Number(a.cantidad)) || 1, sujeto: a.sujeto === true }));
+    notas.push('Artículos extra: ' + ped.articulosDetalle.map(a => `${a.cantidad} × ${a.nombre}${a.sujeto ? ' (⚠️ sujeto a disponibilidad)' : ''}`).join(', ') + '.');
   }
   if (s.stockId != null && s.stockId !== '') {
     const u = p27StockLista().find(x => String(x.id) === String(s.stockId));
@@ -19316,7 +19477,7 @@ function renderPerfumesStock() {
           <div style="font-size:12px;opacity:0.6;">${p27EscHtml(u.disenador || '—')}</div>
           <div style="font-size:12px;margin-top:4px;">${u.volumen || '?'} ml · ${p27EscHtml(u.cierre || '')} · ${p27EscHtml(u.envaseNombre || 'sin envase')}</div>
           <div style="font-size:12px;margin-top:2px;">Precio $${(u.precioVenta || 0).toFixed(2)} <span style="opacity:0.55;">· costo $${(u.costoProduccion || 0).toFixed(2)}</span></div>
-          <div style="font-size:12px;margin-top:2px;">${estTxt}${u.estado !== 'vendido' ? (u.mostrarEnVitrina === false ? ' · 🙈 oculto en Vitrina' : ' · 👁️ visible en Vitrina') : ''}</div>
+          <div style="font-size:12px;margin-top:2px;">${estTxt}${p27StockVitrinaTxt(u)}</div>
           ${loteBadge}
         </div>
       </div>
@@ -19324,7 +19485,7 @@ function renderPerfumesStock() {
     </div>`;
   };
   el.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">${filtro}<button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="p27StockAbrir(null)">+ Perfume envasado</button></div>
-    <div style="font-size:12px;opacity:0.7;margin-bottom:12px;">Solo los perfumes 🟢 libres con "Mostrar en Vitrina" activo se ofrecen a los clientes. Vender o regalar desde aquí no vuelve a descontar materia prima.</div>
+    <div style="font-size:12px;opacity:0.7;margin-bottom:12px;">Un perfume nuevo nace oculto: confirma su precio, súbele la foto y activa "Mostrar en el Catálogo". Los 🟢 libres se ofrecen a los clientes; los 🔗 vinculados con el check activo salen como "Reservado". Vender o regalar desde aquí no vuelve a descontar materia prima.</div>
     ${ver.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;">${ver.map(tarjeta).join('')}</div>` : '<div class="card" style="text-align:center;opacity:0.7;">No hay perfumes en esta vista. Se agregan solos al envasar un lote, o con "+ Perfume envasado".</div>'}`;
 }
 // ---- Alta / edición manual ----
@@ -19343,17 +19504,38 @@ function p27StockAbrir(id) {
   document.getElementById('st-envase').value = u ? (u.envaseNombre || '') : '';
   document.getElementById('st-precio').value = u ? (u.precioVenta || '') : ''; document.getElementById('st-costo').value = u ? (u.costoProduccion || '') : '';
   document.getElementById('st-fecha').value = u ? (u.fechaEnvasado || hoyISO()) : hoyISO();
-  document.getElementById('st-vitrina').checked = u ? u.mostrarEnVitrina !== false : true; document.getElementById('st-notas').value = u ? (u.notas || '') : '';
+  document.getElementById('st-vitrina').checked = u ? u.mostrarEnVitrina === true : false; document.getElementById('st-notas').value = u ? (u.notas || '') : '';
+  document.getElementById('st-descripcion').value = u ? (u.descripcion || '') : '';
+  document.getElementById('st-precio').dataset.auto = (u && u.precioVenta > 0) ? '0' : '1'; p27StockSugeridoUI();   // V135
   document.getElementById('st-foto-data').value = u ? (u.fotoReal || '') : '';
   const pv = document.getElementById('st-foto-preview'); pv.innerHTML = u && u.fotoReal ? `<img src="${u.fotoReal}" style="max-width:100%;max-height:100%;">` : '📷'; const _cl = document.getElementById('st-foto-clear'); if (_cl) _cl.style.display = u && u.fotoReal ? '' : 'none';
   openModal('modal-stock');
+}
+// V135: un perfume solo se muestra en el Catálogo con precio confirmado y foto; sin descripción se avisa y se puede continuar.
+function p27StockValidarVitrina(u) {
+  if (!(Number(u.precioVenta) > 0)) { alert('Para mostrar este perfume en el Catálogo primero confirma su precio de venta (mayor a $0).'); return false; }
+  if (!u.fotoReal) { alert('Para mostrarlo en el Catálogo primero sube la foto real de este perfume.'); return false; }
+  if (!String(u.descripcion || '').trim() && !confirm('Este perfume no tiene descripción.\n\nAceptar = mostrarlo en el Catálogo así · Cancelar = volver a completarla.')) return false;
+  return true;
+}
+function p27StockSugeridoUI() {
+  const d = { volumen: parseInt(document.getElementById('st-volumen').value) || 0, cierre: document.getElementById('st-cierre').value, envaseNombre: document.getElementById('st-envase').value };
+  const sug = p27PrecioSugeridoStock(d), hint = document.getElementById('st-precio-sugerido'), inp = document.getElementById('st-precio');
+  if (hint) hint.textContent = sug > 0 ? `Sugerido: $${sug.toFixed(2)} = perfume ${d.volumen} ml + envase${d.cierre === 'Sellado' ? ' + sellado' : ''}. Ya incluye todo: al cliente no se le suma nada más. Puedes cambiarlo.` : 'Elige volumen, cierre y envase y te sugiero el precio final.';
+  if (inp && sug > 0 && inp.dataset.auto !== '0') inp.value = sug.toFixed(2);
+}
+function p27StockVitrinaTxt(u) {
+  if (u.estado === 'vendido') return '';
+  if (u.mostrarEnVitrina !== true) return ' · 🙈 oculto en el Catálogo';
+  if (!(Number(u.precioVenta) > 0) || !u.fotoReal) return ' · ⚠️ marcado, pero no se muestra: falta ' + (!(Number(u.precioVenta) > 0) ? 'el precio' : 'la foto');
+  return u.estado === 'libre' ? ' · 👁️ visible en el Catálogo' : ' · 👁️ visible como "Reservado"';
 }
 function p27StockCopiar() {
   const id = parseFloat(document.getElementById('st-usar').value); const u = p27StockLista().find(x => x.id === id); if (!u) return;
   document.getElementById('st-esencia').value = u.esenciaNombre; document.getElementById('st-disenador').value = u.disenador || '';
   document.getElementById('st-volumen').value = u.volumen || ''; document.getElementById('st-cierre').value = u.cierre || 'Rosca';
   document.getElementById('st-envase').value = u.envaseNombre || ''; document.getElementById('st-precio').value = u.precioVenta || '';
-  document.getElementById('st-foto-data').value = u.fotoReal || '';
+  document.getElementById('st-foto-data').value = u.fotoReal || ''; document.getElementById('st-descripcion').value = u.descripcion || '';
   document.getElementById('st-foto-preview').innerHTML = u.fotoReal ? `<img src="${u.fotoReal}" style="max-width:100%;max-height:100%;">` : '📷';
 }
 function p27StockGuardar() {
@@ -19364,7 +19546,8 @@ function p27StockGuardar() {
   const datos = { esenciaNombre: esencia, disenador: dis, catalogoId: p27CatalogoIdDe(esencia, dis), volumen, cierre: document.getElementById('st-cierre').value,
     envaseId: ev ? ev.id : null, envaseNombre: envNombre, precioVenta: parseFloat(document.getElementById('st-precio').value) || 0,
     costoProduccion: parseFloat(document.getElementById('st-costo').value) || 0, fechaEnvasado: document.getElementById('st-fecha').value || hoyISO(),
-    fotoReal: document.getElementById('st-foto-data').value || '', mostrarEnVitrina: document.getElementById('st-vitrina').checked, notas: document.getElementById('st-notas').value };
+    fotoReal: document.getElementById('st-foto-data').value || '', mostrarEnVitrina: document.getElementById('st-vitrina').checked, descripcion: document.getElementById('st-descripcion').value.trim(), notas: document.getElementById('st-notas').value };
+  if (datos.mostrarEnVitrina && !p27StockValidarVitrina(datos)) return;   // V135
   if (stockEditandoId != null) { const u = p27StockLista().find(x => x.id === stockEditandoId); if (u) Object.assign(u, datos); }
   else p27StockLista().push({ id: Date.now() + Math.random(), loteId: null, enfrascadoCodigo: '', estado: 'libre', clienteId: null, clienteNombre: '', pedidoId: null, ...datos });
   closeModal('modal-stock'); saveToDrive(); renderLotes();
@@ -19374,7 +19557,7 @@ function p27StockEliminar(id) {
   if (!confirm('¿Eliminar esta unidad de Perfumes en Stock? Solo úsalo si la registraste por error.')) return;
   db.perfumesStock = p27StockLista().filter(x => x.id !== id); saveToDrive(); renderLotes();
 }
-function p27StockToggleVitrina(id) { const u = p27StockLista().find(x => x.id === id); if (!u) return; u.mostrarEnVitrina = u.mostrarEnVitrina === false; saveToDrive(); renderLotes(); }
+function p27StockToggleVitrina(id) { const u = p27StockLista().find(x => x.id === id); if (!u) return; if (u.mostrarEnVitrina === true) u.mostrarEnVitrina = false; else { if (!p27StockValidarVitrina(u)) return; u.mostrarEnVitrina = true; } saveToDrive(); renderLotes(); }   // V135
 // ---- Vender / regalar ----
 function p27StockRutaLote(u) {
   const lote = u.loteId ? (db.lotes || []).find(l => l.id === u.loteId) : null;
@@ -19506,7 +19689,9 @@ function p27EntradaPuntosCliente(clienteId) {
   const c = (db.clientes || []).find(x => x.id === clienteId) || {};
   const vs = (db.ventas || []).filter(v => v.clienteId === clienteId && v.fecha);
   return {
-    compras: vs.filter(v => !v.esRegalo && (v.precio || 0) > 0).map(v => ({ id: v.id, fecha: v.fecha, monto: v.precio, descripcion: 'Compra — ' + (v.fragancia || 'Perfume') })),
+    compras: vs.filter(v => !v.esRegalo && (v.precio || 0) > 0).map(v => ({ id: v.id, fecha: v.fecha, monto: v.precio, descripcion: 'Compra — ' + (v.fragancia || 'Perfume') }))
+      .concat((db.ventasArticulosExtra || []).filter(m => m.tipo === 'venta' && m.clienteId != null && String(m.clienteId) === String(clienteId) && m.fecha && (Number(m.total) || 0) > 0)
+        .map(m => ({ id: 'art' + m.id, fecha: m.fecha, monto: Number(m.total), descripcion: 'Compra — ' + ((Number(m.cantidad) || 1) > 1 ? m.cantidad + ' × ' : '') + (m.nombre || 'Artículo extra') }))),   // V135: las ventas de artículos también suman puntos
     regalos: vs.filter(v => v.esRegalo).map(v => ({ fecha: v.fecha, descripcion: 'Regalo — ' + (v.fragancia || 'Perfume') })),
     ajustes: (c.ajustesPuntos || []).filter(a => a.fecha).map(a => ({ id: a.id, fecha: a.fecha, puntos: Math.round(a.puntos || 0), descripcion: (a.motivo || 'Ajuste') + (a.detalle ? ' — ' + a.detalle : '') })),
     entregas: (c.lealtadEntregados || []).filter(e => e.fecha).map(e => ({ ciclo: e.ciclo, umbral: e.umbral, fecha: e.fecha }))
@@ -19566,12 +19751,12 @@ function p27SplitOcasiones(x) { const s = String(x || ''), sep = /[;\n]/.test(s)
       <div class="field"><label>Esencia</label><input id="st-esencia" list="lista-st-esencias" placeholder="Nombre del perfume" autocomplete="off"><datalist id="lista-st-esencias"></datalist></div>
       <div class="field"><label>Diseñador</label><input id="st-disenador" autocomplete="off"></div>
       <div class="grid-2">
-        <div class="field"><label>Volumen (ml)</label><input id="st-volumen" type="number" min="1" placeholder="50 o 100"></div>
-        <div class="field"><label>Cierre</label><select id="st-cierre"><option value="Rosca">Rosca</option><option value="Sellado">Sellado</option></select></div>
+        <div class="field"><label>Volumen (ml)</label><input id="st-volumen" type="number" min="1" placeholder="50 o 100" oninput="p27StockSugeridoUI()"></div>
+        <div class="field"><label>Cierre</label><select id="st-cierre" onchange="p27StockSugeridoUI()"><option value="Rosca">Rosca</option><option value="Sellado">Sellado</option></select></div>
       </div>
-      <div class="field"><label>Envase</label><select id="st-envase"></select></div>
+      <div class="field"><label>Envase</label><select id="st-envase" onchange="p27StockSugeridoUI()"></select></div>
       <div class="grid-2">
-        <div class="field"><label>Precio de venta ($)</label><input id="st-precio" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Precio de venta ($) — es el precio final que ve el cliente</label><input id="st-precio" type="number" step="0.01" placeholder="0.00" oninput="this.dataset.auto='0'"><div id="st-precio-sugerido" style="font-size:11px;opacity:0.75;margin-top:4px;"></div></div>
         <div class="field"><label>Costo de producción ($, solo admin)</label><input id="st-costo" type="number" step="0.01" placeholder="0.00"></div>
       </div>
       <div class="field"><label>Fecha de envasado</label><input id="st-fecha" type="date"></div>
@@ -19587,7 +19772,8 @@ function p27SplitOcasiones(x) { const s = String(x || ''), sep = /[;\n]/.test(s)
           <input type="hidden" id="st-foto-data" value="">
         </div>
       </div>
-      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="st-vitrina" style="width:auto;" checked><label style="margin:0;" for="st-vitrina">Mostrar en la Vitrina (si está libre)</label></div>
+      <div class="field" style="display:flex;flex-direction:row;align-items:center;gap:10px;"><input type="checkbox" id="st-vitrina" style="width:auto;"><label style="margin:0;" for="st-vitrina">Mostrar en el Catálogo (necesita precio confirmado y foto)</label></div>
+      <div class="field"><label>Descripción (opcional, la ve el cliente en "Listos para entrega")</label><input id="st-descripcion" autocomplete="off"></div>
       <div class="field"><label>Notas internas</label><input id="st-notas" autocomplete="off"></div>
       <div class="modal-actions"><button type="button" class="btn btn-outline" onclick="closeModal('modal-stock')">Cancelar</button><button type="button" class="btn btn-primary" onclick="p27StockGuardar()">Guardar</button></div>
     </div>
