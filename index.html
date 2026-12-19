@@ -431,6 +431,26 @@
   [data-tema="dark"] .stepper-cant button { background: #12302F; color: #7FE3D6; }
   [data-tema="dark"] .desglose { background: #1B2740; }
   [data-tema="dark"] .devuelta-tag { background: #2A3550; color: #C9D3EA; }
+  /* ── V21: menú de la cuenta, administrar cuenta y cambio de envase con precios ── */
+  .menu-cuenta { position: fixed; z-index: 300; display: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 30px rgba(20,40,60,.22); padding: 6px; }
+  .menu-cuenta.open { display: block; }
+  .menu-cuenta button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: 15px; padding: 13px 12px; border-radius: 12px; cursor: pointer; text-align: left; }
+  .menu-cuenta button:hover, .menu-cuenta button:focus-visible { background: var(--grad-soft); outline: none; }
+  .menu-cuenta .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+  .admc-dato { display: flex; flex-direction: column; gap: 1px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .admc-dato span { color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .admc-sec { border: 1px solid var(--line); border-radius: 14px; padding: 2px 14px; margin-top: 12px; background: var(--card); }
+  .admc-sec summary { cursor: pointer; font-weight: 700; padding: 13px 0; list-style: none; }
+  .admc-sec summary::-webkit-details-marker { display: none; }
+  .admc-sec[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .admc-peligro { border: 2px solid #E9A4B0; background: #FFF3F5; border-radius: 14px; padding: 12px 14px; margin-top: 18px; }
+  .admc-peligro h3 { margin: 0 0 6px; color: #B4324F; }
+  .btn-peligro { background: #D6455F; color: #fff; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; font: inherit; }
+  .btn-peligro:disabled { opacity: .5; cursor: not-allowed; }
+  .cambio-op .env-precio { margin-top: 4px; font-size: 17px; }
+  .cambio-op .dif { font-size: 12px; color: var(--muted); display: block; }
+  [data-tema="dark"] .admc-peligro { background: #3A1E27; border-color: #7A3445; }
+  [data-tema="dark"] .admc-peligro h3 { color: #FF8BA3; }
 </style>
 </head>
 <body>
@@ -446,7 +466,7 @@
       <button class="nav-btn" data-v="stock" onclick="irA('stock')"><span class="ni">⚡</span><span class="nt">Listos para entrega</span></button>
       <button class="nav-btn" data-v="esencias" onclick="irA('esencias')"><span class="ni">🌸</span><span class="nt">Esencias</span></button>
       <button id="nav-puntos" class="nav-btn" data-v="puntos" onclick="irAPuntos()"><span class="ni">🎁</span><span class="nt">Consulta de puntos</span></button>
-      <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="irACuenta()"><span class="ni">👤</span><span class="nt">Iniciar sesión</span></button>
+      <button id="nav-cuenta" class="nav-btn" data-v="cuenta" onclick="clickNavCuenta(event)" aria-haspopup="false" aria-expanded="false"><span class="ni">👤</span><span class="nt">Iniciar sesión</span></button>
       <button id="btn-tema" class="nav-btn nav-tema" onclick="alternarTema()" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" aria-pressed="false"><span class="ni">🌙</span></button>
     </nav>
   </div>
@@ -608,7 +628,7 @@
       <h2>📲 Confirma tu pedido</h2>
       <div id="resumen-pedido" class="resumen"></div>
       <div id="aviso-cuenta-pedido" class="banda-cuenta"></div>
-      <div class="campo"><label for="c-nombre">Primer nombre y primer apellido</label><input id="c-nombre" placeholder="Ej.: María López" autocomplete="name"></div>
+      <div class="campo"><label for="c-nombre">Un nombre y un apellido (el que prefieras)</label><input id="c-nombre" placeholder="Ej.: María López" autocomplete="name"></div>
       <div class="campo-doble campo">
         <div><label for="c-tipo">Contacto</label><select id="c-tipo" onchange="ajustarCampoContacto()"><option>WhatsApp</option><option>Teléfono</option><option>Email</option></select></div>
         <div><label for="c-contacto">Número o correo</label><input id="c-contacto" placeholder="7000-0000" autocomplete="tel" type="tel" inputmode="tel"></div>
@@ -658,6 +678,12 @@
 </div>
 
 <!-- Modal general (invitación, comentarios, eliminar cuenta) -->
+<div id="menu-cuenta" class="menu-cuenta" role="menu" aria-label="Opciones de tu cuenta">
+  <button role="menuitem" onclick="menuCuenta('mi')">👤 Mi cuenta</button>
+  <button role="menuitem" onclick="menuCuenta('admin')">⚙️ Administrar cuenta</button>
+  <div class="sep"></div>
+  <button role="menuitem" onclick="menuCuenta('salir')">🚪 Cerrar sesión</button>
+</div>
 <div id="modal-gen" class="modal-overlay" onclick="if(event.target===this)cerrarModalGen()">
   <div class="modal" id="modal-gen-in" style="max-height:92vh;overflow:auto;"></div>
 </div>
@@ -1503,7 +1529,7 @@ async function enviarSolicitud() {
   if (enviando) return;
   const nombre = $('c-nombre').value.trim(), contacto = $('c-contacto').value.trim(), lugar = $('c-lugar').value.trim();
   const tipoC = $('c-tipo').value;
-  if (nombre.split(/\s+/).filter(Boolean).length < 2) { mostrarAvisoPedido('Escribe tu primer nombre y tu primer apellido.'); return; }
+  if (nombre.split(/\s+/).filter(Boolean).length < 2) { mostrarAvisoPedido('Escribe un nombre y un apellido (el que prefieras).'); return; }
   if (!contacto) { mostrarAvisoPedido('Necesitamos un teléfono, WhatsApp o correo para contactarte.'); return; }
   if (tipoC === 'Email' ? !emailOk(contacto) : soloDig(contacto).length < 8) { mostrarAvisoPedido(tipoC === 'Email' ? 'Revisa tu correo: parece incompleto.' : 'Revisa tu número: parece incompleto.'); return; }
   if (!lugar) { mostrarAvisoPedido('Cuéntanos dónde prefieres recibirlo.'); return; }
@@ -1562,11 +1588,11 @@ async function enviarSolicitud() {
 function nuevoPedido() { estado = nuevoEstado(); irA('esencias'); }
 function confirmarPorWhatsapp() {
   if (!DATA.whatsappNumero) return;
-  window.open('https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(textoPedido('Hola, acabo de enviar una solicitud desde la Vitrina:')), '_blank');
+  window.open('https://wa.me/' + DATA.whatsappNumero + '?text=' + encodeURIComponent(textoPedido('Hola, envié un pedido desde My Parfum SV:')), '_blank');
 }
 function confirmarPorEmail() {
   if (!DATA.emailContacto) return;
-  window.location.href = 'mailto:' + DATA.emailContacto + '?subject=' + encodeURIComponent('Nueva solicitud desde la Vitrina — My Parfum SV') + '&body=' + encodeURIComponent(textoPedido('Hola, acabo de enviar una solicitud desde la Vitrina:'));
+  window.location.href = 'mailto:' + DATA.emailContacto + '?subject=' + encodeURIComponent('Nuevo pedido desde My Parfum SV') + '&body=' + encodeURIComponent(textoPedido('Hola, envié un pedido desde My Parfum SV:'));
 }
 
 // ═══════════════ CUENTA DE CLIENTE (V7) ═══════════════
@@ -1606,7 +1632,8 @@ function pintarNavCuenta() {
   const b = $('nav-cuenta'); if (!b) return;
   const n = CUENTA.perfil ? primerNombreDe(CUENTA.perfil.nombre) : '';
   const t = CUENTA.token ? (n || 'Mi cuenta') : 'Iniciar sesión';
-  b.querySelector('.nt').textContent = t; b.setAttribute('aria-label', t);
+  b.querySelector('.nt').textContent = CUENTA.token ? t + ' ▾' : t; b.setAttribute('aria-label', CUENTA.token ? t + ': abrir el menú de tu cuenta' : t);   // V21: con sesión es un menú
+  b.setAttribute('aria-haspopup', CUENTA.token ? 'menu' : 'false'); if (!CUENTA.token) cerrarMenuCuenta();
   const lb = $('lb-cuenta'); if (lb) lb.textContent = CUENTA.token ? 'Mi cuenta' : 'Iniciar sesión';
 }
 async function iniciarSesionGuardada() {
@@ -1635,6 +1662,21 @@ function pintarCuenta(html) { navPuntos = false; marcarNav(); $('cuenta-contenid
 function waLink(texto) { return DATA.whatsappNumero ? `https://wa.me/${DATA.whatsappNumero}?text=${encodeURIComponent(texto)}` : ''; }
 
 // ── Navegación a la cuenta ──
+// ── V21: menú del botón de sesión iniciada ──
+function clickNavCuenta(ev) { if (ev) ev.stopPropagation(); if (!CUENTA.token) { cerrarMenuCuenta(); irACuenta(); return; } toggleMenuCuenta(); }
+function toggleMenuCuenta() {
+  const m = $('menu-cuenta'), b = $('nav-cuenta');
+  if (m.classList.contains('open')) { cerrarMenuCuenta(); return; }
+  const r = b.getBoundingClientRect(), w = 232;
+  m.style.width = w + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+  m.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+  const primero = m.querySelector('button'); if (primero) primero.focus();
+}
+function cerrarMenuCuenta() { const m = $('menu-cuenta'); if (m) m.classList.remove('open'); const b = $('nav-cuenta'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function menuCuenta(op) { cerrarMenuCuenta(); if (op === 'mi') irACuenta(); else if (op === 'admin') irAAdminCuenta(); else cerrarSesion(); }
+document.addEventListener('click', (e) => { const m = $('menu-cuenta'); if (m && m.classList.contains('open') && !m.contains(e.target)) cerrarMenuCuenta(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenuCuenta(); });
+window.addEventListener('resize', cerrarMenuCuenta);
 function irACuenta() {
   if (CUENTA.token) pantMiCuenta(); else pantEntrar();
   mostrarVista('cuenta'); window.scrollTo(0, 0);
@@ -1741,18 +1783,18 @@ function pantCrear3(email) {
     <h2>🔐 Elige tu PIN</h2>
     <p>✔ Correo confirmado: <b>${esc(email)}</b></p>
     <div id="cuenta-msg"></div>
-    <div class="campo"><label for="cr-nombre">Primer nombre y primer apellido</label><input id="cr-nombre" placeholder="Ej.: María López" autocomplete="name" value="${esc(nombrePrevio)}"></div>
+    <div class="campo"><label for="cr-nombre">Un nombre y un apellido (el que prefieras)</label><input id="cr-nombre" placeholder="Ej.: María López" autocomplete="name" value="${esc(nombrePrevio)}"><small>Elige cuál de tus nombres y cuál de tus apellidos usar. Después no se pueden cambiar.</small></div>
     <div class="campo"><label for="cr-pin">PIN de 4 números</label><input id="cr-pin" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
     <div class="campo"><label for="cr-pin2">Repite tu PIN</label><input id="cr-pin2" class="pin-in" ${ATTR_PIN} autocomplete="new-password" placeholder="••••"></div>
     <div class="campo"><label for="cr-tel">Teléfono o WhatsApp</label><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000"><small>Lo usamos para ayudarte a recuperar tu cuenta si olvidas tu correo.</small></div>
     <label class="chk"><input type="checkbox" id="cr-mantener" checked> Mantener sesión en este dispositivo</label>
-    <div class="msg info" style="font-size:13px;">🔒 Guardamos tu correo, tu teléfono y tus compras para mostrarte tu historial y tus puntos. Tu PIN nadie lo puede ver. Puedes eliminar tu cuenta cuando quieras desde “Mi cuenta”.</div>
+    <div class="msg info" style="font-size:13px;">🔒 Guardamos tu correo, tu teléfono y tus compras para mostrarte tu historial y tus puntos. Tu PIN nadie lo puede ver. Puedes cambiar tus datos o eliminar tu cuenta cuando quieras desde el menú de tu nombre → “Administrar cuenta”.</div>
     <button id="btn-reg" class="btn" style="width:100%" onclick="cuentaRegistrarFinal('${esc(email)}')">Crear mi cuenta</button>
   </div>`);
 }
 async function cuentaRegistrarFinal(email) {
   const nombre = $('cr-nombre').value.trim(), pin = $('cr-pin').value, pin2 = $('cr-pin2').value, tel = $('cr-tel').value.trim(), mantener = $('cr-mantener').checked;
-  if (nombre.split(/\s+/).filter(Boolean).length < 2) { msg('Escribe tu primer nombre y tu primer apellido.'); return; }
+  if (nombre.split(/\s+/).filter(Boolean).length < 2) { msg('Escribe un nombre y un apellido (el que prefieras).'); return; }
   if (!/^\d{4}$/.test(pin)) { msg('Tu PIN debe tener exactamente 4 números.'); return; }
   if (pin !== pin2) { msg('Los dos PIN no coinciden.'); return; }
   if (soloDig(tel).length < 8) { msg('Escribe un teléfono o WhatsApp válido.'); return; }
@@ -1884,8 +1926,7 @@ async function consultarPuntosTel() {
 async function pantMiCuenta() {
   const p = CUENTA.perfil || {};
   pintarCuenta(`<div class="cuenta-card ancha">
-    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div>
-      <button class="btn btn-outline btn-mini" onclick="cerrarSesion()">Cerrar sesión</button></div>
+    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div></div>
     <div id="cuenta-msg"></div>
     <div class="cargando-pantalla" style="padding:30px 0;"><div class="spinner"></div><div>Cargando tu cuenta…</div></div></div>`);
   let pts, his, ped;
@@ -1895,8 +1936,7 @@ async function pantMiCuenta() {
   COMPRAS = (his && his.compras) || [];
   PEDIDOS = (ped && ped.pedidos) || []; EN_REVISION = (ped && ped.enRevision) || [];
   let html = `<div class="cuenta-card ancha">
-    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div>
-      <button class="btn btn-outline btn-mini" onclick="cerrarSesion()">Cerrar sesión</button></div>`;
+    <div class="cuenta-top"><div><h2>Hola, ${esc(primerNombreDe(p.nombre) || 'cliente')} 👋</h2><small>${esc(p.email || '')}</small></div></div>`;
   if (!pts.vinculado) {
     const wa = waLink('Hola, ya tengo cuenta en My Parfum SV con el correo ' + (p.email || '') + ' y quiero vincular mis compras anteriores. Mi nombre es ' + (p.nombre || '') + '.');
     html += `<div class="msg info">Todavía no tenemos compras ligadas a tu correo. Cuando hagas tu primer pedido con tu cuenta, aparecerá aquí. Si ya compraste antes con tu teléfono, pídele al administrador que vincule tus compras.</div>${wa ? `<a class="btn btn-wa btn-mini" target="_blank" rel="noopener" href="${wa}">💬 Vincular mis compras por WhatsApp</a>` : ''}`;
@@ -1904,8 +1944,7 @@ async function pantMiCuenta() {
   html += '</div>';
   if (PEDIDOS.length || EN_REVISION.length) html += `<div class="cuenta-card ancha"><h2>📦 Mis pedidos</h2><p style="font-size:14px;margin-top:0">Aquí ves en qué paso va cada uno.</p>${EN_REVISION.map(p => htmlPedido(p, -1)).join('')}${PEDIDOS.map((p, i) => htmlPedido(p, i)).join('')}</div>`;
   if (pts.vinculado) html += `<div class="cuenta-card ancha"><h2>🛍️ Historial de compras</h2>${COMPRAS.length ? COMPRAS.map((c, i) => htmlCompra(c, i)).join('') : '<p>Aún no tienes compras registradas.</p>'}</div>`;
-  html += `<div class="cuenta-card ancha"><h3>🔒 Tu privacidad</h3><p style="font-size:14px;">Guardamos tu correo, tu teléfono y tus compras solo para mostrarte tu historial y tus puntos. No mostramos tus datos a otros clientes.</p>
-    <button class="btn-link" style="color:#B4324F" onclick="pedirEliminarCuenta()">Eliminar mi cuenta</button></div>`;
+  html += `<div class="cuenta-card ancha"><h3>🔒 Tu privacidad</h3><p style="font-size:14px;">Guardamos tu correo, tu teléfono y tus compras solo para mostrarte tu historial y tus puntos. No mostramos tus datos a otros clientes. Para cambiar tus datos de acceso o eliminar tu cuenta, usa el menú de tu nombre → “Administrar cuenta”.</p></div>`;
   pintarCuenta(html);
   pintarMov();
 }
@@ -1968,6 +2007,7 @@ function htmlCompra(c, i) {
   const precio = c.devuelta ? `<span class="devuelta-tag">↩️ Devuelta${c.fechaDevolucion ? ' el ' + esc(fechaBonita(c.fechaDevolucion)) : ''}</span>` : c.esRegalo ? `🎁 Regalo${c.motivoRegalo && c.motivoRegalo !== 'Regalo' ? ' · ' + esc(c.motivoRegalo) : ''} (no suma puntos)` : fmt(c.precio);
   const acc = [];
   if (c.catalogoId != null) acc.push(`<button class="btn btn-mini" onclick="volverAPedir(${i})">🔁 Volver a pedir este perfume</button>`);
+  else if (!c.esRegalo && !c.devuelta && !c.esArticulo && c.esencia) acc.push(htmlPedirOtraVez(c.esencia, c.perfumeNoDisponible));   // V21: nunca se queda sin camino para pedirlo otra vez
   if (c.puedeComentar) acc.push(`<button class="btn btn-outline btn-mini" onclick="abrirComentar(${i})">${c.comentario ? '✏️ Editar mi opinión' : '⭐ Opinar'}</button>`);
   return `<div class="compra"><div class="compra-foto">${foto}</div><div class="compra-info">
     <div class="n">${esc(c.esencia)}<span style="font-weight:400;color:var(--muted)">${dis}</span></div>
@@ -1977,6 +2017,15 @@ function htmlCompra(c, i) {
     <div class="p">${precio}</div>
     ${c.comentario ? `<div class="d">Tu opinión: ${estrellasHtml(c.comentario.estrellas)}</div>` : ''}
     ${acc.length ? `<div class="compra-acc">${acc.join('')}</div>` : ''}</div></div>`;
+}
+function htmlPedirOtraVez(nombre, noDisponible) {
+  const wa = waLink('Hola, quiero volver a pedir el perfume ' + nombre + '.');
+  return (noDisponible ? '<div class="d">Este perfume ya no está en el catálogo.</div>' : '') + (wa ? `<a class="btn btn-wa btn-mini" target="_blank" rel="noopener" href="${wa}">💬 Pedirlo de nuevo por WhatsApp</a>` : '');
+}
+function volverAPedirPedido(i) {
+  const p = PEDIDOS[i]; const per = p && buscarPerfume(p.catalogoId);
+  if (!per) { alert('Este perfume ya no está disponible en el catálogo.'); return; }
+  estado = nuevoEstado(); estado.perfumeVisto = per; iniciarPedido(true);
 }
 function volverAPedir(i) {
   const c = COMPRAS[i]; const p = c && buscarPerfume(c.catalogoId);
@@ -2016,12 +2065,13 @@ function htmlPedido(p, i) {
   let avisos = '', acc = [];
   if (p.sinNumero) avisos += '<div class="msg info">Recibimos tu solicitud. El administrador la revisará y le asignará su número de orden.</div>';
   if (p.envaseEstado === 'porConfirmar') avisos += '<div class="msg info">⚠️ Tu envase está <b>sujeto a confirmación</b>: lo estamos consiguiendo. Si no se logra, te avisaremos y podrás elegir otro.</div>';
-  if (p.cambioPendiente) avisos += `<div class="msg ok">Elegiste <b>${esc(p.cambioPendiente.envaseNombre)}</b> como nuevo envase. El administrador lo confirmará pronto.</div>`;
+  if (p.cambioPendiente) { const cp = p.cambioPendiente; avisos += `<div class="msg ok">Elegiste <b>${esc(cp.envaseNombre)}</b> como nuevo envase. ${cp.precioPorConfirmar ? 'El administrador te dará el precio del cambio.' : `Tu total ahora es <b>${fmt(cp.precioNuevo)}</b> (antes ${fmt(cp.precioAntes)}).`} El administrador lo confirmará pronto.</div>`; }
   if (p.puedeCambiarEnvase) { avisos += '<div class="msg info">El administrador te habilitó para elegir otro envase. Tu cambio queda sujeto a su confirmación.</div>'; acc.push(`<button class="btn btn-mini" onclick="abrirCambioEnvase(${i})">🔄 Elegir otro envase</button>`); }
   if ((p.articulos || []).some(a => a.sujeto) && p.estado !== 'Cancelado' && p.estado !== 'Entregado') avisos += '<div class="msg info">⚠️ Algún artículo está <b>sujeto a disponibilidad</b>: el administrador te confirmará por mensaje si lo tiene.</div>';
   if (p.estado === 'Cancelado') avisos += '<div class="msg info">Este pedido fue cancelado. Si tienes dudas, escríbele al administrador.</div>';
   else if (p.estado === 'Listo') avisos += '<div class="msg ok">¡Tu perfume está listo! El administrador te contactará para coordinar la entrega.</div>';
   else if (p.estado !== 'Entregado' && !p.soloArticulos) avisos += '<div class="msg info" style="font-size:13px;">Cuando tu perfume esté listo para envasar, te contactaremos para confirmar que tu solicitud sigue vigente.</div>';
+  if (p.estado === 'Entregado' && !p.soloArticulos && i >= 0) acc.push(p.catalogoId != null ? `<button class="btn btn-mini" onclick="volverAPedirPedido(${i})">🔁 Volver a pedir este perfume</button>` : htmlPedirOtraVez(p.esencia, p.perfumeNoDisponible));   // V21
   if (p.puedeComentar) acc.push(`<button class="btn btn-outline btn-mini" onclick="abrirComentarPedido(${i})">${p.comentario ? '✏️ Editar mi opinión' : '⭐ Opinar sobre este perfume'}</button>`);
   return `<div class="pedido-card"><div class="compra-top"><div class="compra-foto">${foto}</div><div class="compra-info">
     <div class="d"><b>${titulo}</b></div>
@@ -2042,7 +2092,7 @@ function abrirCambioEnvase(i) {
   const vol0 = parseInt(p.volumen, 10), volEsp = vol0 === 50 || vol0 === 100;
   const volSel = volEsp ? String(vol0) : (vol0 > 0 ? 'otro' : '100');
   abrirModalGen(`<h2>🔄 Elegir otro envase</h2>
-    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres. Tu cambio queda sujeto a la confirmación del administrador; tu número de orden no cambia.</p>
+    <p style="font-size:14px;">Pedido <b>${esc(p.codigo)}</b> · ${esc(p.esencia)} · ${esc(p.volumen)} ml. Elige el envase que prefieres: abajo ves cuánto quedaría el total de tu pedido (hoy: <b>${fmt(p.precioActual)}</b>). Tu cambio queda sujeto a la confirmación del administrador; tu número de orden no cambia.</p>
     <div id="cambio-lista" class="cambio-grid"></div>
     <div id="cambio-propio" style="display:none;margin-top:12px;">
       <div class="propio-fila">
@@ -2058,16 +2108,19 @@ function abrirCambioEnvase(i) {
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-cambio" class="btn btn-mini" onclick="confirmarCambioEnvase()" disabled>Confirmar cambio</button></div>`);
   pintarCambio();
 }
+function difPrecio(d) { d = Math.round((Number(d) || 0) * 100) / 100; return d === 0 ? 'Mismo precio que hoy' : (d > 0 ? '+' + fmt(d) + ' más que hoy' : fmt(-d) + ' menos que hoy'); }
 function pintarCambio() {
   const p = PEDIDOS[CAMBIO.i];
   $('cambio-lista').innerHTML = p.alternativas.map(a => `<div class="cambio-op ${a.disponible <= 0 ? 'agotado' : ''} ${String(CAMBIO.sel) === String(a.id) ? 'sel' : ''}" onclick="elegirCambio('${esc(a.id)}')">
       <div class="img-wrap">${imgTag('envases', a.id, '', a.nombre)}</div><b>${esc(a.nombre)}</b><small>${esc(a.color || '')}</small>
+      <div class="env-precio">${fmt(a.precioNuevo)}</div><span class="dif">${difPrecio(a.diferencia)}</span>
       <div class="env-aviso ${a.disponible <= 0 ? 'agot' : ''}" style="${a.disponible <= 0 ? '' : 'background:#E4F7EC;color:#176B43;'}">${a.disponible <= 0 ? '⚠️ Agotado · sujeto a confirmación' : '✔ Disponible'}</div></div>`).join('')
     + `<div class="cambio-op ${CAMBIO.sel === 'propio' ? 'sel' : ''}" onclick="elegirCambio('propio')"><div class="img-wrap" style="font-size:44px">📦</div><b>Traeré mi propio envase</b><small>Rellenamos el tuyo</small></div>`;
   validarCambio();
 }
 // Muestra u oculta lo del envase propio y decide si ya se puede confirmar.
 function validarCambio() {
+  const p = PEDIDOS[CAMBIO.i];
   const prop = CAMBIO.sel === 'propio';
   $('cambio-propio').style.display = prop ? 'block' : 'none';
   let ok = CAMBIO.sel != null;
@@ -2078,7 +2131,8 @@ function validarCambio() {
     const sellado = $('cp-cierre').value === 'Sellado';
     if (!sellado) $('cp-ok').checked = false;
     $('cp-aviso').style.display = sellado ? 'block' : 'none';
-    $('cp-nota').textContent = !Number.isFinite(ml) ? 'Escribe los ml de tu envase (de 1 a 1000).' : (volSinPrecio(ml) ? 'Como tu envase es de un tamaño especial, el administrador te dará el precio directamente.' : '');
+    const tot = (p.propioOpciones || {})[(sellado ? 'Sellado' : 'Rosca') + '-' + ml];
+    $('cp-nota').textContent = !Number.isFinite(ml) ? 'Escribe los ml de tu envase (de 1 a 1000).' : (volSinPrecio(ml) ? 'Como tu envase es de un tamaño especial, el administrador te dará el precio directamente.' : (tot > 0 ? `Con tu envase, el total de tu pedido quedaría en ${fmt(tot)} (hoy: ${fmt(p.precioActual)}).` : ''));
     ok = Number.isFinite(ml) && (!sellado || $('cp-ok').checked);
   }
   $('btn-cambio').disabled = !ok;
@@ -2103,14 +2157,108 @@ async function cerrarSesion() {
   try { await api('cuentaCerrar', { token: t }); } catch (e) {}
 }
 
+// ── V21: Administrar cuenta ──
+let CORREO_NUEVO = '';
+function irAAdminCuenta() { if (!CUENTA.token) { irACuenta(); return; } pantAdminCuenta(); mostrarVista('cuenta'); window.scrollTo(0, 0); }
+function acMsg(texto, tipo) { msg(texto, tipo); const el = $('cuenta-msg'); if (el && texto) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function acSesion(r) { if (r && r.sesionVencida) { borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return true; } return false; }
+function acPerfilLocal(perfil) { const g = leerSesionGuardada(); guardarSesion(CUENTA.token, perfil, g ? g.mantener : false); }
+function pantAdminCuenta(aviso, tipo) {
+  const p = CUENTA.perfil || {};
+  pintarCuenta(`<div class="cuenta-card">
+    <div class="cuenta-top"><div><h2>⚙️ Administrar cuenta</h2><small>Cambia tus datos de acceso.</small></div><button class="btn btn-outline btn-mini" onclick="irACuenta()">← Mi cuenta</button></div>
+    <div id="cuenta-msg">${aviso ? `<div class="msg ${tipo || 'info'}">${esc(aviso)}</div>` : ''}</div>
+    <div class="admc-dato"><span>Nombre y apellido</span><b>${esc(p.nombre || '')}</b><small style="color:var(--muted)">No se pueden cambiar. Si necesitas corregirlos, escríbele al administrador por WhatsApp.</small></div>
+    <div class="admc-dato"><span>Correo</span><b>${esc(p.email || '')}</b></div>
+    <div class="admc-dato"><span>Teléfono / WhatsApp</span><b>${esc(p.telefono || '—')}</b></div>
+    <details class="admc-sec"><summary>🔑 Cambiar mi PIN</summary>
+      <div class="campo"><label for="ac-pin0">PIN actual</label><input id="ac-pin0" class="pin-in" ${ATTR_PIN} placeholder="••••" autocomplete="current-password"></div>
+      <div class="campo"><label for="ac-pin1">PIN nuevo (4 números)</label><input id="ac-pin1" class="pin-in" ${ATTR_PIN} placeholder="••••" autocomplete="new-password"></div>
+      <div class="campo"><label for="ac-pin2">Repite el PIN nuevo</label><input id="ac-pin2" class="pin-in" ${ATTR_PIN} placeholder="••••" autocomplete="new-password"></div>
+      <button id="btn-ac-pin" class="btn btn-mini" onclick="acCambiarPin()">Guardar PIN nuevo</button><div style="height:12px"></div></details>
+    <details class="admc-sec"><summary>📱 Cambiar mi teléfono</summary>
+      <div class="campo"><label for="ac-tel">Teléfono o WhatsApp nuevo</label><input id="ac-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000"></div>
+      <div class="campo"><label for="ac-tel-pin">Tu PIN, para confirmar</label><input id="ac-tel-pin" class="pin-in" ${ATTR_PIN} placeholder="••••" autocomplete="current-password"></div>
+      <button id="btn-ac-tel" class="btn btn-mini" onclick="acCambiarTel()">Guardar teléfono</button><div style="height:12px"></div></details>
+    <details class="admc-sec"><summary>✉️ Cambiar mi correo</summary>
+      <div class="campo"><label for="ac-correo">Correo nuevo</label><input id="ac-correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="campo"><label for="ac-correo-pin">Tu PIN, para confirmar</label><input id="ac-correo-pin" class="pin-in" ${ATTR_PIN} placeholder="••••" autocomplete="current-password"></div>
+      <button id="btn-ac-correo" class="btn btn-mini" onclick="acCorreoPedir()">Enviarme un código al correo nuevo</button>
+      <div id="ac-correo-paso2" style="margin-top:10px;"></div><div style="height:12px"></div></details>
+    <div class="admc-peligro"><h3>🗑️ Eliminar mi cuenta</h3>
+      <p style="font-size:14px;margin:0 0 10px;">Se eliminan tu cuenta, tus opiniones y tu acceso a tu historial de compras y a tu registro de puntos. <b>No se puede revertir.</b></p>
+      <button class="btn-peligro" onclick="pedirEliminarCuenta()">Eliminar mi cuenta…</button></div>
+  </div>`);
+}
+async function acCambiarPin() {
+  const a = $('ac-pin0').value, n = $('ac-pin1').value, n2 = $('ac-pin2').value;
+  if (!/^\d{4}$/.test(a)) { acMsg('Escribe tu PIN actual de 4 números.'); return; }
+  if (!/^\d{4}$/.test(n)) { acMsg('Tu PIN nuevo debe tener exactamente 4 números.'); return; }
+  if (n !== n2) { acMsg('Los dos PIN nuevos no coinciden.'); return; }
+  ocupado('btn-ac-pin', true, 'Guardando…');
+  try {
+    const r = await api('cuentaActualizarPin', { token: CUENTA.token, pinActual: a, pinNuevo: n });
+    if (acSesion(r)) return;
+    if (r.ok) { pantAdminCuenta('Listo: cambiaste tu PIN.', 'ok'); return; }
+    acMsg(r.error || 'No pudimos cambiar tu PIN.');
+  } catch (e) { acMsg(ERR_RED); }
+  ocupado('btn-ac-pin', false);
+}
+async function acCambiarTel() {
+  const tel = $('ac-tel').value.trim(), pin = $('ac-tel-pin').value;
+  if (soloDig(tel).length < 8) { acMsg('Escribe un teléfono o WhatsApp válido.'); return; }
+  if (!/^\d{4}$/.test(pin)) { acMsg('Escribe tu PIN de 4 números para confirmar.'); return; }
+  ocupado('btn-ac-tel', true, 'Guardando…');
+  try {
+    const r = await api('cuentaCambiarTelefono', { token: CUENTA.token, pin, telefono: tel });
+    if (acSesion(r)) return;
+    if (r.ok) { acPerfilLocal(r.perfil); pantAdminCuenta('Listo: actualizamos tu teléfono.', 'ok'); return; }
+    acMsg(r.error || 'No pudimos cambiar tu teléfono.');
+  } catch (e) { acMsg(ERR_RED); }
+  ocupado('btn-ac-tel', false);
+}
+async function acCorreoPedir() {
+  const e = $('ac-correo').value.trim(), pin = $('ac-correo-pin').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { acMsg('Escribe un correo válido.'); return; }
+  if (!/^\d{4}$/.test(pin)) { acMsg('Escribe tu PIN de 4 números para confirmar.'); return; }
+  ocupado('btn-ac-correo', true, 'Enviando…');
+  try {
+    const r = await api('cuentaCorreoPedir', { token: CUENTA.token, nuevoEmail: e, pin });
+    if (acSesion(r)) return;
+    if (r.ok) {
+      CORREO_NUEVO = e;
+      $('ac-correo-paso2').innerHTML = `<p style="font-size:14px;margin:0 0 8px;">Te enviamos un código de 6 números a <b>${esc(e)}</b>. Escríbelo aquí para confirmar el cambio.</p>
+        <div class="campo"><label for="ac-cod">Código de 6 números</label><input id="ac-cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+        <button id="btn-ac-cod" class="btn btn-mini" onclick="acCorreoConfirmar()">Confirmar el cambio de correo</button>`;
+      acMsg(r.mensaje || 'Te enviamos un código.', 'ok');
+    } else acMsg(r.error || 'No pudimos enviar el código.');
+  } catch (er) { acMsg(ERR_RED); }
+  ocupado('btn-ac-correo', false);
+}
+async function acCorreoConfirmar() {
+  const cod = soloDig($('ac-cod').value);
+  if (cod.length !== 6) { acMsg('Escribe el código de 6 números.'); return; }
+  ocupado('btn-ac-cod', true, 'Confirmando…');
+  try {
+    const r = await api('cuentaCorreoConfirmar', { token: CUENTA.token, nuevoEmail: CORREO_NUEVO, codigo: cod });
+    if (acSesion(r)) return;
+    if (r.ok) { acPerfilLocal(r.perfil); CORREO_NUEVO = ''; pantAdminCuenta('Listo: tu correo ahora es ' + (r.perfil.email || '') + '. Tu historial y tus puntos siguen contigo.', 'ok'); return; }
+    acMsg(r.error || 'No pudimos confirmar el código.');
+  } catch (er) { acMsg(ERR_RED); }
+  ocupado('btn-ac-cod', false);
+}
+
 // ── Eliminar cuenta ──
-function pedirEliminarCuenta() {
-  abrirModalGen(`<h2>Eliminar mi cuenta</h2><p>Se borran tu cuenta, tu sesión y tus opiniones. Tus compras pasadas quedan en el registro de My Parfum SV, pero ya no tendrás acceso en línea. Esto no se puede deshacer.</p>
+function pedirEliminarCuenta() {   // V21: con advertencias claras
+  abrirModalGen(`<h2>🗑️ Eliminar mi cuenta</h2><div class="msg error">⚠️ <b>Esta acción no se puede revertir.</b></div>
+    <p>Al eliminarla se borran <b>tu cuenta, tu sesión, tus opiniones</b> y <b>tu acceso a tu historial de compras y a tu registro de puntos</b>. Si algún día quieres volver, tendrás que crear una cuenta nueva.</p>
+    <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:600;"><input type="checkbox" id="el-ok" onchange="$('btn-el').disabled = !this.checked" style="margin-top:3px;"> Entiendo que no se puede revertir y quiero eliminar mi cuenta</label>
     <div id="modal-msg"></div>
     <div class="campo"><label for="el-pin">Escribe tu PIN para confirmar</label><input id="el-pin" class="pin-in" ${ATTR_PIN} placeholder="••••"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-el" class="btn btn-mini" style="background:#D6455F" onclick="confirmarEliminarCuenta()">Eliminar</button></div>`);
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn btn-outline btn-mini" onclick="cerrarModalGen()">Cancelar</button><button id="btn-el" class="btn btn-mini" style="background:#D6455F" onclick="confirmarEliminarCuenta()" disabled>Eliminar para siempre</button></div>`);
 }
 async function confirmarEliminarCuenta() {
+  if (!$('el-ok').checked) { $('modal-msg').innerHTML = '<div class="msg error">Marca la casilla para confirmar que entiendes que no se puede revertir.</div>'; return; }
   const pin = $('el-pin').value;
   if (!/^\d{4}$/.test(pin)) { $('modal-msg').innerHTML = '<div class="msg error">Escribe tu PIN de 4 números.</div>'; return; }
   ocupado('btn-el', true, 'Eliminando…');
@@ -2120,7 +2268,7 @@ async function confirmarEliminarCuenta() {
     if (r.sesionVencida) { cerrarModalGen(); borrarSesionLocal(); pantEntrar('Tu sesión venció. Entra otra vez.', 'info'); return; }
     $('modal-msg').innerHTML = `<div class="msg error">${esc(r.error || 'No pudimos eliminarla.')}</div>`;
   } catch (e) { $('modal-msg').innerHTML = `<div class="msg error">${ERR_RED}</div>`; }
-  ocupado('btn-el', false);
+  ocupado('btn-el', false); $('btn-el').disabled = !$('el-ok').checked;
 }
 
 // ── Modal general ──

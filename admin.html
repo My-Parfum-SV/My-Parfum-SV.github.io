@@ -19280,11 +19280,14 @@ async function p27ImportarCambiosEnvase() {
     }
     (db.lotes || []).forEach(l => (l.reservas || []).forEach(rv => { if (String(rv.pedidoId) === String(p.id)) rv.envaseId = p.envaseId; }));
     p.permitirCambioEnvase = false;   // el permiso se usa una sola vez
+    const _precioAntes = p.precioVenta || 0, _aplicaPrecio = !c.precioPorConfirmar && Number(c.precioNuevo) > 0;   // V136: el pedido toma el precio nuevo del cambio
+    if (_aplicaPrecio) { p.precioAnteriorCambioEnvase = _precioAntes; p.precioVenta = +Number(c.precioNuevo).toFixed(2); }
     p.precioPorConfirmar = !!c.precioPorConfirmar;   // V133
     const despues = c.envasePropio ? ('envase propio' + (c.propioVolumen ? ` (${c.propioCierre || ''} ${c.propioVolumen} ml)` : '')) : p.envaseNombre;
     const _pc = c.precioPorConfirmar ? 'PRECIO POR CONFIRMAR' : '$' + (c.precioNuevo || 0).toFixed(2);   // V133
-    p.nota = (p.nota ? p.nota + '\n' : '') + `Cambio de envase pedido por el cliente (${c.fecha || hoyISO()}): ${antes} → ${despues}. Precio sugerido con ese envase: ${_pc} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)}).`;
-    lineas.push(`${p.codigo || 'Pedido'}: ${antes} → ${despues} · precio sugerido ${_pc} (el pedido tiene $${(p.precioVenta || 0).toFixed(2)})`);
+    const _txtPrecio = _aplicaPrecio ? `Precio del pedido actualizado: $${_precioAntes.toFixed(2)} → $${p.precioVenta.toFixed(2)}.` : `PRECIO POR CONFIRMAR: el pedido conserva $${_precioAntes.toFixed(2)} hasta que le des el precio.`;
+    p.nota = (p.nota ? p.nota + '\n' : '') + `Cambio de envase pedido por el cliente (${c.fecha || hoyISO()}): ${antes} → ${despues}. ${_txtPrecio}`;
+    lineas.push(`${p.codigo || 'Pedido'}: ${antes} → ${despues} · ${_aplicaPrecio ? `precio actualizado $${_precioAntes.toFixed(2)} → $${p.precioVenta.toFixed(2)}` : `precio por confirmar (conserva $${_precioAntes.toFixed(2)})`}`);
     hechos.push(c.id);
   }
   if (lineas.length) p27RegistrarEspecial(`🔄 ${lineas.length} cambio(s) de envase pedido(s) por clientes en la Vitrina`, 'Pedidos');
@@ -19292,7 +19295,7 @@ async function p27ImportarCambiosEnvase() {
   await saveToDrive();
   if (guardadoPendiente) { alert('Drive aún no confirmó el guardado de los cambios de envase. Se volverán a ofrecer la próxima vez.'); return; }
   try { await vitrinaAdmin('admMarcarCambioEnvase', { ids: hechos }); } catch (e) { /* si no se marcan, se vuelven a ofrecer y no pasa nada: el pedido ya tiene ese envase */ }
-  if (lineas.length) alert('Cambios de envase aplicados:\n\n' + lineas.join('\n') + '\n\nRevisa el precio del pedido si cambió.');
+  if (lineas.length) alert('Cambios de envase aplicados:\n\n' + lineas.join('\n') + '\n\nLos pedidos con precio nuevo ya quedaron actualizados; los "por confirmar" conservan su precio hasta que se lo des.');
 }
 
 // ═══════════════ V129: CANCELAR PEDIDOS ═══════════════
